@@ -298,13 +298,15 @@ func (b *builder) notices(m Menu) bool {
 }
 
 // pr writes a PR's row, its submenu, and the ⌥ alternate that opens it in the browser.
-// A click on the row, like the submenu's "Details", opens the interactive view on the PR.
+// A click on the row, like the submenu's "Details", opens the interactive view on the PR;
+// the row's tooltip says so, since a click on a menu item with a submenu usually does
+// nothing, and the alternate says what it does.
 func (b *builder) pr(m Menu, depth int, row string, pr model.PR) {
 	// The title opens the submenu, since the row cuts it.
 	style := "font=Menlo size=12 trim=false emojize=false symbolize=false"
 	action := noAction
 	if m.Plugin != "" {
-		action = m.open(pr.Number, "")
+		action = m.open(pr.Number, "") + " tooltip=" + param(rowTooltip)
 	}
 	b.line(depth, text(row), style+" "+action)
 	sub := depth + 1
@@ -358,8 +360,11 @@ func (b *builder) pr(m Menu, depth int, row string, pr model.PR) {
 			}
 		}
 	}
-	b.line(depth, text(row), style+" alternate=true href="+param(pr.URL))
+	b.line(depth, fmt.Sprintf("Open #%d on GitHub", pr.Number), style+" alternate=true href="+param(pr.URL))
 }
+
+// rowTooltip says what a click on a PR's row does, and its ⌥ alternate.
+const rowTooltip = "click: the details in the interactive view; ⌥-click: the PR on GitHub"
 
 // issues lists a PR's issues under its title, which the row lacks, opening them in the
 // tracker (issuesURL).

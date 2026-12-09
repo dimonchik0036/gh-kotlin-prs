@@ -21,7 +21,7 @@ Example change  dry-run failed 7h ago                             ✗         - 
 --  ✗ erin_user: /analysis/ | trim=false
 -----
 --Open on GitHub | href=https://github.com/JetBrains/kotlin/pull/90006
-Example change  dry-run failed 7h ago                             ✗         -        1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90006
+Open #90006 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90006
 Example change  dry-run rejected: A Coordinator build is alr⋯     ⊘         -        0/1 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false href=.
 --#90007 Example change | trim=false emojize=false symbolize=false href=https://github.com/JetBrains/kotlin/pull/90007
 --Issues: KT-990001, KT-990011 | trim=false href=https://youtrack.jetbrains.com/issues?q=issue%20ID%3A%20KT-990001%2C%20KT-990011
@@ -38,7 +38,7 @@ Example change  dry-run rejected: A Coordinator build is alr⋯     ⊘         
 --  ✗ bob_user: /analysis/, *Generated.java | trim=false
 -----
 --Open on GitHub | href=https://github.com/JetBrains/kotlin/pull/90007
-Example change  dry-run rejected: A Coordinator build is alr⋯     ⊘         -        0/1 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90007
+Open #90007 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90007
 ---
 My PRs waiting on others (1) | href=.
 Example change  waiting: bob_user                                 ✓         -        1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false href=.
@@ -58,7 +58,7 @@ Example change  waiting: bob_user                                 ✓         - 
 --  ✗ bob_user: /analysis/ | trim=false
 -----
 --Open on GitHub | href=https://github.com/JetBrains/kotlin/pull/90005
-Example change  waiting: bob_user                                 ✓         -        1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90005
+Open #90005 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90005
 ---
 Needs my review (0) | href=.
   +2 reviews not waiting on you, 1 draft (in the interactive view, a) | size=11 color=gray trim=false
@@ -70,7 +70,7 @@ Merged in the last 24h (1) | href=.
 ----Issue: KT-990005 | trim=false href=https://youtrack.jetbrains.com/issue/KT-990005
 -------
 ----Open on GitHub | href=https://github.com/JetBrains/kotlin/pull/90004
---Example change  merged 21h ago | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90004
+--Open #90004 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90004
 ---
 Fetched 1m ago | color=gray
 Refresh now | refresh=true

@@ -442,8 +442,9 @@ func TestRowColumns(t *testing.T) {
 }
 
 // Every item with a submenu has an action, so SwiftBar 2.1.1 keeps it enabled when it
-// patches the item: a PR's row opens its details like the submenu's "Details", a
-// section's does nothing. An alternate row has its main row's text and opens the PR.
+// patches the item: a PR's row opens its details like the submenu's "Details", and says so
+// in its tooltip, a section's does nothing. A row's alternate says it opens the PR on
+// GitHub, and does.
 // A Review row has the author after the title, and its submenu who wrote it and when they
 // last pushed; Mine has neither.
 func TestReviewAuthor(t *testing.T) {
@@ -505,14 +506,15 @@ func TestParentsHaveAnAction(t *testing.T) {
 		}
 		has := func(params, param string) bool { return strings.Contains(" "+params+" ", " "+param+" ") }
 		rows, sections := 0, 0
-		lastAt := map[int]string{} // the last main item at each level
+		lastAt := map[int]string{} // the number of the last PR row at each level, off its submenu's title
 		for i, line := range lines {
 			level, separator, item, params := parse(line)
 			if separator {
 				continue
 			}
 			if i+1 < len(lines) {
-				if next, _, _, _ := parse(lines[i+1]); next > level {
+				if next, _, nextItem, _ := parse(lines[i+1]); next > level {
+					lastAt[level] = regexp.MustCompile(`^#\d+ `).FindString(nextItem)
 					switch {
 					case params == heading:
 						sections++
@@ -537,19 +539,18 @@ func TestParentsHaveAnAction(t *testing.T) {
 								detailsParams = params
 							}
 						}
-						if detailsParams == "" || !strings.HasSuffix(params, " "+detailsParams) ||
-							!has(params, "param3=--pr") || !has(params, "terminal=true") {
+						if detailsParams == "" || !strings.Contains(params, " "+detailsParams+" tooltip=") ||
+							!strings.HasSuffix(params, ` tooltip="`+rowTooltip+`"`) || !has(params, "param3=--pr") || !has(params, "terminal=true") {
 							t.Errorf("a PR row that doesn't open its details: %q, its details %q", line, detailsParams)
 						}
 					}
 				}
 			}
 			if has(params, "alternate=true") {
-				if item != lastAt[level] || !strings.Contains(params, "href=https://") {
-					t.Errorf("alternate %q, main %q", line, lastAt[level])
+				number := strings.TrimSpace(lastAt[level])
+				if number == "" || item != "Open "+number+" on GitHub" || !strings.Contains(params, "href=https://") {
+					t.Errorf("alternate %q after PR %q", line, number)
 				}
-			} else {
-				lastAt[level] = item
 			}
 		}
 		if rows < 5 || sections != 2 {

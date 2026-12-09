@@ -6,6 +6,8 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+- A PR's row in the menu-bar plugin says in its tooltip that a click opens its details in the terminal, and with ⌥
+  the row reads "Open #N on GitHub", which it does; the alternate had the row's own text, so nothing hinted at it.
 - A PR's submenu in the menu-bar plugin says what the PR says first (whose move, reasons, runs, reviewers), then
   details, GitHub and copy, then the bot commands under a "Bot commands (confirm in terminal)" heading. A reason to
   re-request review or to assign reviewers is now the item that does it, where the reason was: as a reason it only

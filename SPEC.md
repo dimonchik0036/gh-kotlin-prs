@@ -800,35 +800,36 @@ scripts/fetch-fixtures.sh
     and SwiftBar drops blank lines), except between Team requests and Recently merged, two submenus to browse;
   - a PR's submenu, what the PR says first and then what to do with it: the number and the title as the row has it
     ("#90006 Fix …", opening the PR; the title cut after a word at 100, with the whole title as the tooltip), then its
-    issues, "Issues: KT-1, KT-2" (opening the issue's page for one, and for several a YouTrack search `issue ID: KT-1,
-    KT-2` at `/issues?q=` when the issues link to YouTrack's `…/issue/<ID>`; cut between issues at 80 to `⋯ (+N)`, all
-    of them in the tooltip), "Cherry-pick of #N" for a cherry-pick (opening the original PR; "by <login>" after it when
-    the original author isn't the one answering for it), in Review "by <login> ∙ pushed 2h ago" (gray, with the icon
-    set's separator; Mine is always mine), whose move it is and every reason (linked, cut at 80 with the whole text as
-    the tooltip), the runs (linked to their builds, a release branch's quality gate first, as its row's `QG` cell has
-    it; one the gate reported "dry-run ✗ failed, started 9h ago", since its reason gives the end and the bot edits a
-    gate comment again when a newer run starts (a run with a build is one the gate reported); a command not answered
-    yet or rejected by when it was posted, a coordinator's abort by when it came), the reviewers under "Reviewers (1 of
-    2 approved)" (approvals of the people reviewing, as in the row; "Reviewers: none" without any), each person linked
-    to their profile, as in `show`, so SwiftBar doesn't grey them out like disabled items (not a team: its page isn't
-    public); the state in words ("changes requested"), and a name after the login as in `show`, cut after a word at 24
-    with the whole one in the tooltip, neither emoji nor SF Symbol codes read in it. Then "Code owners: 3 rules need
-    approval" ("approved" when the check passed, with no rules under it; "approval missing" when it failed with no
-    table to read) and the missing rules, a line per set of people they're assigned to ("no reviewer assigned" for
-    none), "✗ bob_user: /analysis/, *Generated.java", the paths cut between paths at 80 to `⋯ (+N)`, all of them in the
-    tooltip. Then the actions together: "Details in the interactive view", "Open on GitHub", "Copy link", "Copy branch"
-    (through the script's `copy` verb), and under a gray "Bot commands (confirm in terminal)" the commands
-    `actions.Available` allows now. A command opens the interactive view on the PR with that command's question (`--pr
-    N --post <command>`); nothing is ever posted from the menu. An item that asks before it acts ends in the icon set's
-    ellipsis (`⋯`; macOS menus' `…` is East Asian ambiguous width, which the output never has).
-    On my open PRs, a reason whose fix is a review request becomes the item that makes it, in its place (as a reason
-    it only opened the PR), indented as the reasons are; an item no reason asks for (a default pick the rules don't
-    name) follows the reasons: "Re-request review from a, b⋯" when there are default picks (§8; cut between logins at
-    80 to `a, b (+N)⋯`, all of them in the tooltip) runs `run N request-review` in the terminal (no `exec`: the tab
-    stays open with the outcome), which asks y/N there, and "Assign reviewers⋯" while a rule is unassigned and the
-    check hasn't passed opens the review picker (`--pr N --post request-review`), its reason in the tooltip. A click on
-    the row itself opens the details too (hovering opens the submenu), and ⌥ shows the row's alternate, which opens the
-    PR in the browser;
+    issues, "Issues: KT-1, KT-2" (opening the issue's page for one, and for several a YouTrack search
+    `issue ID: KT-1, KT-2` at `/issues?q=` when they link to YouTrack's `…/issue/<ID>`; cut between issues at 80 to
+    `⋯ (+N)`, all of them in the tooltip), "Cherry-pick of #N" for a cherry-pick (opening the original PR; "by <login>"
+    after it when the original author isn't the one answering for it), in Review "by <login> ∙ pushed 2h ago" (gray,
+    with the icon set's separator; Mine is always mine), whose move it is and every reason (linked, cut at 80 with the
+    whole text as the tooltip), the runs (linked to their builds, a release branch's quality gate first, as its row's
+    `QG` cell has it; one the gate reported "dry-run ✗ failed, started 9h ago", since its reason gives the end and the
+    bot edits a gate comment again when a newer run starts (a run with a build is one the gate reported); a command not
+    answered yet or rejected by when it was posted, a coordinator's abort by when it came), the reviewers under
+    "Reviewers (1 of 2 approved)" (approvals of the people reviewing, as in the row; "Reviewers: none" without any),
+    each person linked to their profile, as in `show`, so SwiftBar doesn't grey them out like disabled items (not a
+    team: its page isn't public); the state in words ("changes requested"), and a name after the login as in `show`, cut
+    after a word at 24 with the whole one in the tooltip, neither emoji nor SF Symbol codes read in it. Then "Code
+    owners: 3 rules need approval" ("approved" when the check passed, with no rules under it; "approval missing" when it
+    failed with no table to read) and the missing rules, a line per set of people they're assigned to ("no reviewer
+    assigned" for none), "✗ bob_user: /analysis/, *Generated.java", the paths cut between paths at 80 to `⋯ (+N)`, all
+    of them in the tooltip. Then the actions together: "Details in the interactive view", "Open on GitHub", "Copy link",
+    "Copy branch" (through the script's `copy` verb), and under a gray "Bot commands (confirm in terminal)" the commands
+    `actions.Available` allows now. A command opens the interactive view on the PR with that command's question
+    (`--pr N --post <command>`); nothing is ever posted from the menu. An item that asks before it acts ends in the icon
+    set's ellipsis (`⋯`; macOS menus' `…` is East Asian ambiguous width, which the output never has). On my open PRs, a
+    reason whose fix is a review request becomes the item that makes it, in its place (as a reason it only opened the
+    PR), indented as the reasons are; an item no reason asks for (a default pick the rules don't name) follows the
+    reasons: "Re-request review from a, b⋯" when there are default picks (§8; cut between logins at 80 to `a, b (+N)⋯`,
+    all of them in the tooltip) runs `run N request-review` in the terminal (no `exec`: the tab stays open with the
+    outcome), which asks y/N there, and "Assign reviewers⋯" while a rule is unassigned and the check hasn't passed opens
+    the review picker (`--pr N --post request-review`), its reason in the tooltip. A click on the row itself opens the
+    details too (hovering opens the submenu), and ⌥ shows the row's alternate, "Open #N on GitHub", which opens the PR
+    in the browser; the row's tooltip says both ("click: the details in the interactive view; ⌥-click: the PR on
+    GitHub");
   - the footer: "Fetched 1m ago" (gray: the data's age, which may be the cache's; none with no data), "Refresh now" (a
     live fetch, then SwiftBar runs the plugin again) and "Open the interactive view".
     When the running script's format (`GH_KOTLIN_PRS_SCRIPT`, 1 without it) is older than `swiftbar.ScriptFormat`,
@@ -853,8 +854,7 @@ scripts/fetch-fixtures.sh
     a click, so the click only closes the menu. SwiftBar 2.1.1 updates the menu in place, and when an item's line
     changes it patches the item: for an item without an action that clears the action AppKit gave it for its submenu,
     so the item turns grey and its submenu stays shut until a full rebuild (SwiftBar #512, fixed in 2.1.2-beta-1). An
-    action of its own survives the patch, and AppKit runs it on a click on the item. The ⌥ alternate rows have their
-    main row's text.
+    action of its own survives the patch, and AppKit runs it on a click on the item.
   - It never fails: an error shows in the menu (with the whole first line as the tooltip when the menu cuts it),
     with the last cached data (any age) when there is some, and exits 0. With nothing cached the menu is the error and
     the footer, without sections whose "nothing here" would read as an all-clear. A bad config is such an error: the

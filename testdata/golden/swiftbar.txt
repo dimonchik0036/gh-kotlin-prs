@@ -4,7 +4,7 @@
 ---
 My PRs to act on (2) | href=.
 title           reason                                         dry-run  safe-merge  reviews | font=Menlo size=12 color=gray trim=false tooltip="Runs: - none, ? requested, ! no response, ⋯ accepted, ⟳ running, ✓ passed, ✗ failed, ⊘ rejected, ⨯ cancelled; ~ before one: older than the last push; QG: a release branch's quality gate. Reviews: 1/2 means 1 of 2 reviewers approved; code owners ✓ approved, ✗ approval missing, ? unknown"
-Example change  dry-run failed 7h ago                             ✗         -        1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90006 terminal=true
+Example change  dry-run failed 7h ago                             ✗         -        1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90006 terminal=true tooltip="click: the details in the interactive view; ⌥-click: the PR on GitHub"
 --#90006 Example change | trim=false emojize=false symbolize=false href=https://github.com/JetBrains/kotlin/pull/90006
 --Issues: KT-990004, KT-990010 | trim=false href=https://youtrack.jetbrains.com/issues?q=issue%20ID%3A%20KT-990004%2C%20KT-990010
 --Your move | color=gray
@@ -31,8 +31,8 @@ Example change  dry-run failed 7h ago                             ✗         - 
 --/fixup⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90006 param5=--post param6=fixup terminal=true tooltip="squash fixup! commits into their targets and force-push the branch, without the checks"
 --/codeowners⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90006 param5=--post param6=codeowners terminal=true tooltip="re-run the code-owners check and refresh the bot's table"
 --/test-public⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90006 param5=--post param6=test-public terminal=true tooltip="run the public Aggregate on the PR's head, without rebasing (the release Aggregate on a release branch)"
-Example change  dry-run failed 7h ago                             ✗         -        1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90006
-Example change  dry-run rejected: A Coordinator build is alr⋯     ⊘         -        0/1 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90007 terminal=true
+Open #90006 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90006
+Example change  dry-run rejected: A Coordinator build is alr⋯     ⊘         -        0/1 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90007 terminal=true tooltip="click: the details in the interactive view; ⌥-click: the PR on GitHub"
 --#90007 Example change | trim=false emojize=false symbolize=false href=https://github.com/JetBrains/kotlin/pull/90007
 --Issues: KT-990001, KT-990011 | trim=false href=https://youtrack.jetbrains.com/issues?q=issue%20ID%3A%20KT-990001%2C%20KT-990011
 --Your move | color=gray
@@ -58,10 +58,10 @@ Example change  dry-run rejected: A Coordinator build is alr⋯     ⊘         
 --/fixup⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90007 param5=--post param6=fixup terminal=true tooltip="squash fixup! commits into their targets and force-push the branch, without the checks"
 --/codeowners⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90007 param5=--post param6=codeowners terminal=true tooltip="re-run the code-owners check and refresh the bot's table"
 --/test-public⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90007 param5=--post param6=test-public terminal=true tooltip="run the public Aggregate on the PR's head, without rebasing (the release Aggregate on a release branch)"
-Example change  dry-run rejected: A Coordinator build is alr⋯     ⊘         -        0/1 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90007
+Open #90007 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90007
 ---
 My PRs waiting on others (1) | href=.
-Example change  waiting: bob_user                                 ✓         -        1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90005 terminal=true
+Example change  waiting: bob_user                                 ✓         -        1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90005 terminal=true tooltip="click: the details in the interactive view; ⌥-click: the PR on GitHub"
 --#90005 Example change | trim=false emojize=false symbolize=false href=https://github.com/JetBrains/kotlin/pull/90005
 --Issues: KT-990003, KT-990009 | trim=false href=https://youtrack.jetbrains.com/issues?q=issue%20ID%3A%20KT-990003%2C%20KT-990009
 --Waiting on reviewers | color=gray
@@ -88,14 +88,14 @@ Example change  waiting: bob_user                                 ✓         - 
 --/fixup⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90005 param5=--post param6=fixup terminal=true tooltip="squash fixup! commits into their targets and force-push the branch, without the checks"
 --/codeowners⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90005 param5=--post param6=codeowners terminal=true tooltip="re-run the code-owners check and refresh the bot's table"
 --/test-public⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90005 param5=--post param6=test-public terminal=true tooltip="run the public Aggregate on the PR's head, without rebasing (the release Aggregate on a release branch)"
-Example change  waiting: bob_user                                 ✓         -        1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90005
+Open #90005 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90005
 ---
 Needs my review (0) | href=.
 Show 3 more in the interactive view | bash=exec param1=gh param2=kotlin-prs param3=--all terminal=true tooltip="+2 reviews not waiting on you, 1 draft"
 ---
 Merged in the last 24h (1) | href=.
 --title           reason | font=Menlo size=12 color=gray trim=false
---Example change  merged 21h ago | font=Menlo size=12 trim=false emojize=false symbolize=false bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90004 terminal=true
+--Example change  merged 21h ago | font=Menlo size=12 trim=false emojize=false symbolize=false bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90004 terminal=true tooltip="click: the details in the interactive view; ⌥-click: the PR on GitHub"
 ----#90004 Example change | trim=false emojize=false symbolize=false href=https://github.com/JetBrains/kotlin/pull/90004
 ----Issue: KT-990005 | trim=false href=https://youtrack.jetbrains.com/issue/KT-990005
 -------
@@ -103,7 +103,7 @@ Merged in the last 24h (1) | href=.
 ----Open on GitHub | href=https://github.com/JetBrains/kotlin/pull/90004
 ----Copy link | bash="/Users/alice_user/Library/Application Support/SwiftBar/Plugins/kotlin-prs.2m.sh" param1=copy param2=https://github.com/JetBrains/kotlin/pull/90004 terminal=false
 ----Copy branch | bash="/Users/alice_user/Library/Application Support/SwiftBar/Plugins/kotlin-prs.2m.sh" param1=copy param2=topic/KT-990005-example terminal=false
---Example change  merged 21h ago | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90004
+--Open #90004 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90004
 ---
 Fetched 1m ago | color=gray
 Refresh now | bash="/Users/alice_user/Library/Application Support/SwiftBar/Plugins/kotlin-prs.2m.sh" param1=refresh terminal=false refresh=true
