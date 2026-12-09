@@ -52,7 +52,8 @@ func TestSwiftbarErrors(t *testing.T) {
 		return nil, "", errors.New("authentication token not found for host github.com")
 	}
 	if got := run(context.Background(), []string{"list", "--format", "swiftbar"}, e); got != exitOK ||
-		!strings.HasPrefix(out.String(), "! | sfimage=") || !strings.Contains(out.String(), "Couldn't fetch your PRs: authentication token not found") {
+		!strings.HasPrefix(out.String(), "! | sfimage=") || !strings.Contains(out.String(), "Couldn't fetch your PRs: authentication token not found") ||
+		strings.Contains(out.String(), "Mine (") {
 		t.Errorf("exit %d:\n%s", got, out.String())
 	}
 

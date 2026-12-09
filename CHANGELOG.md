@@ -6,6 +6,8 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+- When the menu-bar plugin can't fetch anything and has nothing cached, its menu shows the error and the footer only,
+  not empty Mine and Review sections that read like nothing to do.
 - The menu-bar plugin's footer says what each item updates: "Update the menu-bar script" and "Upgrade gh
   kotlin-prs to vX.Y.Z" (were "Update the plugin script" and "Upgrade to vX.Y.Z").
 - The Recently merged section is titled "Merged in the last 24h (2)" in `list`, the interactive view and the

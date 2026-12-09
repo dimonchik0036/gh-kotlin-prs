@@ -813,8 +813,9 @@ scripts/fetch-fixtures.sh
     action of its own survives the patch, and AppKit runs it on a click on the item. The ⌥ alternate rows have their
     main row's text.
   - It never fails: an error shows in the menu (with the whole first line as the tooltip when the menu cuts it),
-    with the last cached data (any age) when there is some, and exits 0. A bad config is such an error: the run fetches
-    nothing and shows what the cache has for the default config. A bad flag still fails.
+    with the last cached data (any age) when there is some, and exits 0. With nothing cached the menu is the error and
+    the footer, without sections whose "nothing here" would read as an all-clear. A bad config is such an error: the
+    run fetches nothing and shows what the cache has for the default config. A bad flag still fails.
 - The plugin script (`swiftbar script`, written by `swiftbar install` as `kotlin-prs.<interval>.sh`, mode 0755) bakes in
   gh's absolute path, a PATH with its folder, and the config file when `--config` or `$GH_KOTLIN_PRS_CONFIG` names one
   (which must exist), since SwiftBar runs it with a bare environment. It hides SwiftBar's "Run in Terminal" and
