@@ -793,16 +793,16 @@ scripts/fetch-fixtures.sh
     ⌥ shows the row's alternate, which opens the PR in the browser;
   - the footer: "Refresh now" (a live fetch, then SwiftBar runs the plugin again) and "Open the interactive view".
     When the running script's format (`GH_KOTLIN_PRS_SCRIPT`, 1 without it) is older than `swiftbar.ScriptFormat`,
-    one more item, "Update the plugin script": `bash=<gh> param1=kotlin-prs param2=swiftbar param3=update
+    one more item, "Update the menu-bar script": `bash=<gh> param1=kotlin-prs param2=swiftbar param3=update
     param4=--dir param5=<the folder of $SWIFTBAR_PLUGIN_PATH> terminal=false refresh=true` (no `--dir` without that
     variable). Not in the title, no `!`. A newer format than the binary knows (a downgraded binary) gets nothing. A
     future incompatible format would also gate which items the binary emits for old scripts; nothing is gated now.
-    Last, a newer release (§16): for a gh install "Upgrade to vX.Y.Z" (`bash=<gh> param1=extension param2=upgrade
-    param3=kotlin-prs terminal=true refresh=true`: in a new tab of SwiftBar's terminal, without `exec`, so the tab stays
-    open with gh's outcome, a failure included; SwiftBar runs the new binary right after, and "Update the plugin
-    script" follows when its script changed) and "What's new in vX.Y.Z" (the release's page); for a pinned install
-    "vX.Y.Z is out (pinned to vA.B.C)", for any other "vX.Y.Z is out (you have vA.B.C)", each opening the release's
-    page. Not in the title either.
+    Last, a newer release (§16): for a gh install "Upgrade gh kotlin-prs to vX.Y.Z" (`bash=<gh> param1=extension
+    param2=upgrade param3=kotlin-prs terminal=true refresh=true`: in a new tab of SwiftBar's terminal, without `exec`,
+    so the tab stays open with gh's outcome, a failure included; SwiftBar runs the new binary right after, and "Update
+    the menu-bar script" follows when its script changed) and "What's new in vX.Y.Z" (the release's page); for a pinned
+    install "vX.Y.Z is out (pinned to vA.B.C)", for any other "vX.Y.Z is out (you have vA.B.C)", each opening the
+    release's page. Not in the title either.
   - Item texts are neutralized for SwiftBar: `|` becomes `¦`, newlines spaces, a leading `-` gets a zero-width space,
     and user text has `emojize=false symbolize=false`; parameter values with blanks are quoted.
   - Every item with a submenu has an action: a PR row the details' (`bash=exec … --pr N terminal=true`; `href=.`

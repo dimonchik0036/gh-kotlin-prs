@@ -64,7 +64,7 @@ func TestSwiftbarRelease(t *testing.T) {
 		return out.String()
 	}
 	notes := "https://github.com/dimonchik0036/gh-kotlin-prs/releases/tag/v0.11.0"
-	if got := menu(); !strings.Contains(got, "\nUpgrade to v0.11.0 | bash=/opt/homebrew/bin/gh param1=extension param2=upgrade param3=kotlin-prs ") ||
+	if got := menu(); !strings.Contains(got, "\nUpgrade gh kotlin-prs to v0.11.0 | bash=/opt/homebrew/bin/gh param1=extension param2=upgrade param3=kotlin-prs ") ||
 		!strings.HasSuffix(got, "\nWhat's new in v0.11.0 | href="+notes+"\n") {
 		t.Errorf("the menu:\n%s", got)
 	}
@@ -73,7 +73,7 @@ func TestSwiftbarRelease(t *testing.T) {
 		t.Errorf("notified %q", *started)
 	}
 	clock = clock.Add(time.Minute)
-	if got := menu(); !strings.Contains(got, "Upgrade to v0.11.0") || len(*started) != 1 || releaseQueries(client) != 1 {
+	if got := menu(); !strings.Contains(got, "Upgrade gh kotlin-prs to v0.11.0") || len(*started) != 1 || releaseQueries(client) != 1 {
 		t.Errorf("a minute later: notified %q after %d queries", *started, releaseQueries(client))
 	}
 	clock = clock.Add(13 * time.Hour)
@@ -101,7 +101,7 @@ func TestSwiftbarRelease(t *testing.T) {
 	if len(entries) != 1 {
 		t.Fatalf("cache entries of the release: %q", entries)
 	}
-	if got := menu(); !strings.Contains(got, "Upgrade to v0.12.0") || len(*started) != 2 || !strings.Contains((*started)[1][2], "v0.12.0") {
+	if got := menu(); !strings.Contains(got, "Upgrade gh kotlin-prs to v0.12.0") || len(*started) != 2 || !strings.Contains((*started)[1][2], "v0.12.0") {
 		t.Errorf("another release: notified %q", *started)
 	}
 }
@@ -121,7 +121,7 @@ func TestSwiftbarReleaseQuiet(t *testing.T) {
 	}
 	// The update event off: the menu still shows the release.
 	e, _, started, out, _ = releaseEnv(t, "notify: {events: [merged]}\n", false)
-	if got := menu(e, out); !strings.Contains(got, "Upgrade to v0.11.0") || len(*started) != 0 {
+	if got := menu(e, out); !strings.Contains(got, "Upgrade gh kotlin-prs to v0.11.0") || len(*started) != 0 {
 		t.Errorf("events without update: notified %q:\n%s", *started, got)
 	}
 	// updateCheck off, or a local build: no query at all.

@@ -472,18 +472,18 @@ func TestReRequestItemLogins(t *testing.T) {
 func TestUpdateItem(t *testing.T) {
 	m := fixtureMenu(t)
 	m.GH, m.ScriptFormat = "/opt/homebrew/bin/gh", 1
-	want := "\nUpdate the plugin script | bash=/opt/homebrew/bin/gh param1=kotlin-prs param2=swiftbar param3=update " +
+	want := "\nUpdate the menu-bar script | bash=/opt/homebrew/bin/gh param1=kotlin-prs param2=swiftbar param3=update " +
 		`param4=--dir param5="/Users/alice_user/Library/Application Support/SwiftBar/Plugins" terminal=false refresh=true` + "\n"
 	if out := Render(m); !strings.HasSuffix(out, want) {
 		t.Errorf("format 1: the menu doesn't end with the item:\n%s", out)
 	}
 	m.Plugin = ""
-	if out := Render(m); !strings.HasSuffix(out, "\nUpdate the plugin script | bash=/opt/homebrew/bin/gh param1=kotlin-prs param2=swiftbar param3=update terminal=false refresh=true\n") {
+	if out := Render(m); !strings.HasSuffix(out, "\nUpdate the menu-bar script | bash=/opt/homebrew/bin/gh param1=kotlin-prs param2=swiftbar param3=update terminal=false refresh=true\n") {
 		t.Errorf("no plugin path, so no --dir:\n%s", out)
 	}
 	for _, format := range []int{0, ScriptFormat, ScriptFormat + 1} {
 		m.ScriptFormat = format
-		if out := Render(m); strings.Contains(out, "Update the plugin script") {
+		if out := Render(m); strings.Contains(out, "Update the menu-bar script") {
 			t.Errorf("format %d: an update item", format)
 		}
 	}
@@ -496,7 +496,7 @@ func TestReleaseItems(t *testing.T) {
 	m.GH = "/opt/homebrew/bin/gh"
 	notes := "https://github.com/dimonchik0036/gh-kotlin-prs/releases/tag/v0.11.0"
 	m.Update = &update.Info{Current: "v0.10.0", Latest: "v0.11.0", URL: notes, Install: update.InstallGH}
-	want := "\nUpgrade to v0.11.0 | bash=/opt/homebrew/bin/gh param1=extension param2=upgrade param3=kotlin-prs terminal=true refresh=true " +
+	want := "\nUpgrade gh kotlin-prs to v0.11.0 | bash=/opt/homebrew/bin/gh param1=extension param2=upgrade param3=kotlin-prs terminal=true refresh=true " +
 		`tooltip="you have v0.10.0; runs gh extension upgrade kotlin-prs in the terminal"` + "\nWhat's new in v0.11.0 | href=" + notes + "\n"
 	if out := Render(m); !strings.HasSuffix(out, want) {
 		t.Errorf("gh install: the menu doesn't end with %q:\n%s", want, out)

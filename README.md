@@ -207,14 +207,14 @@ gh kotlin-prs swiftbar update                  # after an upgrade: this version'
 `swiftbar update` rewrites the installed plugin with the current script and keeps its settings (interval, max-age,
 gh's path, the config file) unless flags say otherwise; a plugin of v0.5.2 or older gets the new timing, its old
 interval becoming the max-age. When the installed script is older than the one this version writes, the menu ends
-with "Update the plugin script", which runs it.
+with "Update the menu-bar script", which runs it.
 
-When a new release is out, the menu ends with "Upgrade to vX.Y.Z", which runs `gh extension upgrade kotlin-prs` in a
-terminal tab (it stays open with the outcome), and
-"What's new in vX.Y.Z"; the interactive view says it on a faint line above its status bar, and the first of the two to see the release
-notifies you once (the `update` event). A version installed with `--pin` only shows the release, since `gh extension
-upgrade` doesn't upgrade it. After an upgrade from another terminal, an interactive view still open says to restart
-it. The check asks GitHub about twice a day; `updateCheck: false` turns it off.
+When a new release is out, the menu ends with "Upgrade gh kotlin-prs to vX.Y.Z", which runs
+`gh extension upgrade kotlin-prs` in a terminal tab (it stays open with the outcome), and "What's new in vX.Y.Z"; the
+interactive view says it on a faint line above its status bar, and the first of the two to see the release notifies you
+once (the `update` event). A version installed with `--pin` only shows the release, since `gh extension upgrade` doesn't
+upgrade it. After an upgrade from another terminal, an interactive view still open says to restart it. The check asks
+GitHub about twice a day; `updateCheck: false` turns it off.
 
 It needs SwiftBar to have a plugin folder (SwiftBar asks for one on its first start); `--dir` names another. For a
 manual install, write the script yourself and make it executable:
