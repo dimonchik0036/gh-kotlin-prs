@@ -6,6 +6,11 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+- The menu-bar plugin's menu starts with its sections, after a notice when there's something to say: the "Your move:
+  2 ∙ updated 1m ago" header, which read like the menu's title, is gone. The number is the menu bar's, and how old the
+  data is shows above "Refresh now", "Fetched 1m ago". The plugin script hides SwiftBar's own "Updated … ago" line,
+  which said when the script last ran and disagreed with it; the menu offers "Update the menu-bar script" for the new
+  script.
 - When the menu-bar plugin can't fetch anything and has nothing cached, its menu shows the error and the footer only,
   not empty Mine and Review sections that read like nothing to do.
 - The menu-bar plugin's footer says what each item updates: "Update the menu-bar script" and "Upgrade gh

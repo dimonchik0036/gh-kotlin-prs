@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -33,7 +34,7 @@ func TestSwiftbarMenu(t *testing.T) {
 		t.Fatalf("exit %d, stderr %q", got, errOut.String())
 	}
 	for _, want := range []string{
-		"\n---\nYour move: ", "updated just now\n", "\nMine (3) | font=Menlo-Bold size=12\n",
+		"\n---\nFetched just now | color=gray\nRefresh now", "\nMine (3) | font=Menlo-Bold size=12\n",
 		"--Details in the interactive view | bash=exec param1=/opt/homebrew/bin/gh param2=kotlin-prs param3=--pr param4=90006 terminal=true\n",
 		"--/dry-run⋯ | bash=exec param1=/opt/homebrew/bin/gh param2=kotlin-prs param3=--pr param4=90006 param5=--post param6=dry-run terminal=true ",
 		"\nOpen the interactive view | bash=exec param1=/opt/homebrew/bin/gh param2=kotlin-prs terminal=true\n",
@@ -66,7 +67,7 @@ func TestSwiftbarErrors(t *testing.T) {
 	out.Reset()
 	e.newClient = func() (github.Client, string, error) { return failing{}, "test-account", nil }
 	if got := run(context.Background(), []string{"list", "--format", "swiftbar"}, e); got != exitOK ||
-		!strings.Contains(out.String(), "Refresh failed: search: HTTP 502") || !strings.Contains(out.String(), "data from 14m ago") || !strings.Contains(out.String(), "Mine (3)") {
+		!strings.Contains(out.String(), "Refresh failed: search: HTTP 502") || !strings.Contains(out.String(), "Fetched 14m ago") || !strings.Contains(out.String(), "Mine (3)") {
 		t.Errorf("exit %d:\n%s", got, out.String())
 	}
 	// The title marks the data once it has missed a refresh: older than twice --max-age.
@@ -77,7 +78,7 @@ func TestSwiftbarErrors(t *testing.T) {
 		out.Reset()
 		run(context.Background(), []string{"list", "--format", "swiftbar", "--max-age", tt.maxAge}, e)
 		title, _, _ := strings.Cut(out.String(), " | ")
-		if strings.HasSuffix(title, "!") != tt.stale || !strings.Contains(out.String(), "data from 14m ago") {
+		if strings.HasSuffix(title, "!") != tt.stale || !strings.Contains(out.String(), "Fetched 14m ago") {
 			t.Errorf("--max-age %s: title %q", tt.maxAge, title)
 		}
 	}
@@ -148,7 +149,7 @@ func TestSwiftbarScript(t *testing.T) {
 	e, out, _ := testEnv(t, nil, "")
 	if got := run(context.Background(), []string{"swiftbar", "script", "--interval", "1m", "--max-age", "5m"}, e); got != exitOK ||
 		!strings.HasPrefix(out.String(), "#!/bin/bash\n") || !strings.Contains(out.String(), "--max-age 5m0s\n") ||
-		!strings.Contains(out.String(), "\nexport GH_KOTLIN_PRS_SCRIPT=2\n") {
+		!strings.Contains(out.String(), "\nexport GH_KOTLIN_PRS_SCRIPT=3\n") {
 		t.Errorf("exit %d:\n%s", got, out.String())
 	}
 }
@@ -475,7 +476,8 @@ func TestSwiftbarUpdateRefuses(t *testing.T) {
 func TestSwiftbarUpdateItem(t *testing.T) {
 	const item = "\nUpdate the menu-bar script | bash=/opt/homebrew/bin/gh param1=kotlin-prs param2=swiftbar param3=update " +
 		"param4=--dir param5=/Users/alice_user/Plugins terminal=false refresh=true\n"
-	for format, shown := range map[string]bool{"": true, "1": true, "2": false, "3": false} {
+	previous, current := strconv.Itoa(swiftbar.ScriptFormat-1), strconv.Itoa(swiftbar.ScriptFormat)
+	for format, shown := range map[string]bool{"": true, "1": true, previous: true, current: false, strconv.Itoa(swiftbar.ScriptFormat + 1): false} {
 		e, out, errOut := swiftbarEnv(t, &fakeClient{t: t}, "")
 		env := e.getenv
 		e.getenv = func(k string) string {

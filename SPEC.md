@@ -770,8 +770,10 @@ scripts/fetch-fixtures.sh
     red is `sfconfig=<base64 {"renderingMode":"Palette","colors":["#FF3B30"]}>` (systemRed, readable on light and dark
     menu bars): SwiftBar 2.1.1 colors an `sfimage` only through `sfconfig`, and `sfcolor` only colors the symbols in
     an item's text, so `sfcolor` is ignored for the menu-bar icon;
-  - the dropdown: "Your move: N ∙ updated 1m ago" (or the fetch error, with the cached data's age), the API budget when
-    less than a tenth is left (live responses only), then the sections: Mine and Review at the top level, Team requests
+  - the dropdown: above a separator, only what needs saying: the fetch error ("Couldn't fetch your PRs: …" with
+    nothing cached, "Refresh failed: …" over the cached data), and the API budget when less than a tenth is left (live
+    responses only); most of the time nothing. No count of my moves: the menu-bar title has it, and a line of it read
+    like the menu's title. Then the sections: Mine and Review at the top level, Team requests
     and Recently merged as submenus, each with its count and the `--all` note. A PR is one monospace line: who has
     the move, the number, the issue, the title cut at 33 (the submenu starts with more of it), in Review the author
     (as in `list`), the dry-run, the
@@ -791,7 +793,8 @@ scripts/fetch-fixtures.sh
     outcome), which asks y/N there, and "Assign reviewers…" while a rule is unassigned opens the review picker
     (`--pr N --post request-review`). A click on the row itself opens the details too (hovering opens the submenu), and
     ⌥ shows the row's alternate, which opens the PR in the browser;
-  - the footer: "Refresh now" (a live fetch, then SwiftBar runs the plugin again) and "Open the interactive view".
+  - the footer: "Fetched 1m ago" (gray: the data's age, which may be the cache's; none with no data), "Refresh now" (a
+    live fetch, then SwiftBar runs the plugin again) and "Open the interactive view".
     When the running script's format (`GH_KOTLIN_PRS_SCRIPT`, 1 without it) is older than `swiftbar.ScriptFormat`,
     one more item, "Update the menu-bar script": `bash=<gh> param1=kotlin-prs param2=swiftbar param3=update
     param4=--dir param5=<the folder of $SWIFTBAR_PLUGIN_PATH> terminal=false refresh=true` (no `--dir` without that
@@ -819,7 +822,8 @@ scripts/fetch-fixtures.sh
 - The plugin script (`swiftbar script`, written by `swiftbar install` as `kotlin-prs.<interval>.sh`, mode 0755) bakes in
   gh's absolute path, a PATH with its folder, and the config file when `--config` or `$GH_KOTLIN_PRS_CONFIG` names one
   (which must exist), since SwiftBar runs it with a bare environment. It hides SwiftBar's "Run in Terminal" and
-  "About" items. Without arguments it runs `list --format swiftbar --max-age <max-age>`; with `copy <url>` and
+  "About" items, and its "Updated … ago" line (when the script last ran, which read like a second, disagreeing age
+  of the data). Without arguments it runs `list --format swiftbar --max-age <max-age>`; with `copy <url>` and
   `refresh` it serves those clicks of the menu.
   - Two timings: `--interval` (30s) is how often SwiftBar runs it (the file name), `--max-age` (3m, at least the
     interval, else every run would fetch) how old cached data a run answers with. Runs from the cache are cheap, and

@@ -28,10 +28,11 @@ func TestScript(t *testing.T) {
 		"#!/bin/bash\n",
 		"# <swiftbar.hideRunInTerminal>true</swiftbar.hideRunInTerminal>\n",
 		"# <swiftbar.hideAbout>true</swiftbar.hideAbout>\n",
+		"# <swiftbar.hideLastUpdated>true</swiftbar.hideLastUpdated>\n",
 		"export PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin\n",
 		"export GH_KOTLIN_PRS_CONFIG='/Users/alice_user/my config.yml'\n",
 		"export GH_KOTLIN_PRS_GH=/opt/homebrew/bin/gh\n",
-		"export GH_KOTLIN_PRS_SCRIPT=2\n",
+		"export GH_KOTLIN_PRS_SCRIPT=3\n",
 		`refresh) exec "$gh" kotlin-prs list --format swiftbar --max-age 0 > /dev/null ;;`,
 		"exec \"$gh\" kotlin-prs list --format swiftbar --max-age 1m0s\n",
 	} {
@@ -126,7 +127,7 @@ func TestReadScript(t *testing.T) {
 			t.Errorf("%q: %v", text, err)
 		}
 	}
-	broken := strings.Replace(Script(o), "export GH_KOTLIN_PRS_SCRIPT=2", "export GH_KOTLIN_PRS_SCRIPT=two", 1)
+	broken := strings.Replace(Script(o), "export GH_KOTLIN_PRS_SCRIPT=3", "export GH_KOTLIN_PRS_SCRIPT=two", 1)
 	if _, err := ReadScript(broken); err == nil || errors.Is(err, ErrNotOurs) {
 		t.Errorf("a broken format: %v", err)
 	}
