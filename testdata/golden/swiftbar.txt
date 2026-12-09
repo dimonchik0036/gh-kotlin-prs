@@ -83,7 +83,7 @@ Mine (3) | font=Menlo-Bold size=12
 ∙  #90005  KT-990003 +1  Example change  DR ✓  SM -  1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90005
 Review (0) | font=Menlo-Bold size=12
   +2 reviews not waiting on you, 1 draft (in the interactive view, a) | size=11 color=gray trim=false
-Recently merged (24h) (1) | font=Menlo-Bold size=12 href=.
+Merged in the last 24h (1) | font=Menlo-Bold size=12 href=.
 --✓  #90004  KT-990005  Example change | font=Menlo size=12 trim=false emojize=false symbolize=false bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90004 terminal=true
 ----KT-990005: Example change | color=gray trim=false emojize=false symbolize=false
 ----Details in the interactive view | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90004 terminal=true

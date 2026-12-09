@@ -6,6 +6,6 @@ Mine (3)
 Review (0)
   +3 reviews not waiting on you, 1 draft (--all)
 
-Recently merged (24h) (2)
+Merged in the last 24h (2)
 +  #90002  KT-990006 +5  Example change  merged 2h ago
 +  #90004  KT-990005     Example change  merged 21h ago

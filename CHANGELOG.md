@@ -6,6 +6,8 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+- The Recently merged section is titled "Merged in the last 24h (2)" in `list`, the interactive view and the
+  menu-bar plugin, without the second pair of brackets of "Recently merged (24h) (2)".
 - Built with Go 1.27.4, which fixes a crash in `net/http`'s HTTP/1 server (GO-2026-6859). The tool runs no server,
   but govulncheck flags the version.
 - The TUI is built with bubbletea v2.1.2, which stops redrawing a screen that doesn't change and restores the

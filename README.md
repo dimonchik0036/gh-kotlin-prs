@@ -25,7 +25,7 @@ version, add `--pin vX.Y.Z` to the install.
 
 ```sh
 gh kotlin-prs                 # the interactive view on a terminal (? for its keys), `list` otherwise
-gh kotlin-prs list            # Mine (with the bots' PRs you answer for), Review, Team requests, Recently merged (24h)
+gh kotlin-prs list            # Mine (with the bots' PRs you answer for), Review, Team requests, Merged in the last 24h
 gh kotlin-prs list --mine     # only your PRs (and the recently merged ones)
 gh kotlin-prs list --review --waiting-on-me
 gh kotlin-prs list --all      # also reviews not waiting on you and drafts
