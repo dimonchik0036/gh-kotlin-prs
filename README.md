@@ -223,8 +223,9 @@ manual install, write the script yourself and make it executable:
 gh kotlin-prs swiftbar script > ~/your-plugin-folder/kotlin-prs.30s.sh && chmod +x ~/your-plugin-folder/kotlin-prs.30s.sh
 ```
 
-The icon turns red while a dry-run or safe-merge of yours failed or was rejected, and shows `⋯` while one runs and `!`
-when refreshes keep failing and the menu shows old data. Each PR's submenu has whose move it is and why, its runs,
+The icon turns red while a dry-run, safe-merge or (on a release branch) quality gate of yours failed or was rejected,
+which the top of the menu then names, and shows `⋯` while one runs and `!` when nothing could be fetched, or
+refreshes keep failing and the menu shows old data. Each PR's submenu has whose move it is and why, its runs,
 reviewers and missing code owners, links ("Copy link", "Copy branch"), and the commands you could post now. A click on the PR's row, "Details in the
 interactive view" and the commands open the interactive view on that PR in a terminal, a command with its `[y/N]`
 question; nothing is posted from the menu. "Re-request review from …" runs `run <number> request-review` there, which

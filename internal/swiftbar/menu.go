@@ -4,6 +4,7 @@
 package swiftbar
 
 import (
+	"cmp"
 	"encoding/base64"
 	"fmt"
 	"path/filepath"
@@ -122,7 +123,7 @@ func (b *builder) line(depth int, item, params string) {
 }
 
 func (b *builder) title(m Menu) {
-	mine, failed, running := 0, false, false
+	mine, running := 0, false
 	for _, pr := range m.PRs {
 		if pr.Next == model.NextMe {
 			mine++
@@ -130,8 +131,7 @@ func (b *builder) title(m Menu) {
 		if pr.Section != model.SectionMine {
 			continue
 		}
-		for _, r := range []model.Run{pr.DryRun, pr.SafeMerge} {
-			failed = failed || (!r.Outdated && (r.State == model.RunFailed || r.State == model.RunRejected))
+		for _, r := range gateRuns(pr) {
 			running = running || (r.State.InProgress() && !r.NoResponse)
 		}
 	}
@@ -148,15 +148,61 @@ func (b *builder) title(m Menu) {
 		parts = append(parts, "!")
 	}
 	params := "sfimage=" + Icon
-	if failed {
+	if len(failures(m.PRs)) > 0 {
 		params += " sfconfig=" + failedIcon
 	}
 	b.line(0, strings.Join(parts, " "), params)
 }
 
+// gateRuns are a PR's runs that gate the merge: the latest dry-run and safe-merge, and on a
+// release branch its quality gate (the others are none).
+func gateRuns(pr model.PR) []model.Run {
+	return []model.Run{pr.DryRun, pr.SafeMerge, pr.QualityGate}
+}
+
+// runNouns name a gate run's kind in the failure notice.
+var runNouns = map[model.RunKind]string{model.DryRun: "dry-run", model.SafeMerge: "safe-merge", model.QualityGate: "quality gate"}
+
+// failures say what turns the icon red, for a notice: the gate runs of my PRs that failed
+// or were rejected and aren't outdated, counted by kind and state ("1 dry-run failed", "2
+// safe-merges rejected"), in the order they come.
+func failures(prs []model.PR) []string {
+	type key struct {
+		kind  model.RunKind
+		state model.RunState
+	}
+	var keys []key
+	counts := map[key]int{}
+	for _, pr := range prs {
+		if pr.Section != model.SectionMine {
+			continue
+		}
+		for _, r := range gateRuns(pr) {
+			if r.Outdated || (r.State != model.RunFailed && r.State != model.RunRejected) {
+				continue
+			}
+			k := key{r.Kind, r.State}
+			if counts[k] == 0 {
+				keys = append(keys, k)
+			}
+			counts[k]++
+		}
+	}
+	parts := make([]string, len(keys))
+	for i, k := range keys {
+		noun := cmp.Or(runNouns[k.kind], string(k.kind))
+		if counts[k] > 1 {
+			noun += "s"
+		}
+		parts[i] = fmt.Sprintf("%d %s %s", counts[k], noun, k.state)
+	}
+	return parts
+}
+
 // notices are what needs saying above the sections, false for nothing: why the data is
-// missing or old, a low API budget. No count of my moves: the menu-bar title has it, and a
-// line of it read like the menu's title. The data's age is in the footer, by "Refresh now".
+// missing or old, what turns the icon red, a low API budget. No count of my moves: the
+// menu-bar title has it, and a line of it read like the menu's title. The data's age is in
+// the footer, by "Refresh now".
 func (b *builder) notices(m Menu) bool {
 	n := 0
 	line := func(item, params string) { b.line(0, text(item), params); n++ }
@@ -165,6 +211,9 @@ func (b *builder) notices(m Menu) bool {
 		line("Couldn't fetch your PRs: "+firstLine(m.Err), errorParams(m.Err))
 	case m.Err != nil:
 		line("Refresh failed: "+firstLine(m.Err), errorParams(m.Err))
+	}
+	if failed := failures(m.PRs); len(failed) > 0 {
+		line(strings.Join(failed, ", "), "color=red")
 	}
 	if r := m.Rate; r.Limit > 0 && r.Remaining*10 < r.Limit {
 		line(fmt.Sprintf("API budget %d/%d, resets %s", r.Remaining, r.Limit, r.ResetAt.In(m.Now.Location()).Format("15:04")), "color=orange")

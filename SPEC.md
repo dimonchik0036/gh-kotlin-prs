@@ -763,15 +763,17 @@ scripts/fetch-fixtures.sh
 - `list --format swiftbar` (the section flags of `list` apply) prints a [SwiftBar](https://github.com/swiftbar/SwiftBar)
   plugin's output (`internal/swiftbar`), from the same rows as `list`:
   - the title: the SF Symbol `arrow.triangle.pull`, template-rendered so it follows light and dark mode, and the number
-    of PRs whose move is mine (none for 0). `⋯` while a dry-run or safe-merge of mine is requested or running; the
-    symbol red while one of mine failed or was rejected (not outdated). `!` last when nothing could be fetched, or when
+    of PRs whose move is mine (none for 0). `⋯` while a dry-run, safe-merge or (on a release branch) quality gate of
+    mine is requested or running; the symbol red while one of them failed or was rejected (not outdated), which a
+    notice at the top of the dropdown names. `!` last when nothing could be fetched, or when
     a refresh failed and the cached data shown is older than twice the plugin's `--max-age` (it missed a refresh; one
     failed refresh alone doesn't mark it, so a blip doesn't flicker), e.g. `3 ⋯ !`; it doesn't change the color. The
     red is `sfconfig=<base64 {"renderingMode":"Palette","colors":["#FF3B30"]}>` (systemRed, readable on light and dark
     menu bars): SwiftBar 2.1.1 colors an `sfimage` only through `sfconfig`, and `sfcolor` only colors the symbols in
     an item's text, so `sfcolor` is ignored for the menu-bar icon;
   - the dropdown: above a separator, only what needs saying: the fetch error ("Couldn't fetch your PRs: …" with
-    nothing cached, "Refresh failed: …" over the cached data), and the API budget when less than a tenth is left (live
+    nothing cached, "Refresh failed: …" over the cached data), what turns the icon red, in red and counted by kind and
+    state ("1 dry-run failed, 1 safe-merge rejected"), and the API budget when less than a tenth is left (live
     responses only); most of the time nothing. No count of my moves: the menu-bar title has it, and a line of it read
     like the menu's title. Then the sections: Mine and Review at the top level, Team requests
     and Recently merged as submenus, each with its count and the `--all` note. A PR is one monospace line: who has

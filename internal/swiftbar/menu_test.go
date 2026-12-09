@@ -155,19 +155,14 @@ func TestFailedFirstFetch(t *testing.T) {
 }
 
 // A failed refresh shows the last data and why, above the sections, the footer how old the
-// data is; a low budget shows too. Nothing to say, the menu starts with the sections: no
-// count of my moves, which the menu-bar title has.
+// data is; a low budget shows too.
 func TestNotices(t *testing.T) {
 	m := fixtureMenu(t)
-	if out := Render(m); !strings.HasPrefix(out, "2 | sfimage=arrow.triangle.pull sfconfig="+failedIcon+"\n---\nMine (3) | ") ||
-		!strings.Contains(out, "\n---\nFetched 1m ago | color=gray\nRefresh now | ") || strings.Contains(out, "Your move:") {
-		t.Errorf("nothing to say:\n%s", out)
-	}
 	m.Err, m.FetchedAt = errors.New("HTTP 502\nmore"), m.Now.Add(-14*time.Minute)
 	m.Rate = github.RateLimit{Limit: 5000, Remaining: 312, ResetAt: time.Date(2026, 10, 1, 18, 0, 0, 0, time.UTC)}
 	out := Render(m)
 	for _, want := range []string{
-		"\n---\nRefresh failed: HTTP 502 | color=red\n" +
+		"\n---\nRefresh failed: HTTP 502 | color=red\n1 dry-run failed, 1 dry-run rejected | color=red\n" +
 			"API budget 312/5000, resets " + m.Rate.ResetAt.In(m.Now.Location()).Format("15:04") + " | color=orange\n---\nMine (3) | ",
 		"\n---\nFetched 14m ago | color=gray\nRefresh now | ",
 	} {
@@ -178,6 +173,40 @@ func TestNotices(t *testing.T) {
 	m.Rate.Remaining = 4000
 	if strings.Contains(Render(m), "API budget") {
 		t.Error("a budget warning with 80% left")
+	}
+}
+
+// A notice says what turns the icon red: the failed and rejected gate runs of mine, by
+// kind, a release branch's quality gate too. Outdated runs and others' PRs don't count.
+// Without one, nor anything else to say, the menu starts with the sections: no count of my
+// moves, which the menu-bar title has.
+func TestFailureNotice(t *testing.T) {
+	header := func(m Menu) string { return strings.Split(Render(m), "\n")[2] }
+	if got := header(fixtureMenu(t)); got != "1 dry-run failed, 1 dry-run rejected | color=red" {
+		t.Errorf("the fixtures: %q", got)
+	}
+	now := time.Date(2026, 10, 1, 12, 0, 0, 0, time.UTC)
+	run := func(kind model.RunKind, state model.RunState) model.Run { return model.Run{Kind: kind, State: state} }
+	m := Menu{Icons: render.Unicode, Sections: allSections, Now: now, FetchedAt: now, PRs: []model.PR{
+		{Number: 1, Section: model.SectionMine, Next: model.NextMe, DryRun: run(model.DryRun, model.RunFailed)},
+		{Number: 2, Section: model.SectionMine, Next: model.NextMe, DryRun: run(model.DryRun, model.RunFailed),
+			SafeMerge: run(model.SafeMerge, model.RunRejected)},
+		{Number: 3, Section: model.SectionMine, Next: model.NextMe, Release: true, QualityGate: run(model.QualityGate, model.RunFailed)},
+		{Number: 4, Section: model.SectionMine, Next: model.NextCI, DryRun: model.Run{Kind: model.DryRun, State: model.RunFailed, Outdated: true}},
+		{Number: 5, Section: model.SectionReview, Next: model.NextAuthor, DryRun: run(model.DryRun, model.RunFailed)},
+	}}
+	if got := header(m); got != "2 dry-runs failed, 1 safe-merge rejected, 1 quality gate failed | color=red" {
+		t.Errorf("header %q", got)
+	}
+	// A failed quality gate alone turns the icon red, and one running shows ⋯.
+	m.PRs = []model.PR{{Number: 3, Section: model.SectionMine, Next: model.NextMe, Release: true, QualityGate: run(model.QualityGate, model.RunFailed)},
+		{Number: 6, Section: model.SectionMine, Next: model.NextCI, Release: true, QualityGate: run(model.QualityGate, model.RunRunning)}}
+	if got, _, _ := strings.Cut(Render(m), "\n"); got != "1 ⋯ | sfimage=arrow.triangle.pull sfconfig="+failedIcon {
+		t.Errorf("title %q", got)
+	}
+	m.PRs = m.PRs[1:]
+	if got := header(m); got != "Mine (1) | font=Menlo-Bold size=12" || strings.Contains(Render(m), "Your move:") {
+		t.Errorf("nothing failed: %q", got)
 	}
 }
 

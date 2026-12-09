@@ -6,6 +6,8 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+- When the menu-bar icon is red, the top of the menu says why, in red: "1 dry-run failed". A failed quality gate of a
+  release branch turns it red too, and one running shows `⋯`, as a dry-run does.
 - The menu-bar plugin's menu starts with its sections, after a notice when there's something to say: the "Your move:
   2 ∙ updated 1m ago" header, which read like the menu's title, is gone. The number is the menu bar's, and how old the
   data is shows above "Refresh now", "Fetched 1m ago". The plugin script hides SwiftBar's own "Updated … ago" line,

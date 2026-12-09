@@ -214,6 +214,8 @@ func TestGoldenReleaseMenu(t *testing.T) {
 	out := Render(releaseMenu(t))
 	golden(t, "swiftbar-release.txt", out)
 	for _, want := range []string{
+		// The failed Aggregate turns the icon red, the running one adds ⋯, and a notice says why.
+		"4 ⋯ | sfimage=arrow.triangle.pull sfconfig=" + failedIcon + "\n", "\n---\n1 quality gate failed | color=red\n---\n",
 		"#901", "QG ✗", "quality gate failed: " + aggregate,
 		"#902", "QG ✓", "Waiting on the release engineer", "waiting for the release engineer: olivia_user", "(not blocking)",
 		"Cherry-pick of #802 | href=https://github.com/JetBrains/kotlin/pull/802",
