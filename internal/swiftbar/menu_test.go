@@ -375,6 +375,13 @@ func TestReviewItems(t *testing.T) {
 			t.Errorf("the menu lacks %q:\n%s", want, out)
 		}
 	}
+	// The check passed: nobody to assign, whatever the table still shows.
+	pr.CodeOwners.State = model.CodeOwnersOK
+	m.PRs = []model.PR{pr}
+	if out := Render(m); strings.Contains(out, "Assign reviewers") || !strings.Contains(out, "\n--Code owners: approved | ") {
+		t.Errorf("assign reviewers under an approved verdict:\n%s", out)
+	}
+	pr.CodeOwners.State = model.CodeOwnersMissing
 	// Nobody to re-request, nothing unassigned, or not mine: no items.
 	pr.CodeOwners.Rules = pr.CodeOwners.Rules[:1]
 	pr.Reviewers[0].Requested = true
@@ -396,10 +403,10 @@ func TestReviewItems(t *testing.T) {
 	}
 }
 
-// A code-owner rule's long paths are cut between paths, with the count of the rest, so
-// the owners stay on screen; the tooltip has every path. A rule that fits stays as it is,
-// and so does a single path however long.
-func TestCodeOwnerRulePaths(t *testing.T) {
+// The missing code-owner rules take a line per owner, their paths after who they're
+// assigned to: cut between paths, with the count of the rest, the tooltip having every
+// path. A group that fits stays as it is, and so does a single path however long.
+func TestCodeOwnerGroups(t *testing.T) {
 	m := fixtureMenu(t)
 	long := []string{"/compiler/cli/", "/compiler/config/", "/compiler/fir/checkers/", "/compiler/fir/resolve/",
 		"/compiler/ir/backend.jvm/", "/compiler/ir/backend.js/", "/compiler/frontend/", "/compiler/psi/", "/compiler/util/"}
@@ -409,41 +416,81 @@ func TestCodeOwnerRulePaths(t *testing.T) {
 		CodeOwners: model.CodeOwnersStatus{State: model.CodeOwnersMissing, Rules: []model.CodeOwnerRule{
 			{Paths: long, Mark: model.MarkNoReview, Assignees: []model.Assignee{{Login: "bob_user"}, {Login: "carol_user"}}},
 			{Paths: []string{"/analysis/", "/compiler/fir/"}, Mark: model.MarkNoReview, Assignees: []model.Assignee{{Login: "dave_user"}}},
+			{Paths: []string{"/js/"}, Mark: model.MarkNoReview},
 			{Paths: []string{single}, Mark: model.MarkNoReview, Assignees: []model.Assignee{{Login: "erin_user"}}},
+			{Paths: []string{"/compiler/psi/"}, Mark: model.MarkReRequest, Assignees: []model.Assignee{{Login: "dave_user"}}},
+			{Paths: []string{"/wasm/"}, Mark: model.MarkApproved, Assignees: []model.Assignee{{Login: "frank_user"}}},
 		}}}}
 	out := Render(m)
-	for _, want := range []string{
-		"\n--  ✗ /compiler/cli/, /compiler/config/, /compiler/fir/checkers/, ⋯ (+6): bob_user, carol_user | trim=false " +
-			`tooltip="` + strings.Join(long, ", ") + `"` + "\n",
-		"\n--  ✗ /analysis/, /compiler/fir/: dave_user | trim=false\n",
-		"\n--  ✗ " + single + ": erin_user | trim=false\n",
-	} {
-		if !strings.Contains(out, want) {
-			t.Errorf("the menu lacks %q:\n%s", want, out)
-		}
+	want := "\n--Code owners: 5 rules need approval | color=gray\n" +
+		"--  ✗ bob_user, carol_user: /compiler/cli/, /compiler/config/, /compiler/fir/checkers/, ⋯ (+6) | trim=false " +
+		`tooltip="` + strings.Join(long, ", ") + `"` + "\n" +
+		"--  ✗ dave_user: /analysis/, /compiler/fir/, /compiler/psi/ | trim=false\n" +
+		"--  ✗ no reviewer assigned: /js/ | trim=false\n" +
+		"--  ✗ erin_user: " + single + " | trim=false\n"
+	if !strings.Contains(out, want) {
+		t.Errorf("the menu lacks %q:\n%s", want, out)
+	}
+	m.PRs[0].CodeOwners.Rules = m.PRs[0].CodeOwners.Rules[1:2]
+	if out := Render(m); !strings.Contains(out, "\n--Code owners: 1 rule needs approval | color=gray\n--  ✗ dave_user: /analysis/, /compiler/fir/ | trim=false\n") {
+		t.Errorf("one rule:\n%s", out)
+	}
+	// The same people in another order, or spelled in another case, are one group.
+	m.PRs[0].CodeOwners.Rules = []model.CodeOwnerRule{
+		{Paths: []string{"/analysis/"}, Mark: model.MarkNoReview, Assignees: []model.Assignee{{Login: "bob_user"}, {Login: "carol_user"}}},
+		{Paths: []string{"/js/"}, Mark: model.MarkNoReview, Assignees: []model.Assignee{{Login: "Carol_user"}, {Login: "bob_user"}}},
+	}
+	if out := Render(m); !strings.Contains(out, "\n--Code owners: 2 rules need approval | color=gray\n--  ✗ bob_user, carol_user: /analysis/, /js/ | trim=false\n--") {
+		t.Errorf("the same people in another order:\n%s", out)
+	}
+	// The check failed with no table to read, or its state is unknown.
+	m.PRs[0].CodeOwners = model.CodeOwnersStatus{State: model.CodeOwnersMissing}
+	if out := Render(m); !strings.Contains(out, "\n--Code owners: approval missing | color=gray\n") {
+		t.Errorf("missing without a table:\n%s", out)
+	}
+	m.PRs[0].CodeOwners = model.CodeOwnersStatus{State: model.CodeOwnersUnknown}
+	if out := Render(m); !strings.Contains(out, "\n--Code owners: unknown | color=gray\n") {
+		t.Errorf("unknown:\n%s", out)
+	}
+	m.PRs[0].CodeOwners = model.CodeOwnersStatus{State: model.CodeOwnersMissing, Rules: []model.CodeOwnerRule{
+		{Paths: []string{"/analysis/"}, Mark: model.MarkNoReview, Assignees: []model.Assignee{{Login: "dave_user"}}}}}
+	// The check passed, whatever rows the table hasn't caught up on.
+	m.PRs[0].CodeOwners.State = model.CodeOwnersOK
+	if out := Render(m); !strings.Contains(out, "\n--Code owners: approved | color=gray\n") || strings.Contains(out, "dave_user: ") {
+		t.Errorf("approved:\n%s", out)
 	}
 }
 
-// A reviewer's name follows the login, cut after a word at nameWidth with the whole one in
-// the tooltip; SwiftBar reads no codes in it. Without a name the line stays as it was.
-func TestReviewerNames(t *testing.T) {
+// A reviewer links to their profile, as in `show`, so SwiftBar doesn't grey them out; a team
+// doesn't, its page not being public. The state is in words. A name follows the login, cut after a word at
+// nameWidth with the whole one in the tooltip; SwiftBar reads no codes in it. The heading
+// counts approvals of the people reviewing, as the row's reviews cell does.
+func TestReviewers(t *testing.T) {
 	m := fixtureMenu(t)
 	m.PRs = []model.PR{{Number: 7, Title: "Example change", URL: "https://example.org/pull/7", Author: m.Viewer,
-		Section: model.SectionMine, Next: model.NextReviewers, Reviewers: []model.Reviewer{
+		Section: model.SectionMine, Next: model.NextReviewers, Approvals: 1, Reviewers: []model.Reviewer{
 			{Login: "alice_user", Name: "Alice User", State: model.ReviewerApproved, CodeOwner: true},
 			{Login: "bob_user", Name: "Bobby Example-Longname :smile: Third", State: model.ReviewerPending},
-			{Login: "carol_user", State: model.ReviewerPending},
+			{Login: "carol_user", State: model.ReviewerChangesRequested},
+			{Team: "kotlin-compiler", State: model.ReviewerPending},
 		}}}
 	out := Render(m)
-	for _, want := range []string{
-		"\n--  alice_user (Alice User) approved (code owner) | trim=false emojize=false symbolize=false\n",
-		"\n--  bob_user (Bobby Example-Longname⋯) pending | trim=false emojize=false symbolize=false " +
-			`tooltip="bob_user (Bobby Example-Longname :smile: Third)"` + "\n",
-		"\n--  carol_user pending | trim=false\n",
-	} {
-		if !strings.Contains(out, want) {
-			t.Errorf("the menu lacks %q:\n%s", want, out)
-		}
+	want := "\n--Reviewers (1 of 3 approved) | color=gray\n" +
+		"--  alice_user (Alice User) approved (code owner) | trim=false href=https://github.com/alice_user emojize=false symbolize=false\n" +
+		"--  bob_user (Bobby Example-Longname⋯) pending | trim=false href=https://github.com/bob_user emojize=false symbolize=false " +
+		`tooltip="bob_user (Bobby Example-Longname :smile: Third)"` + "\n" +
+		"--  carol_user changes requested | trim=false href=https://github.com/carol_user\n" +
+		"--  team kotlin-compiler pending | trim=false\n"
+	if !strings.Contains(out, want) {
+		t.Errorf("the menu lacks %q:\n%s", want, out)
+	}
+	m.PRs[0].Reviewers = m.PRs[0].Reviewers[3:]
+	if out := Render(m); !strings.Contains(out, "\n--Reviewers | color=gray\n--  team kotlin-compiler pending | ") {
+		t.Errorf("a team only:\n%s", out)
+	}
+	m.PRs[0].Reviewers = nil
+	if out := Render(m); !strings.Contains(out, "\n--Reviewers: none | color=gray\n") {
+		t.Errorf("nobody:\n%s", out)
 	}
 }
 

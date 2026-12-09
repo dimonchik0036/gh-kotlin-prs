@@ -425,7 +425,7 @@ func TestDetail(t *testing.T) {
 	h := newHarness(t, nil)
 	h.start()
 	h.keys("enter")
-	h.contains("#90006 KT-990004: Example change", "Next: me", "Reviewers", "Code owners: missing", "esc back")
+	h.contains("#90006 KT-990004: Example change", "Next: me", "Reviewers", "Code owners: 1 rule needs approval", "esc back")
 	h.keys("o", "b", "y")
 	pr, _ := h.m.current()
 	if !slices.Equal(h.opened, []string{pr.URL, pr.Runs[0].Link()}) || !slices.Equal(h.copied, []string{pr.URL}) {
@@ -440,6 +440,15 @@ func TestDetail(t *testing.T) {
 	}
 	h.keys("esc")
 	h.contains("Mine (3)")
+}
+
+// The details say reviewer states in words, as show does.
+func TestDetailReviewerStates(t *testing.T) {
+	h := newHarness(t, nil)
+	h.start()
+	h.keys("a", "/", "990002", "enter", "enter")
+	h.contains("#90001", "changes requested")
+	h.lacks("changes_requested")
 }
 
 // A merged row comes from the search; its detail fetches the PR in full.

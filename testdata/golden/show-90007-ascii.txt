@@ -10,7 +10,7 @@ KT-990001 (fixed) | KT-990011 (related)
 Reviewers
   bob_user  pending  requested, code owner
 
-Code owners: missing
+Code owners: 2 rules need approval
   check: FAILURE
   x /analysis/
       no review: bob_user | owners: kotlin-analysis-api

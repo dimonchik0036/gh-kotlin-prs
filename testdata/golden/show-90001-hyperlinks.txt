@@ -7,9 +7,9 @@ by alice_user ∙ topic/kt-990002-example ∙ pushed 4d ago
 
 Reviewers
   ]8;;https://github.com/dimonchik0036dimonchik0036]8;;  pending                   requested, code owner
-  ]8;;https://github.com/grace_usergrace_user]8;;     changes_requested 4d ago  code owner
+  ]8;;https://github.com/grace_usergrace_user]8;;     changes requested 4d ago  code owner
 
-Code owners: missing
+Code owners: 5 rules need approval
   check: FAILURE
   ✗ /analysis/
       no review: dimonchik0036 ∙ owners: kotlin-analysis-api

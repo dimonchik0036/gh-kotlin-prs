@@ -10,7 +10,7 @@ Reviewers
   bob_user    pending          requested, code owner
   trent_user  approved 2h ago  code owner, final
 
-Code owners: missing
+Code owners: 1 rule needs approval
   check: FAILURE
   x /analysis/
       no review: bob_user | owners: kotlin-analysis-api

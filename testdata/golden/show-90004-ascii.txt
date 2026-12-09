@@ -9,7 +9,7 @@ KT-990005 (fixed)
 Reviewers
   dave_user  approved 27h ago  code owner, final
 
-Code owners: ok
+Code owners: approved
   check: SUCCESS
   + /analysis/, /compiler/psi/
       approved: dave_user (final) | owners: kotlin-analysis-api

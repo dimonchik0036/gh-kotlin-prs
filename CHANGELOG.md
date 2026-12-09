@@ -8,6 +8,12 @@ breaking JSON changes and noted here.
 
 - A PR whose title is nothing but its issue IDs keeps them as its title in `list`, the interactive view and the
   menu-bar plugin, which showed no title.
+- The reviewers in a PR's submenu of the menu-bar plugin link to their profiles, so they no longer look disabled, and
+  say their state in words ("changes requested"). The heading counts "1 of 2 approved", as the row does. The missing
+  code-owner rules take a line per owner, "✗ bob_user: /analysis/, *Generated.java", under "Code owners: 2 rules
+  need approval"; once the code-owners check passes, "Code owners: approved" lists none, and "Assign reviewers…"
+  goes, even while the bot's table lags behind. `show` and the interactive view's details say the states and the
+  verdict the same way (they said "changes_requested" and "Code owners: missing").
 - When the menu-bar plugin can't fetch anything and has nothing cached, its menu shows the error and the footer only,
   not empty Mine and Review sections that read like nothing to do.
 - The menu-bar plugin's footer says what each item updates: "Update the menu-bar script" and "Upgrade gh

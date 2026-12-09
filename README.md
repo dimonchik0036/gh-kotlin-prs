@@ -188,7 +188,8 @@ With `--icons ascii` (or `icons: ascii` in the config):
 
 `show` spells out the code-owner bot's marks: `❌` → "no review" (or "no reviewer assigned"), `🔄` → "commented, review
 not re-requested", `🔴` → "changes requested", `✅` → "approved", and `🔒` / `⏳` → "(final)" / "(unavailable)" after
-the login.
+the login. Reviewer states are words too ("changes requested"), and the code-owners heading says where the approval
+stands: "Code owners: 2 rules need approval", or "approved".
 
 Exit codes: 0 ok, 1 error, 2 bad usage.
 
@@ -228,8 +229,8 @@ when refreshes keep failing and the menu shows old data. Each PR's submenu has w
 reviewers and missing code owners, links ("Copy link", "Copy branch"), and the commands you could post now. A click on the PR's row, "Details in the
 interactive view" and the commands open the interactive view on that PR in a terminal, a command with its `[y/N]`
 question; nothing is posted from the menu. "Re-request review from …" runs `run <number> request-review` there, which
-asks too, and "Assign reviewers…" opens the review tree on a PR with a rule nobody was asked for. Hold ⌥ to open a PR
-in the browser instead.
+asks too, and "Assign reviewers…" opens the review tree on a PR with a rule nobody was asked for, until the code-owners
+check passes. Hold ⌥ to open a PR in the browser instead.
 
 They open in the terminal chosen in SwiftBar's Settings → Advanced → Terminal (Terminal, iTerm or Ghostty), in a new
 tab that closes when you quit the interactive view.

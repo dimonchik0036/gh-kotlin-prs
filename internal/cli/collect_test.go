@@ -479,7 +479,7 @@ func TestDemoMode(t *testing.T) {
 	if got := Execute(context.Background(), []string{"show", "90006", "--icons", "ascii"}, &out, &errOut, "test"); got != exitOK {
 		t.Fatalf("show: exit %d, stderr %q", got, errOut.String())
 	}
-	for _, want := range []string{"#90006 KT-990004: Example change", "dry-run failed", "Code owners: missing", "Runs"} {
+	for _, want := range []string{"#90006 KT-990004: Example change", "dry-run failed", "Code owners: 1 rule needs approval", "Runs"} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("show lacks %q:\n%s", want, out.String())
 		}

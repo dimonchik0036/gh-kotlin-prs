@@ -8,9 +8,9 @@ KT-990002 (related)
 
 Reviewers
   dimonchik0036  pending                   requested, code owner
-  grace_user     changes_requested 4d ago  code owner
+  grace_user     changes requested 4d ago  code owner
 
-Code owners: missing
+Code owners: 5 rules need approval
   check: FAILURE
   ✗ /analysis/
       no review: dimonchik0036 ∙ owners: kotlin-analysis-api
