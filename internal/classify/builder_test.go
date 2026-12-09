@@ -291,6 +291,30 @@ func (b *prBuilder) ownersCheck(conclusion github.CheckConclusion, rows ...owner
 	return b
 }
 
+// superApprovers adds the super approvers' line to the code-owners comment and check
+// summary posted so far, as the bot does after /request-super-approvers.
+func (b *prBuilder) superApprovers() *prBuilder {
+	add := func(s string) string {
+		return strings.Replace(s, "### Code Owners\n\n", "### Code Owners\n\n"+superApproversNote, 1)
+	}
+	for i := range b.pr.Comments.Nodes {
+		b.pr.Comments.Nodes[i].Body = add(b.pr.Comments.Nodes[i].Body)
+	}
+	if len(b.pr.Commits.Nodes) == 0 || b.pr.Commits.Nodes[0].Commit.StatusCheckRollup == nil {
+		return b // no checks yet
+	}
+	contexts := &b.pr.Commits.Nodes[0].Commit.StatusCheckRollup.Contexts
+	for i := range contexts.Nodes {
+		contexts.Nodes[i].Summary = add(contexts.Nodes[i].Summary)
+	}
+	return b
+}
+
+// superApproversNote is the line the bot puts above the table while /request-super-approvers
+// is in effect.
+const superApproversNote = "Super approvers requested: rules from `SUPER_CODEOWNERS` take precedence over `CODEOWNERS`. " +
+	"Comment `/cancel-super-approvers` to restore the default rules.\n\n"
+
 func ownersTableHTML(rows []ownerRow) string {
 	var s strings.Builder
 	s.WriteString("### Code Owners\n\n<table><tr><th>Rule</th><th>Owners</th><th>Approval</th></tr>")

@@ -1,10 +1,13 @@
 package tui
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -467,6 +470,37 @@ func TestBuildLinkQualityGate(t *testing.T) {
 	if pr.Release, pr.Runs = false, nil; buildLink(pr) != "" {
 		t.Errorf("not a release branch: %q", buildLink(pr))
 	}
+}
+
+// While super approvers decide the code owners, the details' heading says so. The fixtures
+// have no such PR: a copy of them gets the bot's line above #90006's table.
+func TestDetailSuperApprovers(t *testing.T) {
+	dir := t.TempDir()
+	files, err := filepath.Glob("../../testdata/raw/*.json")
+	if err != nil || len(files) == 0 {
+		t.Fatalf("fixtures %v: %v", files, err)
+	}
+	for _, f := range files {
+		data, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if filepath.Base(f) == "pr-90006.json" {
+			const heading = `### Code Owners\n\n`
+			if !bytes.Contains(data, []byte(heading)) {
+				t.Fatalf("no code-owners table in %s", f)
+			}
+			data = bytes.ReplaceAll(data, []byte(heading),
+				[]byte(heading+`Super approvers requested: rules from SUPER_CODEOWNERS take precedence over CODEOWNERS.\n\n`))
+		}
+		if err := os.WriteFile(filepath.Join(dir, filepath.Base(f)), data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	h := newHarnessOn(t, dir, nil)
+	h.start()
+	h.keys("enter")
+	h.contains("#90006", "Code owners (super approvers): 1 rule needs approval")
 }
 
 // A merged row comes from the search; its detail fetches the PR in full.

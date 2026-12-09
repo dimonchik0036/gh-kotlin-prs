@@ -125,6 +125,11 @@ We read the check first: the comment is old, so on a busy PR it falls out of `co
   - `🔴` an owner requested changes (wins over the other marks of the row);
   - `✅` every rule of the row approved: the approvers, `🔒` after those whose approving review contains `/final`;
   - `⏳` after anyone listed who's unavailable.
+- Super approvers: after `/request-super-approvers` (newer than any `/cancel-super-approvers`, both counted only from
+  JetBrains organization members) the rules come from
+  `SUPER_CODEOWNERS` where it has some, from `CODEOWNERS` elsewhere, and a line above the table says so: "Super
+  approvers requested: rules from `…` take precedence over `…`. Comment `/cancel-super-approvers` to restore the
+  default rules." That line sets `CodeOwnersStatus.SuperApprovers`, read from the same text as the rules.
 - Refreshed on pushes, submitted and dismissed reviews, review requests and their removal, base retargeting,
   `/codeowners` and re-runs of the check. An unchanged table isn't re-posted.
 - **The table and the check are the source of truth.** The bot resolves team hierarchies (an approval from a
@@ -200,6 +205,8 @@ comment to say it passed, so a refresh between the two still sees the PR open (r
 | `/test-private` | Private Aggregate without rebasing. JetBrains organization members only. |
 | `/cherry-pick --target=<ver>` | Opens a PR from branch `rrr/<target>/<branch>`. Works on open and merged PRs. See below. |
 | `/review` | The auto code review, run by another bot. |
+| `/request-super-approvers` | Takes the code owners from `SUPER_CODEOWNERS` where it has rules (the table says so, see Code owners). JetBrains organization members only; not on release branches. |
+| `/cancel-super-approvers` | Back to the rules of `CODEOWNERS`. JetBrains organization members only; not on release branches. |
 
 **Release branches** (`releaseBranches`, by default the bot's `^\d+\.\d+\.\d+(-(RC|Beta)\d*)?$`, case-insensitive)
 have no coordinator: the bot rejects `/dry-run`, `/safe-merge` and `/test-private` there ("Command cannot be used on
@@ -270,7 +277,7 @@ type PR struct {
     QualityGate      Run        // a release branch's gates as one run (§6)
     Runs             []Run      // history, newest first
     Reviewers        []Reviewer
-    CodeOwners       CodeOwnersStatus // OK | Missing(rules…) | Unknown
+    CodeOwners       CodeOwnersStatus // OK | Missing(rules…) | Unknown; SuperApprovers while requested
     UnresolvedThreads int
     Base             string
     Release          bool       // Base is a release branch (§3)
@@ -442,7 +449,8 @@ gh kotlin-prs open <number>        # browser
   after the login, `(final, unavailable)` if both. Reviewer flags are words too: `code owner, final`,
   `code owner, needs a re-request`, `unavailable`, and so are their states (`changes requested`). The code-owners heading
   is the verdict, as in the menu bar (§15): `Code owners: 2 rules need approval`, `approved` once the check passed
-  (whatever rows the bot's table hasn't caught up on), `approval missing` when it failed with no table, else the state.
+  (whatever rows the bot's table hasn't caught up on), `approval missing` when it failed with no table, else the state;
+  `Code owners (super approvers): …` while super approvers are requested.
   The runs list a release branch's quality gate first, as in the menu bar (§15), unless it is one of them (a
   `/test-public` waiting for the gate, or one the gate answered, with its build, and not outdated). They time a run
   the gate reported (one with a build) `started 9h ago`, as in the menu bar, since a failed run's reason, when it has a time, gives its end; a command
@@ -797,7 +805,7 @@ scripts/fetch-fixtures.sh
     without any), each person linked to their profile, as in `show`, so SwiftBar doesn't grey them out like
     disabled items (not a team: its page isn't public); the state in words ("changes requested"), and a name after the login as in `show`, cut after
     a word at 24 with the whole one in the tooltip, neither emoji nor SF Symbol codes read in it. Then "Code owners: 3
-    rules need approval" ("approved" when the check passed, with no rules under it; "approval missing" when it failed with no table to
+    rules need approval" ("Code owners (super approvers): …" while super approvers are requested; "approved" when the check passed, with no rules under it; "approval missing" when it failed with no table to
     read) and the missing rules, a line per set of people they're assigned
     to ("no reviewer assigned" for none), "✗ bob_user: /analysis/, *Generated.java", the paths cut between paths at
     80 to `⋯ (+N)`, all of them in the tooltip; what the PR says comes first, then what to do with it: "Details in the

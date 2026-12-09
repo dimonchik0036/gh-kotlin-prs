@@ -615,7 +615,8 @@ func TestDetailCodeOwnerWords(t *testing.T) {
 }
 
 // show says reviewer states and the code owners' verdict in words, as the menu-bar plugin
-// does: "changes requested", "Code owners: 2 rules need approval".
+// does: "changes requested", "Code owners: 2 rules need approval"; the heading names
+// super approvers while /request-super-approvers is in effect.
 func TestDetailVerdictWords(t *testing.T) {
 	missing := func(n int) []model.CodeOwnerRule {
 		rules := []model.CodeOwnerRule{{Paths: []string{"/ok/"}, Mark: model.MarkApproved}}
@@ -633,6 +634,8 @@ func TestDetailVerdictWords(t *testing.T) {
 		{model.CodeOwnersStatus{State: model.CodeOwnersMissing, Rules: missing(3)}, "Code owners: 3 rules need approval"},
 		{model.CodeOwnersStatus{State: model.CodeOwnersMissing}, "Code owners: approval missing"},
 		{model.CodeOwnersStatus{State: model.CodeOwnersUnknown}, "Code owners: unknown"},
+		{model.CodeOwnersStatus{State: model.CodeOwnersMissing, Rules: missing(1), SuperApprovers: true}, "Code owners (super approvers): 1 rule needs approval"},
+		{model.CodeOwnersStatus{State: model.CodeOwnersOK, SuperApprovers: true}, "Code owners (super approvers): approved"},
 	} {
 		pr := model.PR{Number: 7, Next: model.NextMe, CodeOwners: tt.owners,
 			Reviewers: []model.Reviewer{{Login: "bob_user", State: model.ReviewerChangesRequested}}}

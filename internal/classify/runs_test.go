@@ -167,6 +167,12 @@ func TestRunLifecycle(t *testing.T) {
 			want: model.RunRejected,
 		},
 		{
+			name: "a rejected /request-super-approvers takes its own reply",
+			pr: newPR(me).says(me, "/dry-run", at(100), rocket).
+				says(me, "/request-super-approvers", at(101)).rejected("Command cannot be used on release branches.", at(102)),
+			want: model.RunAccepted,
+		},
+		{
 			name: "an unparsable command gets its own reply",
 			pr: newPR(me).says(me, "/dry-run --retry", at(100), rocket).says(me, "/dry-runx", at(101)).
 				botReply("Unable to parse the issued command.", at(102)),

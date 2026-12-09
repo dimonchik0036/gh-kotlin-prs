@@ -434,7 +434,7 @@ func (b *builder) reviewers(depth int, pr model.PR, icons render.Icons) {
 		}
 		b.line(depth, text(s), params)
 	}
-	b.line(depth, text("Code owners: "+render.CodeOwnersVerdict(pr.CodeOwners)), "color=gray")
+	b.line(depth, text(render.CodeOwnersHeading(pr.CodeOwners)), "color=gray")
 	missing := pr.CodeOwners.Missing()
 	if pr.CodeOwners.State == model.CodeOwnersOK {
 		missing = nil // the check passed: rows the table hasn't caught up on aren't missing

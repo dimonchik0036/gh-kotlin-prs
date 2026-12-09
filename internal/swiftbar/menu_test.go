@@ -591,6 +591,13 @@ func TestCodeOwnerGroups(t *testing.T) {
 	}
 	// The check failed with no table to read, or its state is unknown.
 	m.PRs[0].CodeOwners = model.CodeOwnersStatus{State: model.CodeOwnersMissing}
+	// While /request-super-approvers is in effect, the heading says so.
+	m.PRs[0].CodeOwners = model.CodeOwnersStatus{State: model.CodeOwnersMissing, SuperApprovers: true,
+		Rules: []model.CodeOwnerRule{{Paths: []string{"/analysis/"}, Mark: model.MarkNoReview, Assignees: []model.Assignee{{Login: "dave_user"}}}}}
+	if out := Render(m); !strings.Contains(out, "\n--Code owners (super approvers): 1 rule needs approval | color=gray\n--  ✗ dave_user: /analysis/ | ") {
+		t.Errorf("super approvers:\n%s", out)
+	}
+	m.PRs[0].CodeOwners = model.CodeOwnersStatus{State: model.CodeOwnersMissing}
 	if out := Render(m); !strings.Contains(out, "\n--Code owners: approval missing | color=gray\n") {
 		t.Errorf("missing without a table:\n%s", out)
 	}

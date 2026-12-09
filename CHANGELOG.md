@@ -6,6 +6,9 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+- While a PR's code owners come from `SUPER_CODEOWNERS` (after `/request-super-approvers`), its code-owners heading says
+  so: "Code owners (super approvers): 1 rule needs approval" in `show`, the interactive view's details and the
+  menu-bar plugin's submenu. The JSON has `"superApprovers": true` under `codeOwners`.
 - A PR's submenu in the menu-bar plugin says what the PR says first (whose move, reasons, runs, reviewers) and then
   what to do with it: "Details in the interactive view" moves down next to "Open on GitHub".
 - The runs in a PR's submenu of the menu-bar plugin, and under Runs in `show` and the interactive view's details, say

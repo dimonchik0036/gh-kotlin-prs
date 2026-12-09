@@ -1,7 +1,9 @@
 package classify
 
 import (
+	"encoding/json"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/dimonchik0036/gh-kotlin-prs/internal/model"
@@ -173,7 +175,39 @@ func TestCodeOwnersSource(t *testing.T) {
 	})
 	t.Run("the comment without a check", func(t *testing.T) {
 		pr := newPR(me).owners(analysis).mine()
-		if pr.CodeOwners.State != model.CodeOwnersMissing || len(pr.CodeOwners.Rules) != 1 {
+		if pr.CodeOwners.State != model.CodeOwnersMissing || len(pr.CodeOwners.Rules) != 1 || pr.CodeOwners.SuperApprovers {
+			t.Errorf("code owners = %+v", pr.CodeOwners)
+		}
+	})
+	// After /request-super-approvers the table says so above itself, in the check's summary
+	// and in the comment; the rules parse as before.
+	t.Run("super approvers in the check summary", func(t *testing.T) {
+		pr := newPR(me).ownersCheck("FAILURE", analysis).superApprovers().mine()
+		if !pr.CodeOwners.SuperApprovers || len(pr.CodeOwners.Rules) != 1 || pr.CodeOwners.Rules[0].Mark != model.MarkNoReview {
+			t.Errorf("code owners = %+v", pr.CodeOwners)
+		}
+		// The JSON output says it too.
+		if data, err := json.Marshal(pr.CodeOwners); err != nil || !strings.Contains(string(data), `"superApprovers":true`) {
+			t.Errorf("JSON %s, %v", data, err)
+		}
+	})
+	t.Run("super approvers in the comment", func(t *testing.T) {
+		pr := newPR(me).owners(analysis).superApprovers().mine()
+		if !pr.CodeOwners.SuperApprovers || len(pr.CodeOwners.Rules) != 1 {
+			t.Errorf("code owners = %+v", pr.CodeOwners)
+		}
+	})
+	t.Run("the phrase in a name inside the table isn't the mode", func(t *testing.T) {
+		named := analysis
+		named.names = map[string]string{"alice_user": "Super approvers requested: no"}
+		pr := newPR(me).ownersCheck("FAILURE", named).mine()
+		if pr.CodeOwners.SuperApprovers {
+			t.Errorf("code owners = %+v", pr.CodeOwners)
+		}
+	})
+	t.Run("the check summary decides, after /cancel-super-approvers", func(t *testing.T) {
+		pr := newPR(me).owners(analysis).superApprovers().ownersCheck("FAILURE", analysis).mine()
+		if pr.CodeOwners.SuperApprovers {
 			t.Errorf("code owners = %+v", pr.CodeOwners)
 		}
 	})

@@ -345,7 +345,7 @@ func (c *Classifier) codeOwners(raw *github.PullRequest) model.CodeOwnersStatus 
 		}
 		conclusion, status.Check = ctx.Conclusion, checkState(ctx)
 		if rules, ok := ParseCodeOwners(ctx.Summary); ok {
-			status.Rules, found = rules, true
+			status.Rules, status.SuperApprovers, found = rules, SuperApprovers(ctx.Summary), true
 		}
 	}
 	if !found {
@@ -354,7 +354,8 @@ func (c *Classifier) codeOwners(raw *github.PullRequest) model.CodeOwnersStatus 
 				continue
 			}
 			if rules, ok := ParseCodeOwners(cm.Body); ok {
-				status.Rules, found = rules, true // updated in place; keep the last one
+				// updated in place; keep the last one
+				status.Rules, status.SuperApprovers, found = rules, SuperApprovers(cm.Body), true
 			}
 		}
 	}

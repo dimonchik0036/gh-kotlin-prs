@@ -61,6 +61,17 @@ func ReviewerState(s model.ReviewerState) string {
 	return strings.ReplaceAll(string(s), "_", " ")
 }
 
+// CodeOwnersHeading heads the code owners in the details and the menu: "Code owners: 1 rule
+// needs approval", "Code owners (super approvers): approved" while /request-super-approvers
+// is in effect.
+func CodeOwnersHeading(s model.CodeOwnersStatus) string {
+	heading := "Code owners"
+	if s.SuperApprovers {
+		heading += " (super approvers)"
+	}
+	return heading + ": " + CodeOwnersVerdict(s)
+}
+
 // CodeOwnersVerdict says where the code owners' approval stands: "approved" once the check
 // passed, whatever rows the bot's table hasn't caught up on; "2 rules need approval" for the
 // rules it still misses; "approval missing" when the check failed with no table to say
@@ -164,7 +175,7 @@ func DetailView(pr model.PR, now time.Time, opts Options, width int) string {
 	}
 	writeGrid(&b, rows)
 
-	section(&b, "Code owners: "+CodeOwnersVerdict(pr.CodeOwners))
+	section(&b, CodeOwnersHeading(pr.CodeOwners))
 	if pr.CodeOwners.Check != "" {
 		writef(&b, "  check: %s\n", pr.CodeOwners.Check)
 	}

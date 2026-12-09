@@ -47,6 +47,9 @@ var (
 	// the quality gate was running …".
 	conflictsReason  = regexp.MustCompile(`(?i)\b(?:has (?:merge )?conflicts|due to conflicts|new conflicts appeared)\b`)
 	codeOwnersMarker = "<!-- CODE_OWNERS_REVIEW_COMMENT -->"
+	// superApproversLine is what the code-owners table says above itself while
+	// /request-super-approvers is in effect.
+	superApproversLine = "Super approvers requested:"
 	// Replies of the code-owners bot that report success rather than a failure.
 	successReplies = []string{"Private aggregate run triggered at ", "Cherry-pick to `"}
 
@@ -89,11 +92,17 @@ const (
 	CmdCherryPick      Command = "cherry-pick"
 	// CmdReview is answered by another bot: kotlin-safemerge neither reacts nor replies.
 	CmdReview Command = "review"
+	// CmdRequestSuperApprovers and CmdCancelSuperApprovers switch where the code owners come
+	// from (SUPER_CODEOWNERS or CODEOWNERS); the bot answers them like /codeowners, or
+	// rejects them, and runs nothing.
+	CmdRequestSuperApprovers Command = "request-super-approvers"
+	CmdCancelSuperApprovers  Command = "cancel-super-approvers"
 )
 
 var commands = []Command{
 	CmdSafeMerge, CmdSafeSquashMerge, CmdDryRun, CmdTestPublic, CmdTestPrivate,
 	CmdCodeOwners, CmdFixup, CmdCancel, CmdCherryPick, CmdReview,
+	CmdRequestSuperApprovers, CmdCancelSuperApprovers,
 }
 
 // ParseCommand returns the bot command a comment issues: its first line is the
@@ -288,4 +297,15 @@ func isSuccessReply(body string) bool {
 // IsCodeOwnersComment reports whether a comment is the code-owners table.
 func IsCodeOwnersComment(body string) bool {
 	return strings.Contains(body, codeOwnersMarker)
+}
+
+// SuperApprovers reports whether a code-owners table says /request-super-approvers is in
+// effect: a line "Super approvers requested: rules from … take precedence over …" above it.
+// Only above it: the table holds people's free-text profile names.
+func SuperApprovers(body string) bool {
+	if !IsCodeOwnersComment(body) {
+		return false
+	}
+	above, _, _ := strings.Cut(body, "<table")
+	return strings.Contains(above, superApproversLine)
 }

@@ -205,6 +205,9 @@ type CodeOwnersStatus struct {
 	Check CheckState `json:"check,omitempty"`
 	// Rules is the bot's table; the ones not approved are what's missing.
 	Rules []CodeOwnerRule `json:"rules,omitempty"`
+	// SuperApprovers: /request-super-approvers is in effect, so the rules come from
+	// SUPER_CODEOWNERS where it has them, from CODEOWNERS elsewhere.
+	SuperApprovers bool `json:"superApprovers,omitempty"`
 }
 
 // Missing returns the rules that aren't approved yet.
