@@ -198,7 +198,7 @@ func TestStartupWithoutCache(t *testing.T) {
 	if h.fetches != 1 {
 		t.Fatalf("%d fetches", h.fetches)
 	}
-	h.contains("Mine (3)", "#90006", "Recently merged (24h) (1)")
+	h.contains("Mine (3)", "#90006", "Merged in the last 24h (1)")
 	if got := h.statusBar(); !strings.HasPrefix(got, "updated just now ∙ next refresh in 3m") || !strings.HasSuffix(got, "? help ∙ q quit") {
 		t.Errorf("status bar %q", got)
 	}

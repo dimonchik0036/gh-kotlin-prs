@@ -9,6 +9,6 @@ Review (4)
 ✓  #90009             Example change          kevin2_user  DR ✗  SM -  2/2 ✓             approved 6h ago
 ✓  #90003             Example change          victor_user  DR -  SM -  1/2 ✗  7 threads  approved 30h ago; author pushed since
 
-Recently merged (24h) (2)
+Merged in the last 24h (2)
 ✓  #90002  KT-990006 +5  Example change  merged 2h ago
 ✓  #90004  KT-990005     Example change  merged 21h ago

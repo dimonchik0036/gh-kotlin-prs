@@ -324,7 +324,7 @@ func TestTableSections(t *testing.T) {
 		if strings.Contains(b.String(), "Team requests") {
 			t.Error("the empty Team requests section is shown")
 		}
-		if strings.Contains(b.String(), "Recently merged") {
+		if strings.Contains(b.String(), "Merged in the last 24h") {
 			t.Error("Recently merged is shown though not requested")
 		}
 	})
@@ -676,7 +676,7 @@ func TestBlocks(t *testing.T) {
 			}
 		}
 	}
-	if got, want := titles, []string{"Mine (3)", "Review (0)", "Recently merged (24h) (2)"}; !slices.Equal(got, want) {
+	if got, want := titles, []string{"Mine (3)", "Review (0)", "Merged in the last 24h (2)"}; !slices.Equal(got, want) {
 		t.Errorf("titles %q, want %q", got, want)
 	}
 	review := blocks[1]

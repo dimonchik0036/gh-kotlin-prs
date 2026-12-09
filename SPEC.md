@@ -25,7 +25,8 @@ Two sections:
 
 Then, at the end, two optional groups. Both are shown by default, hidden when empty, and can be switched off:
 - **Team requests:** the team-only requests above (`--no-teams`, TUI `t`).
-- **Recently merged:** your PRs merged in the last 24h, confirming that a safe-merge landed (`--no-merged`, TUI `M`).
+- **Recently merged:** your PRs merged in the last 24h, confirming that a safe-merge landed (`--no-merged`, TUI `M`),
+  titled "Merged in the last 24h".
   The search is `is:pr is:merged author:@me merged:>=<UTC day of now-24h>`, the same query all day (so it can be
   cached, §13), and the result is cut to the last 24h with the current clock. The bots' PRs you answer for merged in
   that window come from the same two searches with `is:merged`, filtered the same way.

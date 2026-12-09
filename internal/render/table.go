@@ -37,7 +37,7 @@ var sectionTitles = map[model.Section]string{
 	model.SectionMine:   "Mine",
 	model.SectionReview: "Review",
 	model.SectionTeams:  "Team requests",
-	model.SectionMerged: "Recently merged (24h)",
+	model.SectionMerged: "Merged in the last 24h",
 }
 
 // SortRows orders a section: rows where the move is mine first, then by last update.

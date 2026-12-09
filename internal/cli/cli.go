@@ -312,7 +312,7 @@ func addListFlags(cmd *cobra.Command, opts *listOptions) {
 	f.BoolVar(&opts.waitingOnMe, "waiting-on-me", false, "only PRs where the next move is yours")
 	f.BoolVar(&opts.all, "all", false, "also show reviews not waiting on you and drafts in Review")
 	f.BoolVar(&opts.noTeams, "no-teams", false, "hide the Team requests section")
-	f.BoolVar(&opts.noMerged, "no-merged", false, "hide the Recently merged section")
+	f.BoolVar(&opts.noMerged, "no-merged", false, "hide the Merged in the last 24h section")
 	f.StringVar(&opts.format, "format", "table", "output format: table or json")
 	addMaxAgeFlag(cmd, &opts.maxAge)
 }

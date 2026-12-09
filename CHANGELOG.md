@@ -6,6 +6,8 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+- The Recently merged section is titled "Merged in the last 24h (2)" in `list`, the interactive view and the
+  menu-bar plugin, without the second pair of brackets of "Recently merged (24h) (2)".
 - Built with Go 1.27.5, which fixes a crash in `net/http`'s HTTP/1 server (GO-2026-6859; the tool runs no server,
   but govulncheck flags the version) and brings security fixes to `encoding/json` and `net/http`, which the tool
   uses to talk to GitHub.
