@@ -211,11 +211,12 @@ func DetailView(pr model.PR, now time.Time, opts Options, width int) string {
 	}
 
 	section(&b, "Runs")
-	if len(pr.Runs) == 0 {
+	runs := Runs(pr)
+	if len(runs) == 0 {
 		b.WriteString(styleFaint.Render("  none") + "\n")
 	}
 	rows = nil
-	for _, run := range pr.Runs {
+	for _, run := range runs {
 		state := RunSymbol(run, icons) + " " + string(run.State)
 		if run.Outdated {
 			state += " (outdated)"
@@ -227,7 +228,7 @@ func DetailView(pr model.PR, now time.Time, opts Options, width int) string {
 		if run.Error != "" {
 			reason = strings.TrimPrefix(reason+", "+run.Error, ", ")
 		}
-		rows = append(rows, []string{"  " + string(run.Kind), state, RunAge(run, now), runURL(links, run.BuildURL), reason})
+		rows = append(rows, []string{"  " + RunName(run.Kind), state, RunAge(run, now), runURL(links, run.BuildURL), reason})
 	}
 	writeGrid(&b, rows)
 

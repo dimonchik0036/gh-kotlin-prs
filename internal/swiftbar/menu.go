@@ -173,9 +173,6 @@ func gateRuns(pr model.PR) []model.Run {
 	return []model.Run{pr.DryRun, pr.SafeMerge, pr.QualityGate}
 }
 
-// runNouns name a gate run's kind in the failure notice.
-var runNouns = map[model.RunKind]string{model.DryRun: "dry-run", model.SafeMerge: "safe-merge", model.QualityGate: "quality gate"}
-
 // failures say what turns the icon red, for a notice: the gate runs of my PRs that failed
 // or were rejected and aren't outdated, counted by kind and state ("1 dry-run failed", "2
 // safe-merges rejected"), in the order they come.
@@ -203,7 +200,7 @@ func failures(prs []model.PR) []string {
 	}
 	parts := make([]string, len(keys))
 	for i, k := range keys {
-		noun := cmp.Or(runNouns[k.kind], string(k.kind))
+		noun := render.RunName(k.kind)
 		if counts[k] > 1 {
 			noun += "s"
 		}
@@ -447,16 +444,17 @@ func (b *builder) reasons(depth int, pr model.PR, icons render.Icons) {
 	}
 }
 
-// runs are the PR's runs, each timed as show times it (render.RunAge), "started" set apart
-// from the state.
+// runs are the PR's runs as show lists them (render.Runs), each timed as show times it
+// (render.RunAge), "started" set apart from the state.
 func (b *builder) runs(depth int, pr model.PR, icons render.Icons, now time.Time) {
-	if len(pr.Runs) == 0 {
+	runs := render.Runs(pr)
+	if len(runs) == 0 {
 		b.line(depth, "Runs: none", "color=gray")
 		return
 	}
 	b.line(depth, "Runs", "color=gray")
-	for _, r := range pr.Runs {
-		s := fmt.Sprintf("  %s %s %s", r.Kind, ansi.Strip(render.RunSymbol(r, icons)), r.State)
+	for _, r := range runs {
+		s := fmt.Sprintf("  %s %s %s", render.RunName(r.Kind), ansi.Strip(render.RunSymbol(r, icons)), r.State)
 		if r.Outdated {
 			s += " (outdated)"
 		}

@@ -443,8 +443,9 @@ gh kotlin-prs open <number>        # browser
   `code owner, needs a re-request`, `unavailable`, and so are their states (`changes requested`). The code-owners heading
   is the verdict, as in the menu bar (§15): `Code owners: 2 rules need approval`, `approved` once the check passed
   (whatever rows the bot's table hasn't caught up on), `approval missing` when it failed with no table, else the state.
-  The runs time a run the gate reported (one with a build) `started 9h ago`, as in the menu bar (§15), since its reason
-  gives the end; a command or a coordinator's abort keeps its own comment's time.
+  The runs list a release branch's quality gate first, and time a run the gate reported (one with a build) `started 9h
+  ago`, as in the menu bar (§15), since its reason gives the end; a command or a coordinator's abort keeps its own
+  comment's time.
 - Reasons link the page that shows them: a failed or running run → its build; a rejection or bot failure reply → that
   reply; "requested, no response" and "accepted" → the command; "changes requested by X" → that review; "re-request review
   from X" → the PR; unresolved threads → the newest one's last comment; a new comment → that comment; "ready to
@@ -795,7 +796,8 @@ scripts/fetch-fixtures.sh
     YouTrack's `…/issue/<ID>`; cut between issues at 80 to `⋯ (+N)`, all of them in the tooltip), in
     Review "by <login> ∙ pushed 2h ago" (gray, with the icon set's separator; Mine is always mine), "Cherry-pick of #N" for a cherry-pick (opening
     the original PR; "by <login>" after it when the original author isn't the one answering for it), "Details in the interactive view", whose move it
-    is and every reason (linked, cut at 80 with the whole text as the tooltip), the runs (linked to their builds; one the gate
+    is and every reason (linked, cut at 80 with the whole text as the tooltip), the runs (linked to their builds, a release
+    branch's quality gate first, as its row's `QG` cell has it; one the gate
     reported "dry-run ✗ failed, started 9h ago", since its reason gives the end and the bot edits a gate comment again
     when a newer run starts (a run with a build is one the gate reported); a command not answered yet or rejected by
     when it was posted, a coordinator's abort by when it came), the

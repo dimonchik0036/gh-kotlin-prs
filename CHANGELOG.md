@@ -6,6 +6,8 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+- A release branch's PR lists its quality gate first under Runs, in the menu-bar plugin's submenu, `show` and the
+  interactive view's details: the submenu said "Runs: none" beside a failed or running Aggregate.
 - A PR's row in the menu-bar plugin shows its main reason, "dry-run failed 7h ago" or "waiting: bob_user", so what
   to do shows without opening every submenu, and more of the title (50 characters, as in `list`). The marker of whose
   move it is, the number and the issue make room for them: the submenu now starts with the number and the title,

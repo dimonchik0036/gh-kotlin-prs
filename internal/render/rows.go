@@ -242,6 +242,24 @@ func runCell(column Column, label string, run model.Run, icons Icons) Cell {
 	}}}}
 }
 
+// RunName names a run's kind in words: "quality gate" for a release branch's gates.
+func RunName(k model.RunKind) string {
+	if k == model.QualityGate {
+		return "quality gate"
+	}
+	return string(k)
+}
+
+// Runs are a PR's runs to list, newest first; on a release branch its quality gate first,
+// which the row's QG cell shows.
+func Runs(pr model.PR) []model.Run {
+	runs := pr.Runs
+	if g := pr.QualityGate; pr.Release && g.State != "" && g.State != model.RunNone {
+		runs = append([]model.Run{g}, runs...)
+	}
+	return runs
+}
+
 // RunAge says when a run was. One the gate reported (it has a build) is timed by its start,
 // and says so, "started 9h ago": its reason says when it ended ("dry-run failed 7h ago"), and
 // the end isn't known here, the bot editing a gate comment again when a newer run starts.

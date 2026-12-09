@@ -238,6 +238,31 @@ func TestRunTimes(t *testing.T) {
 	}
 }
 
+// A release branch's quality gate is the first of its runs, as the row's QG cell and the
+// failure notice have it; without it or any run, "Runs: none".
+func TestQualityGateRun(t *testing.T) {
+	now := time.Date(2026, 10, 1, 12, 0, 0, 0, time.UTC)
+	gate := model.Run{Kind: model.QualityGate, State: model.RunFailed, BuildURL: "https://teamcity.example.org/build/2", Started: now.Add(-2 * time.Hour)}
+	pr := model.PR{Number: 7, Title: "[2.5.0] Fix", Author: "me", Section: model.SectionMine, Next: model.NextMe, Release: true, QualityGate: gate,
+		Runs: []model.Run{{Kind: model.TestPublic, State: model.RunPassed, BuildURL: "https://teamcity.example.org/build/1", Started: now.Add(-5 * time.Hour)}}}
+	menu := func(pr model.PR) string {
+		return Render(Menu{Icons: render.Unicode, Sections: allSections, Viewer: "me", Now: now, FetchedAt: now, PRs: []model.PR{pr}})
+	}
+	want := "\n--Runs | color=gray\n--  quality gate ✗ failed, started 2h ago | trim=false href=https://teamcity.example.org/build/2\n" +
+		"--  test-public ✓ passed, started 5h ago | trim=false href=https://teamcity.example.org/build/1\n"
+	if out := menu(pr); !strings.Contains(out, want) {
+		t.Errorf("lacks %q:\n%s", want, out)
+	}
+	pr.Runs = nil
+	if out := menu(pr); !strings.Contains(out, "\n--Runs | color=gray\n--  quality gate ✗ failed, started 2h ago | ") {
+		t.Errorf("the quality gate alone:\n%s", out)
+	}
+	pr.QualityGate = model.Run{Kind: model.QualityGate, State: model.RunNone}
+	if out := menu(pr); !strings.Contains(out, "\n--Runs: none | color=gray\n") {
+		t.Errorf("no gate, no runs:\n%s", out)
+	}
+}
+
 // Anything SwiftBar would parse in a title is neutralized.
 func TestEscaping(t *testing.T) {
 	m := Menu{Icons: render.Unicode, Sections: allSections, Viewer: "me", Plugin: plugin, PRs: []model.PR{{
