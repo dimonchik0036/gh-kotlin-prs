@@ -375,8 +375,11 @@ func (b *builder) runs(depth int, pr model.PR, icons render.Icons, now time.Time
 		if r.Outdated {
 			s += " (outdated)"
 		}
-		if !r.Started.IsZero() {
-			s += " " + model.Ago(now, r.Started)
+		// Timed as show times it, "started" set apart from the state.
+		if age := render.RunAge(r, now); strings.HasPrefix(age, "started ") {
+			s += ", " + age
+		} else if age != "" {
+			s += " " + age
 		}
 		params := "trim=false"
 		if link := r.Link(); link != "" {

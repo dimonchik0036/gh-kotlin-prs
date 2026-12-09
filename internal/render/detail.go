@@ -228,7 +228,7 @@ func DetailView(pr model.PR, now time.Time, opts Options, width int) string {
 		if run.Error != "" {
 			reason = strings.TrimPrefix(reason+", "+run.Error, ", ")
 		}
-		rows = append(rows, []string{"  " + RunName(run.Kind), state, model.Ago(now, run.Started), runURL(links, run.BuildURL), reason})
+		rows = append(rows, []string{"  " + RunName(run.Kind), state, RunAge(run, now), runURL(links, run.BuildURL), reason})
 	}
 	writeGrid(&b, rows)
 

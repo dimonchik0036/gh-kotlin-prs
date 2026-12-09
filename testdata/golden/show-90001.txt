@@ -24,8 +24,8 @@ Code owners: 5 rules need approval
       no reviewer assigned ∙ owners: bob3_user, carol3_user, dave3_user, erin3_user, frank3_user, grace3_⋯
 
 Runs
-  dry-run  ✓ passed              4d ago  https://buildserver.labs.intellij.net/build/1072585435
-  dry-run  ~✗ failed (outdated)  4d ago  https://buildserver.labs.intellij.net/build/1072552565
+  dry-run  ✓ passed              started 4d ago  https://buildserver.labs.intellij.net/build/1072585435
+  dry-run  ~✗ failed (outdated)  started 4d ago  https://buildserver.labs.intellij.net/build/1072552565
 
 Unresolved threads (8)
   grace_user  src/fc76a277a.kt      last: grace_user 4d ago

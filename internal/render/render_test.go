@@ -505,10 +505,13 @@ func TestRunURL(t *testing.T) {
 }
 
 // show lists a release branch's quality gate first among the runs, in words, as the
-// menu-bar plugin does; without it or any run, "none".
+// menu-bar plugin does; without it or any run, "none". A run the gate reported, with a
+// build, is timed by its start and says so; a command not answered yet keeps the time it
+// was posted, and the quality gate the time its status changed.
 func TestDetailRuns(t *testing.T) {
 	gate := model.Run{Kind: model.QualityGate, State: model.RunFailed, BuildURL: "https://teamcity.example.org/build/2", Started: now.Add(-2 * time.Hour)}
 	pr := model.PR{Number: 7, Next: model.NextMe, Release: true, QualityGate: gate, Runs: []model.Run{
+		{Kind: model.TestPublic, State: model.RunRequested, Started: now.Add(-5 * time.Minute)},
 		{Kind: model.TestPublic, State: model.RunPassed, BuildURL: "https://teamcity.example.org/build/1", Started: now.Add(-5 * time.Hour)},
 	}}
 	runs := func(pr model.PR) string {
@@ -524,9 +527,15 @@ func TestDetailRuns(t *testing.T) {
 		return m[1]
 	}
 	lines := strings.Split(runs(pr), "\n")
-	for i, want := range [][]string{{"quality gate", "✗ failed", "2h ago"}, {"test-public", "✓ passed", "5h ago"}} {
+	for i, want := range [][]string{{"quality gate", "✗ failed", "2h ago"}, {"test-public", "? requested", "5m ago"},
+		{"test-public", "✓ passed", "started 5h ago"}} {
 		if i >= len(lines) || !strings.Contains(lines[i], want[0]) || !strings.Contains(lines[i], want[1]) || !strings.Contains(lines[i], want[2]) {
 			t.Errorf("run %d isn't %q:\n%s", i, want, strings.Join(lines, "\n"))
+		}
+	}
+	for _, i := range []int{0, 1} {
+		if i < len(lines) && strings.Contains(lines[i], "started") {
+			t.Errorf("run %d says started: %q", i, lines[i])
 		}
 	}
 	pr.Runs, pr.QualityGate = nil, model.Run{Kind: model.QualityGate, State: model.RunNone}

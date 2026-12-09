@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -256,6 +257,22 @@ func Runs(pr model.PR) []model.Run {
 		return pr.Runs
 	}
 	return append([]model.Run{g}, pr.Runs...)
+}
+
+// RunAge says when a run was. One the gate reported (it has a build) is timed by its start,
+// and says so, "started 9h ago": its reason says when it ended ("dry-run failed 7h ago"), and
+// the end isn't known here, the bot editing a gate comment again when a newer run starts.
+// Another is timed by its command, or by the coordinator's abort: "9h ago". So is a release
+// branch's quality gate, whose time is when its status last changed, not its start. "" when
+// unknown.
+func RunAge(r model.Run, now time.Time) string {
+	switch {
+	case r.Started.IsZero():
+		return ""
+	case r.BuildURL != "" && r.Kind != model.QualityGate:
+		return "started " + model.Ago(now, r.Started)
+	}
+	return model.Ago(now, r.Started)
 }
 
 // RunSymbol is the state of a run; outdated runs get the Outdated prefix and are faint.

@@ -15,11 +15,11 @@ Code owners: approved
       approved: dave_user (final) | owners: kotlin-analysis-api
 
 Runs
-  safe-merge  + passed              23h ago  https://buildserver.labs.intellij.net/build/1076441911
-  safe-merge  ~x failed (outdated)  25h ago  https://buildserver.labs.intellij.net/build/1076214625  retry 1/1
-  safe-merge  / rejected            25h ago                                                          Missing code owners approval - verify the check 'Code Owners Approval' is green.
-  dry-run     ~+ passed (outdated)  27h ago  https://buildserver.labs.intellij.net/build/1075988492
-  dry-run     ~+ passed (outdated)  40h ago  https://buildserver.labs.intellij.net/build/1075387630
+  safe-merge  + passed              started 23h ago  https://buildserver.labs.intellij.net/build/1076441911
+  safe-merge  ~x failed (outdated)  started 25h ago  https://buildserver.labs.intellij.net/build/1076214625  retry 1/1
+  safe-merge  / rejected            25h ago                                                                  Missing code owners approval - verify the check 'Code Owners Approval' is green.
+  dry-run     ~+ passed (outdated)  started 27h ago  https://buildserver.labs.intellij.net/build/1075988492
+  dry-run     ~+ passed (outdated)  started 40h ago  https://buildserver.labs.intellij.net/build/1075387630
 
 Unresolved threads (0)
 

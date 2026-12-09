@@ -209,7 +209,7 @@ func TestQualityGateRun(t *testing.T) {
 		return Render(Menu{Icons: render.Unicode, Sections: allSections, Viewer: "me", Now: now, FetchedAt: now, PRs: []model.PR{pr}})
 	}
 	want := "\n--Runs | color=gray\n--  quality gate ✗ failed 2h ago | trim=false href=https://teamcity.example.org/build/2\n" +
-		"--  test-public ✓ passed 5h ago | trim=false href=https://teamcity.example.org/build/1\n"
+		"--  test-public ✓ passed, started 5h ago | trim=false href=https://teamcity.example.org/build/1\n"
 	if out := menu(pr); !strings.Contains(out, want) {
 		t.Errorf("lacks %q:\n%s", want, out)
 	}
@@ -280,6 +280,35 @@ func TestHiddenNote(t *testing.T) {
 		"bash=exec param1=gh param2=kotlin-prs param3=--all terminal=true\n"
 	if out := Render(m); !strings.Contains(out, want) {
 		t.Errorf("Team requests lacks %q:\n%s", want, out)
+	}
+}
+
+// A run the gate reported, with a build, says it's timed by its start, unlike its reason,
+// timed by its end; a command not answered yet, or rejected, by when it was posted, a
+// coordinator's abort, without a build, by when it came, and a quality gate by when its
+// status changed.
+func TestRunTimes(t *testing.T) {
+	now := time.Date(2026, 10, 1, 12, 0, 0, 0, time.UTC)
+	build := "https://teamcity.example.org/build/1"
+	failed := model.Run{Kind: model.DryRun, State: model.RunFailed, BuildURL: build, Started: now.Add(-9 * time.Hour), Updated: now.Add(-7 * time.Hour)}
+	running := model.Run{Kind: model.SafeMerge, State: model.RunRunning, BuildURL: build, Started: now.Add(-2 * time.Hour), Updated: now.Add(-time.Hour)}
+	cancelled := model.Run{Kind: model.DryRun, State: model.RunCancelled, BuildURL: build, Started: now.Add(-4 * time.Hour), Updated: now.Add(-3 * time.Hour)}
+	aborted := model.Run{Kind: model.DryRun, State: model.RunFailed, Error: "no build", Started: now.Add(-3 * time.Hour), Updated: now.Add(-3 * time.Hour)}
+	requested := model.Run{Kind: model.DryRun, State: model.RunRequested, Started: now.Add(-5 * time.Minute), Updated: now.Add(-5 * time.Minute)}
+	out := Render(Menu{Icons: render.Unicode, Sections: allSections, Viewer: "me", Now: now, FetchedAt: now, PRs: []model.PR{{
+		Number: 7, Title: "My change", Author: "me", Section: model.SectionMine, Next: model.NextMe,
+		Reasons: []model.Reason{{Text: "dry-run failed 7h ago"}}, Runs: []model.Run{requested, running, aborted, cancelled, failed},
+		DryRun: requested, SafeMerge: running,
+	}, {
+		Number: 8, Title: "[2.5.0] My change", Author: "me", Section: model.SectionMine, Next: model.NextMe, Release: true,
+		QualityGate: model.Run{Kind: model.QualityGate, State: model.RunFailed, BuildURL: build, Started: now.Add(-3 * time.Hour), Updated: now.Add(-3 * time.Hour)},
+	}}})
+	for _, want := range []string{"\n--  dry-run failed 7h ago | ", "\n--  dry-run ✗ failed, started 9h ago | ",
+		"\n--  safe-merge ⟳ running, started 2h ago | ", "\n--  dry-run ⨯ cancelled, started 4h ago | ",
+		"\n--  dry-run ✗ failed 3h ago | ", "\n--  dry-run ? requested 5m ago | ", "\n--  quality gate ✗ failed 3h ago | "} {
+		if !strings.Contains(out, want) {
+			t.Errorf("lacks %q:\n%s", want, out)
+		}
 	}
 }
 
