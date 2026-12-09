@@ -7,6 +7,7 @@ import (
 	"cmp"
 	"encoding/base64"
 	"fmt"
+	"net/url"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -31,8 +32,12 @@ const Icon = "arrow.triangle.pull"
 var failedIcon = base64.StdEncoding.EncodeToString([]byte(`{"renderingMode":"Palette","colors":["#FF3B30"]}`))
 
 // titleWidth is where a PR's title is cut in the menu; its submenu has up to
-// submenuTitleWidth of it.
-const titleWidth = 33
+// submenuTitleWidth of it. rowReasonWidth is where the row cuts the main reason; the
+// submenu has every reason.
+const (
+	titleWidth     = 50
+	rowReasonWidth = 45
+)
 
 // Menu is what the plugin shows.
 type Menu struct {
@@ -100,8 +105,16 @@ func (b *builder) sections(m Menu) {
 		if block.Empty {
 			b.line(depth, text("  nothing here"), "font=Menlo size=12 color=gray trim=false")
 		}
-		lines := rowLines(block.Rows)
+		header, lines := rowLines(block.Rows, m.Icons)
 		for i, row := range block.Rows {
+			// The column names, above the rows.
+			if i == 0 {
+				params := "font=Menlo size=12 color=gray trim=false"
+				if block.Section != model.SectionMerged { // no symbols to explain
+					params += " tooltip=" + param(legend(m.Icons))
+				}
+				b.line(depth, text(header), params)
+			}
 			b.pr(m, depth, lines[i], row.PR)
 		}
 		if block.Hidden != "" {
@@ -232,11 +245,16 @@ func (b *builder) pr(m Menu, depth int, row string, pr model.PR) {
 	}
 	b.line(depth, text(row), style+" "+action)
 	sub := depth + 1
-	title := "color=gray trim=false emojize=false symbolize=false"
-	if ansi.StringWidth(pr.Title) > submenuTitleWidth {
-		title += " tooltip=" + param(text(pr.Title))
+	// The number and the title open the PR; the issues follow, on a line of their own.
+	shown, title := render.Title(pr), "trim=false emojize=false symbolize=false"
+	if pr.URL != "" {
+		title += " href=" + param(pr.URL)
 	}
-	b.line(sub, text(cutTitle(pr.Title, m.Icons.Ellipsis)), title)
+	if ansi.StringWidth(shown) > submenuTitleWidth {
+		title += " tooltip=" + param(text(shown))
+	}
+	b.line(sub, text(fmt.Sprintf("#%d %s", pr.Number, cutTitle(shown, m.Icons.Ellipsis))), title)
+	b.issues(sub, pr, m.Icons)
 	if o := pr.CherryPickOf; o != nil {
 		item := fmt.Sprintf("Cherry-pick of #%d", o.Number)
 		if o.Author != "" && !strings.EqualFold(o.Author, pr.Author) {
@@ -293,6 +311,48 @@ func (b *builder) pr(m Menu, depth int, row string, pr model.PR) {
 		}
 	}
 	b.line(depth, text(row), style+" alternate=true href="+param(pr.URL))
+}
+
+// issues lists a PR's issues under its title, which the row lacks, opening them in the
+// tracker (issuesURL).
+func (b *builder) issues(depth int, pr model.PR, icons render.Icons) {
+	if len(pr.Issues) == 0 {
+		return
+	}
+	var ids []string
+	for _, issue := range pr.Issues {
+		ids = append(ids, issue.ID)
+	}
+	label := "Issue: "
+	if len(ids) > 1 {
+		label = "Issues: "
+	}
+	all, params := strings.Join(ids, ", "), "trim=false"
+	if u := issuesURL(pr.Issues); u != "" {
+		params += " href=" + param(u)
+	}
+	if cut := cutList(ids, reasonWidth-len(label), ", "+icons.Ellipsis+" (+%d)"); cut != all {
+		all, params = cut, params+" tooltip="+param(all)
+	}
+	b.line(depth, text(label+all), params)
+}
+
+// issuesURL opens issues: the issue's page for one, and for several a YouTrack search for
+// them ("issue ID: KT-1, KT-2") when their links are YouTrack's (…/issue/<ID>); "" for
+// another tracker's.
+func issuesURL(issues []model.Issue) string {
+	if len(issues) == 1 {
+		return issues[0].URL
+	}
+	base, ok := strings.CutSuffix(issues[0].URL, "/issue/"+issues[0].ID)
+	if !ok {
+		return ""
+	}
+	ids := make([]string, len(issues))
+	for i, issue := range issues {
+		ids[i] = issue.ID
+	}
+	return base + "/issues?q=" + strings.ReplaceAll(url.QueryEscape("issue ID: "+strings.Join(ids, ", ")), "+", "%20")
 }
 
 // open opens the interactive view on PR number, with command's question ("" for none),
@@ -602,29 +662,110 @@ func (m Menu) updateAction() string {
 	return bashParams(words) + " terminal=false refresh=true"
 }
 
-// rowLines are the rows as aligned plain text: who has the move, the number, the issue,
-// the title, and for open PRs the dry-run, the safe-merge and the reviews (approvals of
-// the people reviewing and the code-owners verdict), the cells and symbols of `list`.
-func rowLines(rows []render.Row) []string {
-	keep := []render.Column{render.ColumnNext, render.ColumnNumber, render.ColumnIssue, render.ColumnTitle, render.ColumnAuthor,
-		render.ColumnDryRun, render.ColumnSafeMerge, render.ColumnReview}
-	short := make([]render.Row, len(rows))
-	for i, r := range rows {
-		short[i].PR = r.PR
-		for _, c := range r.Cells {
-			if slices.Contains(keep, c.Column) {
-				if c.Column == render.ColumnTitle {
-					c.Max = titleWidth
-				}
-				short[i].Cells = append(short[i].Cells, c)
-			}
+// rowColumns are the columns of a row in the menu, of those a section has: the title, in
+// Review the author, the main reason, and for open PRs the dry-run, the safe-merge (on a
+// release branch the quality gate) and the reviews. The number and the issue are left out
+// for more of the title and the reason: the submenu starts with them. So is the marker of
+// whose move it is: the sections and the reason say it, and its ❯ looked like the
+// submenu's arrow at the other end of the row.
+var rowColumns = []render.Column{render.ColumnTitle, render.ColumnAuthor, render.ColumnReason, render.ColumnDryRun,
+	render.ColumnSafeMerge, render.ColumnReview}
+
+// columnNames head the columns, the one line that says what the cells are.
+var columnNames = map[render.Column]string{render.ColumnTitle: "title", render.ColumnAuthor: "author",
+	render.ColumnReason: "reason", render.ColumnDryRun: "dry-run", render.ColumnSafeMerge: "safe-merge",
+	render.ColumnReview: "reviews"}
+
+// rowLines are the rows as aligned plain text, the cells and symbols of `list`, under a
+// header naming the columns ("" without rows). The run cells drop their DR and SM labels,
+// which the header replaces; a quality gate keeps its QG, being no dry-run.
+func rowLines(rows []render.Row, icons render.Icons) (header string, lines []string) {
+	if len(rows) == 0 {
+		return "", nil
+	}
+	// A section's rows have the same columns.
+	var columns []render.Column
+	for _, column := range rowColumns {
+		if slices.ContainsFunc(rows[0].Cells, func(c render.Cell) bool { return c.Column == column }) {
+			columns = append(columns, column)
 		}
 	}
-	lines := render.Lines(short, false)
-	for i, l := range lines {
-		lines[i] = ansi.Strip(l)
+	cells := make([][]string, len(rows)+1)
+	for _, column := range columns {
+		cells[0] = append(cells[0], columnNames[column])
+	}
+	for i, r := range rows {
+		for _, column := range columns {
+			k := slices.IndexFunc(r.Cells, func(c render.Cell) bool { return c.Column == column })
+			cell := ""
+			if k >= 0 {
+				cell = menuCell(r.PR, r.Cells[k], icons)
+			}
+			cells[i+1] = append(cells[i+1], cell)
+		}
+	}
+	aligned := alignColumns(cells, columns)
+	return aligned[0], aligned[1:]
+}
+
+// centered are the columns of symbols, centered under their names; a symbol at the left of
+// "safe-merge" read as under its first letter. Text columns stay left-aligned.
+var centered = []render.Column{render.ColumnDryRun, render.ColumnSafeMerge, render.ColumnReview}
+
+// alignColumns pads cells into columns two spaces apart, the centered ones centered (the
+// odd blank after), the others left-aligned; lines have no trailing blanks.
+func alignColumns(cells [][]string, columns []render.Column) []string {
+	widths := make([]int, len(columns))
+	for _, row := range cells {
+		for i, c := range row {
+			widths[i] = max(widths[i], ansi.StringWidth(c))
+		}
+	}
+	lines := make([]string, len(cells))
+	for k, row := range cells {
+		var line strings.Builder
+		for i, c := range row {
+			gap := widths[i] - ansi.StringWidth(c)
+			left := 0
+			if slices.Contains(centered, columns[i]) {
+				left = gap / 2
+			}
+			if i > 0 {
+				line.WriteString("  ")
+			}
+			line.WriteString(strings.Repeat(" ", left) + c + strings.Repeat(" ", gap-left))
+		}
+		lines[k] = strings.TrimRight(line.String(), " ")
 	}
 	return lines
+}
+
+// menuCell is a cell as plain text, cut for the menu.
+func menuCell(pr model.PR, c render.Cell, icons render.Icons) string {
+	switch c.Column {
+	case render.ColumnTitle:
+		c.Max = titleWidth
+	case render.ColumnReason:
+		c.Max = rowReasonWidth
+	case render.ColumnDryRun:
+		if !pr.Release {
+			return ansi.Strip(render.RunSymbol(pr.DryRun, icons))
+		}
+	case render.ColumnSafeMerge:
+		if !pr.Release {
+			return ansi.Strip(render.RunSymbol(pr.SafeMerge, icons))
+		}
+	}
+	return ansi.Strip(c.Render(false))
+}
+
+// legend is the column header's tooltip: what the rows' symbols mean.
+func legend(i render.Icons) string {
+	return fmt.Sprintf("Runs: %s none, %s requested, %s no response, %s accepted, %s running, %s passed, %s failed, "+
+		"%s rejected, %s cancelled; %s before one: older than the last push; QG: a release branch's quality gate. "+
+		"Reviews: 1/2 means 1 of 2 reviewers approved; code owners %s approved, %s approval missing, %s unknown",
+		i.RunNone, i.RunRequested, i.RunNoResponse, i.RunAccepted, i.RunRunning, i.RunPassed, i.RunFailed,
+		i.RunRejected, i.RunCancelled, i.Outdated, i.OwnersOK, i.OwnersMissing, i.OwnersUnknown)
 }
 
 // text neutralizes what SwiftBar would read in an item's text: "|" starts the

@@ -6,6 +6,14 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+- A PR's row in the menu-bar plugin shows its main reason, "dry-run failed 7h ago" or "waiting: bob_user", so what
+  to do shows without opening every submenu, and more of the title (50 characters, as in `list`). The marker of whose
+  move it is, the number and the issue make room for them: the submenu now starts with the number and the title,
+  which open the PR, and the issues, which open them in YouTrack (a search for several). A gray line above each
+  section's rows names the columns, with what the symbols mean as its tooltip, so the rows lose their `DR` and `SM`
+  labels; the symbols are centered under their names.
+- A PR whose title is nothing but its issue IDs keeps them as its title in `list` and the interactive view, which
+  showed no title.
 - The reviewers in a PR's submenu of the menu-bar plugin link to their profiles, so they no longer look disabled, and
   say their state in words ("changes requested"). The heading counts "1 of 2 approved", as the row does. The missing
   code-owner rules take a line per owner, "✗ bob_user: /analysis/, *Generated.java", under "Code owners: 2 rules

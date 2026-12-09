@@ -9,9 +9,12 @@ import (
 	"flag"
 	"os"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/dimonchik0036/gh-kotlin-prs/internal/config"
 	"github.com/dimonchik0036/gh-kotlin-prs/internal/demo"
@@ -250,7 +253,8 @@ func TestEscaping(t *testing.T) {
 			t.Errorf("an unescaped item: %q", line)
 		}
 	}
-	for _, want := range []string{"-- a ¦ b c :smile:", "--\u200b  --- | trim=false", "emojize=false symbolize=false"} {
+	// The row starts with the title now, and the submenu's first line has it after the number.
+	for _, want := range []string{"\n\u200b-- a ¦ b c :smile:  ", "\n--#7 -- a ¦ b c :smile: | ", "--\u200b  --- | trim=false", "emojize=false symbolize=false"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("lacks %q:\n%s", want, out)
 		}
@@ -260,35 +264,76 @@ func TestEscaping(t *testing.T) {
 	}
 }
 
-// A row has list's reviews cell; the title is cut shorter for it, so the row is as wide as
-// without it, and the whole title opens the row's submenu. The row has no tooltip.
-func TestRowReviews(t *testing.T) {
+// cells splits an aligned line into its cells, two or more blanks apart.
+func cells(line string) []string {
+	return regexp.MustCompile(`\s{2,}`).Split(strings.TrimSpace(line), -1)
+}
+
+// column is where s starts in line, in characters.
+func column(line, s string) int {
+	before, _, ok := strings.Cut(line, s)
+	if !ok {
+		return -1
+	}
+	return utf8.RuneCountInString(before)
+}
+
+// A row has the title, the main reason, the run symbols and list's reviews cell, under a
+// gray header naming the columns, the symbols centered under their names, whose tooltip says
+// what the symbols mean: no DR and SM on every row, and no marker, number or issue, which
+// the submenu's first lines have. A quality gate keeps its QG. The row has no tooltip.
+func TestRowColumns(t *testing.T) {
 	title := strings.Repeat("Long title ", 6)
-	pr := model.PR{Number: 7, Title: title, URL: "https://example.org/pull/7", Author: "me", Section: model.SectionMine, Next: model.NextReviewers,
+	pr := model.PR{Number: 7, Title: "KT-1 " + title, URL: "https://example.org/pull/7", Author: "me", Section: model.SectionMine,
+		Next: model.NextReviewers, Issues: []model.Issue{{ID: "KT-1"}}, Reasons: []model.Reason{{Text: "waiting: alice_user, bob_user, carol_user, dave_user"}},
 		Approvals: 1, Reviewers: []model.Reviewer{{Login: "alice_user"}, {Login: "bob_user"}},
 		CodeOwners: model.CodeOwnersStatus{State: model.CodeOwnersMissing},
-		DryRun:     model.Run{Kind: model.DryRun, State: model.RunNone}, SafeMerge: model.Run{Kind: model.SafeMerge, State: model.RunNone}}
-	out := Render(Menu{Icons: render.Unicode, Sections: allSections, Viewer: "me", PRs: []model.PR{pr}})
-	var row string
-	for line := range strings.SplitSeq(out, "\n") {
-		if strings.Contains(line, "#7") {
-			row = line
-			break
+		DryRun:     model.Run{Kind: model.DryRun, State: model.RunFailed}, SafeMerge: model.Run{Kind: model.SafeMerge, State: model.RunNone}}
+	release := model.PR{Number: 8, Title: "[2.5.0] Fix", URL: "https://example.org/pull/8", Author: "me", Section: model.SectionMine,
+		Next: model.NextMe, Release: true, Reasons: []model.Reason{{Text: "quality gate failed: Aggregate"}},
+		QualityGate: model.Run{Kind: model.QualityGate, State: model.RunFailed}}
+	out := Render(Menu{Icons: render.Unicode, Sections: allSections, Viewer: "me", PRs: []model.PR{pr, release}})
+	lines := strings.Split(out, "\n")
+	i := slices.IndexFunc(lines, func(l string) bool { return strings.HasPrefix(l, "Mine (2)") })
+	header, headerParams, _ := strings.Cut(lines[i+1], " | ")
+	if got, want := cells(header), []string{"title", "reason", "dry-run", "safe-merge", "reviews"}; !slices.Equal(got, want) {
+		t.Errorf("header %q, want the cells %q", header, want)
+	}
+	if want := "font=Menlo size=12 color=gray trim=false tooltip=\"" + legend(render.Unicode) + "\""; headerParams != want ||
+		!strings.Contains(want, "✗ failed") || !strings.Contains(want, "1/2 means 1 of 2 reviewers approved") {
+		t.Errorf("header params %q", headerParams)
+	}
+	var row, qg string
+	for _, l := range lines {
+		if strings.HasPrefix(l, "Long title") && row == "" {
+			row = l
+		}
+		if strings.HasPrefix(l, "[2.5.0] Fix") && qg == "" {
+			qg = l
 		}
 	}
 	item, params, _ := strings.Cut(row, " | ")
-	if !strings.HasSuffix(item, "DR -  SM -  1/2 ✗") || !strings.Contains(item, "  Long title Long title Long title⋯  DR") {
-		t.Errorf("row %q", item)
+	if got, want := cells(item), []string{"Long title Long title Long title Long title Long ⋯", "waiting: alice_user, bob_user, carol_user, d⋯", "✗", "-", "1/2 ✗"}; !slices.Equal(got, want) {
+		t.Errorf("row %q, want the cells %q", item, want)
 	}
-	// Without the cell: the marker, the number, the empty issue, a 40-column title, DR and SM.
-	if w := len([]rune(item)); w != len([]rune("∙  #7    "))+40+len([]rune("  DR -  SM -")) {
-		t.Errorf("the row is %d wide, as wide as before the reviews cell: %q", w, item)
+	qgItem, _, _ := strings.Cut(qg, " | ")
+	if got, want := cells(qgItem), []string{"[2.5.0] Fix", "quality gate failed: Aggregate", "QG ✗", "0/0 ?"}; !slices.Equal(got, want) {
+		t.Errorf("release row %q, want the cells %q", qgItem, want)
+	}
+	// Text columns left-aligned under their names, symbols centered.
+	for _, c := range []struct {
+		name, cell string
+		offset     int
+	}{{"title", "Long", 0}, {"reason", "waiting", 0}, {"dry-run", "✗", 3}, {"safe-merge", "-", 4}, {"reviews", "1/2", 1}} {
+		if column(header, c.name)+c.offset != column(item, c.cell) {
+			t.Errorf("%s at %d, its cell %q at %d, want %+d:\n%s\n%s", c.name, column(header, c.name), c.cell, column(item, c.cell), c.offset, header, item)
+		}
 	}
 	if strings.Contains(params, "tooltip=") {
 		t.Errorf("a tooltip on the row: %q", params)
 	}
-	if want := "\n--" + title + " | color=gray trim=false emojize=false symbolize=false\n"; !strings.Contains(out, row+want) {
-		t.Errorf("the submenu doesn't start with the whole title:\n%s", out)
+	if want := "\n--#7 " + strings.TrimSpace(title) + " | trim=false emojize=false symbolize=false href=https://example.org/pull/7\n--Issue: KT-1 | trim=false\n"; !strings.Contains(out, row+want) {
+		t.Errorf("the submenu doesn't start with the number, the whole title and the issue:\n%s", out)
 	}
 }
 
@@ -307,9 +352,9 @@ func TestReviewAuthor(t *testing.T) {
 			LastPush: now.Add(-time.Hour), DryRun: none(model.DryRun), SafeMerge: none(model.SafeMerge)},
 	}})
 	for _, want := range []string{
-		"  #7    Their change  a_rather_lo⋯  DR -  SM -",
-		"\n--Their change | color=gray trim=false emojize=false symbolize=false\n--by a_rather_long_login ∙ pushed 2h ago | color=gray trim=false\n",
-		"\n--My change | color=gray trim=false emojize=false symbolize=false\n--Your move",
+		"\nTheir change  a_rather_lo⋯             -         -        0/0 ? | ",
+		"\n--#7 Their change | trim=false emojize=false symbolize=false\n--by a_rather_long_login ∙ pushed 2h ago | color=gray trim=false\n",
+		"\n--#8 My change | trim=false emojize=false symbolize=false\n--Your move",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("lacks %q:\n%s", want, out)
@@ -377,11 +422,20 @@ func TestParentsHaveAnAction(t *testing.T) {
 						}
 					default:
 						rows++
-						// The submenu's second item is "Details in the interactive view".
-						_, _, details, detailsParams := parse(lines[i+2])
-						if details != "Details in the interactive view" || !strings.HasSuffix(params, " "+detailsParams) ||
+						// The row does what its submenu's "Details in the interactive view" does.
+						var detailsParams string
+						for _, l := range lines[i+1:] {
+							sub, _, item, params := parse(l)
+							if sub <= level {
+								break
+							}
+							if sub == level+1 && item == "Details in the interactive view" {
+								detailsParams = params
+							}
+						}
+						if detailsParams == "" || !strings.HasSuffix(params, " "+detailsParams) ||
 							!has(params, "param3=--pr") || !has(params, "terminal=true") {
-							t.Errorf("a PR row that doesn't open its details: %q, then %q", line, lines[i+2])
+							t.Errorf("a PR row that doesn't open its details: %q, its details %q", line, detailsParams)
 						}
 					}
 				}
@@ -545,14 +599,44 @@ func TestSubmenuTitle(t *testing.T) {
 	pr := model.PR{Number: 7, Title: long, URL: "https://example.org/pull/7", Author: m.Viewer, Section: model.SectionMine,
 		Next: model.NextMe}
 	m.PRs = []model.PR{pr}
-	want := "\n--" + strings.Repeat("Example change ", 6) + "Example⋯ | color=gray trim=false emojize=false " +
-		`symbolize=false tooltip="` + long + `"` + "\n"
+	want := "\n--#7 " + strings.Repeat("Example change ", 6) + "Example⋯ | trim=false emojize=false " +
+		`symbolize=false href=https://example.org/pull/7 tooltip="` + long + `"` + "\n"
 	if out := Render(m); !strings.Contains(out, want) {
 		t.Errorf("the menu lacks %q:\n%s", want, out)
 	}
 	m.PRs[0].Title = "Example change"
-	if out := Render(m); !strings.Contains(out, "\n--Example change | color=gray trim=false emojize=false symbolize=false\n") {
+	if out := Render(m); !strings.Contains(out, "\n--#7 Example change | trim=false emojize=false symbolize=false href=https://example.org/pull/7\n") {
 		t.Errorf("a short title changed:\n%s", out)
+	}
+}
+
+// A PR's submenu starts with its number and title, without the issue IDs it starts with,
+// opening the PR; then its issues, opening YouTrack on them: the issue for one, a search
+// for several, nothing for another tracker's.
+func TestSubmenuIssues(t *testing.T) {
+	m := fixtureMenu(t)
+	issue := func(id string) model.Issue {
+		return model.Issue{ID: id, URL: "https://youtrack.jetbrains.com/issue/" + id}
+	}
+	m.PRs = []model.PR{{Number: 7, Title: "KT-1: Fix", URL: "https://example.org/pull/7", Author: m.Viewer, Section: model.SectionMine,
+		Next: model.NextMe, Issues: []model.Issue{issue("KT-1"), issue("KT-2")}}}
+	want := "\n--#7 Fix | trim=false emojize=false symbolize=false href=https://example.org/pull/7\n" +
+		"--Issues: KT-1, KT-2 | trim=false href=https://youtrack.jetbrains.com/issues?q=issue%20ID%3A%20KT-1%2C%20KT-2\n"
+	if out := Render(m); !strings.Contains(out, want) {
+		t.Errorf("two issues: the menu lacks %q:\n%s", want, out)
+	}
+	m.PRs[0].Title, m.PRs[0].Issues = "Fix", []model.Issue{issue("KT-3")}
+	if out := Render(m); !strings.Contains(out, "\n--#7 Fix | trim=false emojize=false symbolize=false href=https://example.org/pull/7\n"+
+		"--Issue: KT-3 | trim=false href=https://youtrack.jetbrains.com/issue/KT-3\n") {
+		t.Errorf("an issue from the branch:\n%s", out)
+	}
+	m.PRs[0].Issues = []model.Issue{{ID: "KT-4", URL: "https://tracker.example.org/browse/KT-4"}, {ID: "KT-5", URL: "https://tracker.example.org/browse/KT-5"}}
+	if out := Render(m); !strings.Contains(out, "\n--Issues: KT-4, KT-5 | trim=false\n") {
+		t.Errorf("another tracker:\n%s", out)
+	}
+	m.PRs[0].Issues = nil
+	if out := Render(m); strings.Contains(out, "Issue") {
+		t.Errorf("no issues:\n%s", out)
 	}
 }
 

@@ -780,12 +780,19 @@ scripts/fetch-fixtures.sh
     state ("1 dry-run failed, 1 safe-merge rejected"), and the API budget when less than a tenth is left (live
     responses only); most of the time nothing. No count of my moves: the menu-bar title has it, and a line of it read
     like the menu's title. Then the sections: Mine and Review at the top level, Team requests
-    and Recently merged as submenus, each with its count and the `--all` note. A PR is one monospace line: who has
-    the move, the number, the issue, the title cut at 33 (the submenu starts with more of it), in Review the author
-    (as in `list`), the dry-run, the
-    safe-merge and `list`'s reviews cell (`1/2 ✗`: approvals of the people reviewing, the code-owners mark), no thread
-    count;
-  - a PR's submenu: the title (gray, no action; cut after a word at 100, with the whole title as the tooltip), in
+    and Recently merged as submenus, each with its count and the `--all` note. A PR is one monospace line: the title
+    as `list` has it, cut at 50, in Review the author (as in `list`), the main reason cut at 45, and for open PRs the
+    dry-run's and the safe-merge's symbols (a release branch's `QG ✗` in their place) and `list`'s reviews cell (`1/2
+    ✗`: approvals of the people reviewing, the code-owners mark). No marker of whose move it is (the reason says it,
+    and `list`'s `❯` looked like the submenu's arrow at the row's other end), no number, issue or thread count: the
+    submenu starts with them. Above a section's rows, a gray line in their font names the columns ("title", "author",
+    "reason", "dry-run", "safe-merge", "reviews"), so the cells need no `DR` and `SM` labels (text columns
+    left-aligned, the run and reviews cells centered under their names), and says what the symbols mean in its
+    tooltip (but in Recently merged, which has none);
+  - a PR's submenu: the number and the title as the row has it ("#90006 Fix …", opening the PR; the title cut after a
+    word at 100, with the whole title as the tooltip), then its issues, "Issues: KT-1, KT-2" (opening the issue's page
+    for one, and for several a YouTrack search `issue ID: KT-1, KT-2` at `/issues?q=` when the issues link to
+    YouTrack's `…/issue/<ID>`; cut between issues at 80 to `⋯ (+N)`, all of them in the tooltip), in
     Review "by <login> ∙ pushed 2h ago" (gray, with the icon set's separator; Mine is always mine), "Cherry-pick of #N" for a cherry-pick (opening
     the original PR; "by <login>" after it when the original author isn't the one answering for it), "Details in the interactive view", whose move it
     is and every reason (linked, cut at 80 with the whole text as the tooltip), the runs (linked to their builds; one the gate

@@ -114,11 +114,7 @@ func textCell(column Column, url string, segments ...segment) Cell {
 // the author in Review, then for open PRs the dry-run and safe-merge (on a release branch,
 // the quality gates), the reviews and threads, and the primary reason.
 func NewRow(pr model.PR, icons Icons) Row {
-	title := trimIssuePrefix(pr.Title, pr.Issues)
-	if pr.Draft {
-		title = "[draft] " + title
-	}
-	titleCell := textCell(ColumnTitle, "", segment{text: title})
+	titleCell := textCell(ColumnTitle, "", segment{text: Title(pr)})
 	titleCell.Max, titleCell.ellipsis = titleWidth, icons.Ellipsis
 
 	primary := pr.PrimaryReason()
@@ -156,6 +152,19 @@ func NewRow(pr model.PR, icons Icons) Row {
 		threads,
 		reason,
 	)}
+}
+
+// Title is a PR's title as the list shows it, the issues having their own column: without
+// the issue IDs it starts with, unless it's nothing but them; "[draft] " first for a draft.
+func Title(pr model.PR) string {
+	title := trimIssuePrefix(pr.Title, pr.Issues)
+	if title == "" {
+		title = pr.Title
+	}
+	if pr.Draft {
+		title = "[draft] " + title
+	}
+	return title
 }
 
 // issueCell is the primary issue and how many more there are: "KT-123 +1".

@@ -802,6 +802,27 @@ func TestRowCells(t *testing.T) {
 	}
 }
 
+// A title loses the issue IDs it starts with, which have their own column, but not when
+// it's nothing else.
+func TestTitle(t *testing.T) {
+	issues := []model.Issue{{ID: "KT-1"}, {ID: "KT-2"}}
+	for _, tt := range []struct {
+		title string
+		draft bool
+		want  string
+	}{
+		{"KT-1, KT-2: Fix the thing", false, "Fix the thing"},
+		{"KT-1 Fix the thing", true, "[draft] Fix the thing"},
+		{"Fix KT-1", false, "Fix KT-1"},
+		{"KT-1", false, "KT-1"},
+		{"KT-1, KT-2", true, "[draft] KT-1, KT-2"},
+	} {
+		if got := Title(model.PR{Title: tt.title, Issues: issues, Draft: tt.draft}); got != tt.want {
+			t.Errorf("Title(%q) = %q, want %q", tt.title, got, tt.want)
+		}
+	}
+}
+
 // Review rows have the author after the title, linked to their profile and cut to 12
 // columns; the title keeps its width.
 func TestRowAuthor(t *testing.T) {
