@@ -6,6 +6,9 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+- The runs in a PR's submenu of the menu-bar plugin, and under Runs in `show` and the interactive view's details, say
+  they're timed by their start when they have a build, "dry-run ✗ failed, started 9h ago", so they don't read as a
+  second failure beside the reason's "dry-run failed 7h ago".
 - When the menu-bar icon is red, the top of the menu says why, in red: "1 dry-run failed". A failed quality gate of a
   release branch turns it red too, and one running shows `⋯`, as a dry-run does.
 - The menu-bar plugin's menu starts with its sections, after a notice when there's something to say: the "Your move:

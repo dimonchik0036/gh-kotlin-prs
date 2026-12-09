@@ -188,7 +188,7 @@ With `--icons ascii` (or `icons: ascii` in the config):
 
 `show` spells out the code-owner bot's marks: `❌` → "no review" (or "no reviewer assigned"), `🔄` → "commented, review
 not re-requested", `🔴` → "changes requested", `✅` → "approved", and `🔒` / `⏳` → "(final)" / "(unavailable)" after
-the login.
+the login. Under Runs a run with a build says when it started: its reason says when it ended.
 
 Exit codes: 0 ok, 1 error, 2 bad usage.
 

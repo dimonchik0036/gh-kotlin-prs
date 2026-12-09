@@ -23,8 +23,8 @@ Code owners: missing
       no reviewer assigned ∙ owners: bob3_user, carol3_user, dave3_user, erin3_user, frank3_user, grace3_⋯
 
 Runs
-  dry-run  ✓ passed              4d ago  ]8;;https://buildserver.labs.intellij.net/build/1072585435build 1072585435]8;;
-  dry-run  ~✗ failed (outdated)  4d ago  ]8;;https://buildserver.labs.intellij.net/build/1072552565build 1072552565]8;;
+  dry-run  ✓ passed              started 4d ago  ]8;;https://buildserver.labs.intellij.net/build/1072585435build 1072585435]8;;
+  dry-run  ~✗ failed (outdated)  started 4d ago  ]8;;https://buildserver.labs.intellij.net/build/1072552565build 1072552565]8;;
 
 Unresolved threads (8)
   ]8;;https://github.com/grace_usergrace_user]8;;  ]8;;https://github.com/JetBrains/kotlin/pull/90001#discussion_r1853677419src/fc76a277a.kt]8;;      last: grace_user 4d ago

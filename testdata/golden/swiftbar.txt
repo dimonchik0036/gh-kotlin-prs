@@ -11,8 +11,8 @@ Mine (3) | font=Menlo-Bold size=12
 --  waiting: erin_user | trim=false emojize=false symbolize=false
 -----
 --Runs | color=gray
---  dry-run ✗ failed 9h ago | trim=false href=https://buildserver.labs.intellij.net/build/1076982024
---  dry-run ~✓ passed (outdated) 27h ago | trim=false href=https://buildserver.labs.intellij.net/build/1076053118
+--  dry-run ✗ failed, started 9h ago | trim=false href=https://buildserver.labs.intellij.net/build/1076982024
+--  dry-run ~✓ passed (outdated), started 27h ago | trim=false href=https://buildserver.labs.intellij.net/build/1076053118
 --Reviewers (1 approved) | color=gray
 --  erin_user pending (code owner) | trim=false
 --  trent_user approved (code owner) | trim=false
@@ -38,7 +38,7 @@ Mine (3) | font=Menlo-Bold size=12
 -----
 --Runs | color=gray
 --  dry-run ⊘ rejected 25h ago | trim=false href=https://github.com/JetBrains/kotlin/pull/90007#issuecomment-1702459693
---  dry-run ~✓ passed (outdated) 26h ago | trim=false href=https://buildserver.labs.intellij.net/build/1076149525
+--  dry-run ~✓ passed (outdated), started 26h ago | trim=false href=https://buildserver.labs.intellij.net/build/1076149525
 --Reviewers (0 approved) | color=gray
 --  bob_user pending (code owner) | trim=false
 --Code owners: missing | color=gray
@@ -62,9 +62,9 @@ Mine (3) | font=Menlo-Bold size=12
 --  waiting: bob_user | trim=false emojize=false symbolize=false
 -----
 --Runs | color=gray
---  dry-run ✓ passed 2h ago | trim=false href=https://buildserver.labs.intellij.net/build/1077449831
---  dry-run ~✓ passed (outdated) 22h ago | trim=false href=https://buildserver.labs.intellij.net/build/1076451184
---  dry-run ~✓ passed (outdated) 40h ago | trim=false href=https://buildserver.labs.intellij.net/build/1075403446
+--  dry-run ✓ passed, started 2h ago | trim=false href=https://buildserver.labs.intellij.net/build/1077449831
+--  dry-run ~✓ passed (outdated), started 22h ago | trim=false href=https://buildserver.labs.intellij.net/build/1076451184
+--  dry-run ~✓ passed (outdated), started 40h ago | trim=false href=https://buildserver.labs.intellij.net/build/1075403446
 --Reviewers (1 approved) | color=gray
 --  bob_user pending (code owner) | trim=false
 --  trent_user approved (code owner) | trim=false

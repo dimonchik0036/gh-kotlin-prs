@@ -504,6 +504,32 @@ func TestRunURL(t *testing.T) {
 }
 
 // show spells out the bot's code-owner marks and the final / unavailable flags in words.
+// show times a run the gate reported, with a build, by its start, and says so, as the
+// menu-bar plugin does; a command not answered yet keeps the time it was posted.
+func TestDetailRuns(t *testing.T) {
+	pr := model.PR{Number: 7, Next: model.NextMe, Runs: []model.Run{
+		{Kind: model.TestPublic, State: model.RunRequested, Started: now.Add(-5 * time.Minute)},
+		{Kind: model.TestPublic, State: model.RunPassed, BuildURL: "https://teamcity.example.org/build/1", Started: now.Add(-5 * time.Hour)},
+	}}
+	var b bytes.Buffer
+	if err := Detail(plain(&b), pr, now, Options{Icons: Unicode}); err != nil {
+		t.Fatal(err)
+	}
+	runs := regexp.MustCompile(`(?s)\nRuns\n(.*?)\n\n`).FindStringSubmatch(b.String())
+	if runs == nil {
+		t.Fatalf("no runs:\n%s", b.String())
+	}
+	lines := strings.Split(runs[1], "\n")
+	for i, want := range [][]string{{"test-public", "? requested", "5m ago"}, {"test-public", "✓ passed", "started 5h ago"}} {
+		if i >= len(lines) || !strings.Contains(lines[i], want[0]) || !strings.Contains(lines[i], want[1]) || !strings.Contains(lines[i], want[2]) {
+			t.Errorf("run %d isn't %q:\n%s", i, want, runs[1])
+		}
+	}
+	if strings.Contains(lines[0], "started") {
+		t.Errorf("a command said started: %q", lines[0])
+	}
+}
+
 func TestDetailCodeOwnerWords(t *testing.T) {
 	pr := model.PR{Number: 7, Next: model.NextMe,
 		Reviewers: []model.Reviewer{

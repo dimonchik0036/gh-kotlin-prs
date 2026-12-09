@@ -210,6 +210,31 @@ func TestFailureNotice(t *testing.T) {
 	}
 }
 
+// A run the gate reported, with a build, says it's timed by its start, unlike its reason,
+// timed by its end; a command not answered yet, or rejected, by when it was posted, and a
+// coordinator's abort, without a build, by when it came.
+func TestRunTimes(t *testing.T) {
+	now := time.Date(2026, 10, 1, 12, 0, 0, 0, time.UTC)
+	build := "https://teamcity.example.org/build/1"
+	failed := model.Run{Kind: model.DryRun, State: model.RunFailed, BuildURL: build, Started: now.Add(-9 * time.Hour), Updated: now.Add(-7 * time.Hour)}
+	running := model.Run{Kind: model.SafeMerge, State: model.RunRunning, BuildURL: build, Started: now.Add(-2 * time.Hour), Updated: now.Add(-time.Hour)}
+	cancelled := model.Run{Kind: model.DryRun, State: model.RunCancelled, BuildURL: build, Started: now.Add(-4 * time.Hour), Updated: now.Add(-3 * time.Hour)}
+	aborted := model.Run{Kind: model.DryRun, State: model.RunFailed, Error: "no build", Started: now.Add(-3 * time.Hour), Updated: now.Add(-3 * time.Hour)}
+	requested := model.Run{Kind: model.DryRun, State: model.RunRequested, Started: now.Add(-5 * time.Minute), Updated: now.Add(-5 * time.Minute)}
+	out := Render(Menu{Icons: render.Unicode, Sections: allSections, Viewer: "me", Now: now, FetchedAt: now, PRs: []model.PR{{
+		Number: 7, Title: "My change", Author: "me", Section: model.SectionMine, Next: model.NextMe,
+		Reasons: []model.Reason{{Text: "dry-run failed 7h ago"}}, Runs: []model.Run{requested, running, aborted, cancelled, failed},
+		DryRun: requested, SafeMerge: running,
+	}}})
+	for _, want := range []string{"\n--  dry-run failed 7h ago | ", "\n--  dry-run ✗ failed, started 9h ago | ",
+		"\n--  safe-merge ⟳ running, started 2h ago | ", "\n--  dry-run ⨯ cancelled, started 4h ago | ",
+		"\n--  dry-run ✗ failed 3h ago | ", "\n--  dry-run ? requested 5m ago | "} {
+		if !strings.Contains(out, want) {
+			t.Errorf("lacks %q:\n%s", want, out)
+		}
+	}
+}
+
 // Anything SwiftBar would parse in a title is neutralized.
 func TestEscaping(t *testing.T) {
 	m := Menu{Icons: render.Unicode, Sections: allSections, Viewer: "me", Plugin: plugin, PRs: []model.PR{{

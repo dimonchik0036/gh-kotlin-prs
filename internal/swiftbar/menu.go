@@ -383,6 +383,8 @@ func (b *builder) reasons(depth int, pr model.PR, icons render.Icons) {
 	}
 }
 
+// runs are the PR's runs, each timed as show times it (render.RunAge), "started" set apart
+// from the state.
 func (b *builder) runs(depth int, pr model.PR, icons render.Icons, now time.Time) {
 	if len(pr.Runs) == 0 {
 		b.line(depth, "Runs: none", "color=gray")
@@ -394,8 +396,10 @@ func (b *builder) runs(depth int, pr model.PR, icons render.Icons, now time.Time
 		if r.Outdated {
 			s += " (outdated)"
 		}
-		if !r.Started.IsZero() {
-			s += " " + model.Ago(now, r.Started)
+		if age := render.RunAge(r, now); strings.HasPrefix(age, "started ") {
+			s += ", " + age
+		} else if age != "" {
+			s += " " + age
 		}
 		params := "trim=false"
 		if link := r.Link(); link != "" {

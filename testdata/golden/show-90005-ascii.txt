@@ -20,9 +20,9 @@ Code owners: missing
       approved: trent_user (final) | owners: kotlin-frontend
 
 Runs
-  dry-run  + passed              2h ago   https://buildserver.labs.intellij.net/build/1077449831
-  dry-run  ~+ passed (outdated)  22h ago  https://buildserver.labs.intellij.net/build/1076451184
-  dry-run  ~+ passed (outdated)  40h ago  https://buildserver.labs.intellij.net/build/1075403446
+  dry-run  + passed              started 2h ago   https://buildserver.labs.intellij.net/build/1077449831
+  dry-run  ~+ passed (outdated)  started 22h ago  https://buildserver.labs.intellij.net/build/1076451184
+  dry-run  ~+ passed (outdated)  started 40h ago  https://buildserver.labs.intellij.net/build/1075403446
 
 Unresolved threads (0)
 

@@ -441,6 +441,8 @@ gh kotlin-prs open <number>        # browser
   `approved: trent_user (final), carol_user`, then `∙ owners: …`. `🔒` / `⏳` become `(final)` / `(unavailable)`
   after the login, `(final, unavailable)` if both. Reviewer flags are words too: `code owner, final`,
   `code owner, needs a re-request`, `unavailable`.
+  The runs time a run the gate reported (one with a build) `started 9h ago`, as in the menu bar (§15), since its reason
+  gives the end; a command or a coordinator's abort keeps its own comment's time.
 - Reasons link the page that shows them: a failed or running run → its build; a rejection or bot failure reply → that
   reply; "requested, no response" and "accepted" → the command; "changes requested by X" → that review; "re-request review
   from X" → the PR; unresolved threads → the newest one's last comment; a new comment → that comment; "ready to
@@ -784,7 +786,10 @@ scripts/fetch-fixtures.sh
   - a PR's submenu: the title (gray, no action; cut after a word at 100, with the whole title as the tooltip), in
     Review "by <login> ∙ pushed 2h ago" (gray, with the icon set's separator; Mine is always mine), "Cherry-pick of #N" for a cherry-pick (opening
     the original PR; "by <login>" after it when the original author isn't the one answering for it), "Details in the interactive view", whose move it
-    is and every reason (linked, cut at 80 with the whole text as the tooltip), the runs (linked to their builds), the
+    is and every reason (linked, cut at 80 with the whole text as the tooltip), the runs (linked to their builds; one the gate
+    reported "dry-run ✗ failed, started 9h ago", since its reason gives the end and the bot edits a gate comment again
+    when a newer run starts (a run with a build is one the gate reported); a command not answered yet or rejected by
+    when it was posted, a coordinator's abort by when it came), the
     reviewers (a name after the login as in `show`, cut after a word at 24 with the whole one in the tooltip, and
     neither emoji nor SF Symbol codes read in it) and the code-owner rules still missing (their paths cut between paths at 80 to `⋯ (+N)`, all of them in
     the tooltip, so the owners after them stay), "Open on GitHub", "Copy link", "Copy branch" (through the script's
