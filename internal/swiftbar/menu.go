@@ -343,14 +343,17 @@ func (b *builder) reasons(depth int, pr model.PR, icons render.Icons) {
 	}
 }
 
+// runs are the PR's runs as show lists them (render.Runs): a release branch's quality gate
+// first, then the bot commands'.
 func (b *builder) runs(depth int, pr model.PR, icons render.Icons, now time.Time) {
-	if len(pr.Runs) == 0 {
+	runs := render.Runs(pr)
+	if len(runs) == 0 {
 		b.line(depth, "Runs: none", "color=gray")
 		return
 	}
 	b.line(depth, "Runs", "color=gray")
-	for _, r := range pr.Runs {
-		s := fmt.Sprintf("  %s %s %s", r.Kind, ansi.Strip(render.RunSymbol(r, icons)), r.State)
+	for _, r := range runs {
+		s := fmt.Sprintf("  %s %s %s", render.RunName(r.Kind), ansi.Strip(render.RunSymbol(r, icons)), r.State)
 		if r.Outdated {
 			s += " (outdated)"
 		}

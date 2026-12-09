@@ -33,7 +33,8 @@ Mine (5) | font=Menlo-Bold size=12
 --  quality gate running: Aggregate (2.5.0) (2.5.0) | trim=false emojize=false symbolize=false href=https://buildserver.labs.intellij.net/build/731
 --  waiting: bob_user | trim=false emojize=false symbolize=false
 -----
---Runs: none | color=gray
+--Runs | color=gray
+--  quality gate ⟳ running 3h ago | trim=false href=https://buildserver.labs.intellij.net/build/731
 --Reviewers (0 of 1 approved) | color=gray
 --  bob_user pending (code owner) | trim=false href=https://github.com/bob_user
 --Code owners: 2 rules need approval | color=gray
@@ -57,7 +58,8 @@ Mine (5) | font=Menlo-Bold size=12
 --  waiting: olivia_user | trim=false emojize=false symbolize=false
 --  quality gate failed: K2 All Projects (External) (User Projects) (not blocking) | trim=false emojize=false symbolize=false href=https://buildserver.labs.intellij.net/build/712
 -----
---Runs: none | color=gray
+--Runs | color=gray
+--  quality gate ✗ failed 3h ago | trim=false href=https://buildserver.labs.intellij.net/build/711
 --Reviewers (1 of 2 approved) | color=gray
 --  olivia_user pending (code owner) | trim=false href=https://github.com/olivia_user
 --  bob_user approved (code owner) | trim=false href=https://github.com/bob_user
@@ -79,7 +81,8 @@ Mine (5) | font=Menlo-Bold size=12
 --Waiting on the release engineer | color=gray
 --  waiting for the release engineer: olivia_user | trim=false emojize=false symbolize=false
 -----
---Runs: none | color=gray
+--Runs | color=gray
+--  quality gate ✓ passed 3h ago | trim=false href=https://buildserver.labs.intellij.net/build/791
 --Reviewers (1 of 2 approved) | color=gray
 --  olivia_user pending (code owner) | trim=false href=https://github.com/olivia_user
 --  bob_user approved (code owner) | trim=false href=https://github.com/bob_user
@@ -102,7 +105,8 @@ Mine (5) | font=Menlo-Bold size=12
 --  waiting for the release engineer: olivia_user | trim=false emojize=false symbolize=false
 --  quality gate failed: K2 All Projects (External) (User Projects) (not blocking) | trim=false emojize=false symbolize=false href=https://buildserver.labs.intellij.net/build/722
 -----
---Runs: none | color=gray
+--Runs | color=gray
+--  quality gate ✓ passed 3h ago | trim=false href=https://buildserver.labs.intellij.net/build/721
 --Reviewers (1 of 2 approved) | color=gray
 --  olivia_user pending (code owner) | trim=false href=https://github.com/olivia_user
 --  bob_user approved (code owner) | trim=false href=https://github.com/bob_user
@@ -127,7 +131,8 @@ Review (1) | font=Menlo-Bold size=12
 --  ready to approve and merge | trim=false emojize=false symbolize=false href=https://github.com/JetBrains/kotlin/pull/905
 --  quality gate failed: K2 All Projects (External) (User Projects) (not blocking) | trim=false emojize=false symbolize=false href=https://buildserver.labs.intellij.net/build/752
 -----
---Runs: none | color=gray
+--Runs | color=gray
+--  quality gate ✓ passed 3h ago | trim=false href=https://buildserver.labs.intellij.net/build/751
 --Reviewers (1 of 2 approved) | color=gray
 --  alice_user pending (code owner) | trim=false href=https://github.com/alice_user
 --  bob_user approved (code owner) | trim=false href=https://github.com/bob_user

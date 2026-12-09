@@ -451,6 +451,23 @@ func TestDetailReviewerStates(t *testing.T) {
 	h.lacks("changes_requested")
 }
 
+// b opens the newest run's page, a command just posted included; on a release branch with
+// no run of a bot command, the quality gate's build.
+func TestBuildLinkQualityGate(t *testing.T) {
+	gate := model.Run{Kind: model.QualityGate, State: model.RunFailed, BuildURL: "https://teamcity.example.org/build/2"}
+	pr := model.PR{Number: 7, Release: true, QualityGate: gate}
+	if got := buildLink(pr); got != gate.BuildURL {
+		t.Errorf("the gate alone: %q", got)
+	}
+	pr.Runs = []model.Run{{Kind: model.TestPublic, State: model.RunRequested, CommentURL: "https://example.org/pull/7#issuecomment-1"}}
+	if got := buildLink(pr); got != pr.Runs[0].CommentURL {
+		t.Errorf("a command just posted: %q", got)
+	}
+	if pr.Release, pr.Runs = false, nil; buildLink(pr) != "" {
+		t.Errorf("not a release branch: %q", buildLink(pr))
+	}
+}
+
 // A merged row comes from the search; its detail fetches the PR in full.
 func TestMergedDetail(t *testing.T) {
 	h := newHarness(t, nil)

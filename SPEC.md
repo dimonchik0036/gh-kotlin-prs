@@ -443,6 +443,8 @@ gh kotlin-prs open <number>        # browser
   `code owner, needs a re-request`, `unavailable`, and so are their states (`changes requested`). The code-owners heading
   is the verdict, as in the menu bar (§15): `Code owners: 2 rules need approval`, `approved` once the check passed
   (whatever rows the bot's table hasn't caught up on), `approval missing` when it failed with no table, else the state.
+  The runs list a release branch's quality gate first, as in the menu bar (§15), unless it is one of them (a
+  `/test-public` waiting for the gate, or one the gate answered, with its build, and not outdated).
 - Reasons link the page that shows them: a failed or running run → its build; a rejection or bot failure reply → that
   reply; "requested, no response" and "accepted" → the command; "changes requested by X" → that review; "re-request review
   from X" → the PR; unresolved threads → the newest one's last comment; a new comment → that comment; "ready to
@@ -472,7 +474,7 @@ gh kotlin-prs open <number>        # browser
   - unresolved threads (author, path, first line);
   - all reasons.
 - **Keys:** `↑↓/jk` select (`g`/`G` first/last), `enter` details, `o` open the PR, `b` open its newest build (or the
-  bot comment before a build exists), `y` copy its URL (system clipboard, else OSC 52), `Y` its branch name (as `show`
+  bot comment before a build exists; on a release branch with no run of a command, its quality gate's build), `y` copy its URL (system clipboard, else OSC 52), `Y` its branch name (as `show`
   prints it), `r` refresh, `/` filter (over the cells' text; `enter` keeps it, `esc` clears it), `tab`/`shift+tab`
   next/previous section, `a` toggle `--all`,
   `?` help with the symbol legend (scrollable), `q` quit; `ctrl+c` always quits. The commands of §8, in the list and
@@ -782,8 +784,8 @@ scripts/fetch-fixtures.sh
   - a PR's submenu: the title (gray, no action; cut after a word at 100, with the whole title as the tooltip), in
     Review "by <login> ∙ pushed 2h ago" (gray, with the icon set's separator; Mine is always mine), "Cherry-pick of #N" for a cherry-pick (opening
     the original PR; "by <login>" after it when the original author isn't the one answering for it), "Details in the interactive view", whose move it
-    is and every reason (linked, cut at 80 with the whole text as the tooltip), the runs (linked to their builds), the
-    reviewers under "Reviewers (1 of 2 approved)" (approvals of the people reviewing, as in the row; "Reviewers: none"
+    is and every reason (linked, cut at 80 with the whole text as the tooltip), the runs (linked to their builds, a release
+    branch's quality gate first, as its row's `QG` cell has it), the reviewers under "Reviewers (1 of 2 approved)" (approvals of the people reviewing, as in the row; "Reviewers: none"
     without any), each person linked to their profile, as in `show`, so SwiftBar doesn't grey them out like
     disabled items (not a team: its page isn't public); the state in words ("changes requested"), and a name after the login as in `show`, cut after
     a word at 24 with the whole one in the tooltip, neither emoji nor SF Symbol codes read in it. Then "Code owners: 3

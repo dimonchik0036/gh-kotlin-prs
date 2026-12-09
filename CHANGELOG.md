@@ -6,6 +6,9 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+- A release branch's PR lists its quality gate first under Runs, in the menu-bar plugin's submenu, `show` and the
+  interactive view's details, and `b` in the interactive view opens its build when no command has run: the submenu said "Runs: none" beside
+  a failed or running Aggregate, and `b` said there was no build.
 - A PR whose title is nothing but its issue IDs keeps them as its title in `list`, the interactive view and the
   menu-bar plugin, which showed no title.
 - The reviewers in a PR's submenu of the menu-bar plugin link to their profiles, so they no longer look disabled, and

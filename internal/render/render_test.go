@@ -504,6 +504,68 @@ func TestRunURL(t *testing.T) {
 	}
 }
 
+// show lists a release branch's quality gate first among the runs, in words, as the
+// menu-bar plugin does; without it or any run, "none".
+func TestDetailRuns(t *testing.T) {
+	gate := model.Run{Kind: model.QualityGate, State: model.RunFailed, BuildURL: "https://teamcity.example.org/build/2", Started: now.Add(-2 * time.Hour)}
+	pr := model.PR{Number: 7, Next: model.NextMe, Release: true, QualityGate: gate, Runs: []model.Run{
+		{Kind: model.TestPublic, State: model.RunPassed, BuildURL: "https://teamcity.example.org/build/1", Started: now.Add(-5 * time.Hour)},
+	}}
+	runs := func(pr model.PR) string {
+		t.Helper()
+		var b bytes.Buffer
+		if err := Detail(plain(&b), pr, now, Options{Icons: Unicode}); err != nil {
+			t.Fatal(err)
+		}
+		m := regexp.MustCompile(`(?s)\nRuns\n(.*?)\n\n`).FindStringSubmatch(b.String())
+		if m == nil {
+			t.Fatalf("no runs:\n%s", b.String())
+		}
+		return m[1]
+	}
+	lines := strings.Split(runs(pr), "\n")
+	for i, want := range [][]string{{"quality gate", "✗ failed", "2h ago"}, {"test-public", "✓ passed", "5h ago"}} {
+		if i >= len(lines) || !strings.Contains(lines[i], want[0]) || !strings.Contains(lines[i], want[1]) || !strings.Contains(lines[i], want[2]) {
+			t.Errorf("run %d isn't %q:\n%s", i, want, strings.Join(lines, "\n"))
+		}
+	}
+	pr.Runs, pr.QualityGate = nil, model.Run{Kind: model.QualityGate, State: model.RunNone}
+	if got := runs(pr); strings.TrimSpace(got) != "none" {
+		t.Errorf("no gate, no runs: %q", got)
+	}
+}
+
+// The quality gate isn't listed a second time when it is one of the runs: a /test-public
+// waiting for the gate, or one the gate answered with its build, unless that one predates
+// the last push. Not on another branch.
+func TestRunsQualityGate(t *testing.T) {
+	waiting := model.Run{Kind: model.TestPublic, State: model.RunRequested, CommentURL: "https://example.org/pull/7#issuecomment-1", Started: now}
+	answered := model.Run{Kind: model.TestPublic, State: model.RunFailed, BuildURL: "https://teamcity.example.org/build/2", Started: now}
+	outdated := answered
+	outdated.Outdated = true
+	other := model.Run{Kind: model.QualityGate, State: model.RunFailed, BuildURL: "https://teamcity.example.org/build/3", Started: now}
+	gate := func(r model.Run) model.Run { r.Kind = model.QualityGate; return r }
+	for _, tt := range []struct {
+		name    string
+		release bool
+		gate    model.Run
+		runs    []model.Run
+		want    int
+	}{
+		{"waiting", true, gate(waiting), []model.Run{waiting}, 1},
+		{"answered", true, gate(answered), []model.Run{answered}, 1},
+		{"answered before the last push", true, gate(answered), []model.Run{outdated}, 2},
+		{"another build", true, other, []model.Run{answered}, 2},
+		{"not a release branch", false, other, []model.Run{answered}, 1},
+		{"no gate", true, model.Run{}, []model.Run{answered}, 1},
+	} {
+		got := Runs(model.PR{Release: tt.release, QualityGate: tt.gate, Runs: tt.runs})
+		if len(got) != tt.want || len(got) == 2 && got[0] != tt.gate {
+			t.Errorf("%s: %+v", tt.name, got)
+		}
+	}
+}
+
 // show spells out the bot's code-owner marks and the final / unavailable flags in words.
 func TestDetailCodeOwnerWords(t *testing.T) {
 	pr := model.PR{Number: 7, Next: model.NextMe,

@@ -857,12 +857,16 @@ func (m *Model) open(url string) tea.Cmd {
 	}
 }
 
-// buildLink is the page of the PR's newest run: its build, or its comment before a build exists.
+// buildLink is the page of the PR's newest run: its build, or its comment before a build
+// exists; on a release branch with no such run, its quality gate's build.
 func buildLink(pr model.PR) string {
 	for _, run := range pr.Runs {
 		if link := run.Link(); link != "" {
 			return link
 		}
+	}
+	if pr.Release {
+		return pr.QualityGate.BuildURL
 	}
 	return ""
 }

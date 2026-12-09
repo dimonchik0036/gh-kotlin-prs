@@ -2,6 +2,7 @@ package render
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"charm.land/lipgloss/v2"
@@ -234,6 +235,27 @@ func runCell(column Column, label string, run model.Run, icons Icons) Cell {
 	return Cell{Column: column, spans: []span{{url: run.Link(), segments: []segment{
 		{text: label}, {text: " "}, {text: symbol, style: style, symbol: true},
 	}}}}
+}
+
+// RunName names a run's kind in words: "quality gate" for a release branch's gates.
+func RunName(k model.RunKind) string {
+	if k == model.QualityGate {
+		return "quality gate"
+	}
+	return string(k)
+}
+
+// Runs are a PR's runs to list, newest first; on a release branch its quality gate first,
+// which the row's QG cell shows, unless it is one of the runs: a /test-public waiting for
+// the gate is the gate (classify.qualityGate), and one the gate answered has its build. A
+// run from before the last push isn't the gate, whatever build it shares with it.
+func Runs(pr model.PR) []model.Run {
+	g := pr.QualityGate
+	if !pr.Release || g.State == "" || g.State == model.RunNone ||
+		g.Link() != "" && slices.ContainsFunc(pr.Runs, func(r model.Run) bool { return !r.Outdated && r.Link() == g.Link() }) {
+		return pr.Runs
+	}
+	return append([]model.Run{g}, pr.Runs...)
 }
 
 // RunSymbol is the state of a run; outdated runs get the Outdated prefix and are faint.
