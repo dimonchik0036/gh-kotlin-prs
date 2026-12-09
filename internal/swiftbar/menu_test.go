@@ -174,6 +174,16 @@ func TestHeader(t *testing.T) {
 	}
 }
 
+// A title that is nothing but its issue IDs stays in the row.
+func TestIssueOnlyTitle(t *testing.T) {
+	out := Render(Menu{Icons: render.Unicode, Sections: allSections, Viewer: "me", PRs: []model.PR{{
+		Number: 7, Title: "KT-1, KT-2", Issues: []model.Issue{{ID: "KT-1"}, {ID: "KT-2"}}, Author: "me",
+		Section: model.SectionMine, Next: model.NextMe}}})
+	if !strings.Contains(out, "#7  KT-1 +1  KT-1, KT-2") {
+		t.Errorf("the row lost the title:\n%s", out)
+	}
+}
+
 // Anything SwiftBar would parse in a title is neutralized.
 func TestEscaping(t *testing.T) {
 	m := Menu{Icons: render.Unicode, Sections: allSections, Viewer: "me", Plugin: plugin, PRs: []model.PR{{

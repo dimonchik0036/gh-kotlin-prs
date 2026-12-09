@@ -189,7 +189,8 @@ func reviewCell(pr model.PR, icons Icons) Cell {
 }
 
 // trimIssuePrefix drops the issue IDs Kotlin titles usually start with
-// ("KT-1, KT-2: Fix …"): they have their own column.
+// ("KT-1, KT-2: Fix …"): they have their own column. A title that is nothing but them
+// stays as it is, or the row would have none.
 func trimIssuePrefix(title string, issues []model.Issue) string {
 	rest := title
 	for trimmed := true; trimmed; {
@@ -203,7 +204,10 @@ func trimIssuePrefix(title string, issues []model.Issue) string {
 	if rest == title {
 		return title
 	}
-	return strings.TrimSpace(strings.TrimPrefix(rest, ":"))
+	if rest = strings.TrimSpace(strings.TrimPrefix(rest, ":")); rest == "" {
+		return title
+	}
+	return rest
 }
 
 // NextMarker is the first column: who has the move.

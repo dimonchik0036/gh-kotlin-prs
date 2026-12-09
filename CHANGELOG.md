@@ -6,6 +6,8 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+- A PR whose title is nothing but its issue IDs keeps them as its title in `list`, the interactive view and the
+  menu-bar plugin, which showed no title.
 - When the menu-bar plugin can't fetch anything and has nothing cached, its menu shows the error and the footer only,
   not empty Mine and Review sections that read like nothing to do.
 - The menu-bar plugin's footer says what each item updates: "Update the menu-bar script" and "Upgrade gh

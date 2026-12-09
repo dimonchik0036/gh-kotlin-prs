@@ -743,6 +743,32 @@ func TestRowCells(t *testing.T) {
 	}
 }
 
+// A title loses the issue IDs it starts with, which have their own column, but not when
+// it's nothing else.
+func TestTrimIssuePrefix(t *testing.T) {
+	issues := []model.Issue{{ID: "KT-1"}, {ID: "KT-2"}}
+	for title, want := range map[string]string{
+		"KT-1, KT-2: Fix the thing": "Fix the thing",
+		"KT-1 Fix the thing":        "Fix the thing",
+		"Fix KT-1":                  "Fix KT-1",
+		"KT-1":                      "KT-1",
+		"KT-1, KT-2:":               "KT-1, KT-2:",
+	} {
+		if got := trimIssuePrefix(title, issues); got != want {
+			t.Errorf("trimIssuePrefix(%q) = %q, want %q", title, got, want)
+		}
+	}
+	// list keeps such a title (the interactive view draws the same rows).
+	var b bytes.Buffer
+	pr := model.PR{Number: 7, Title: "KT-1, KT-2", Issues: issues, Section: model.SectionMine, Next: model.NextMe}
+	if err := Table(plain(&b), []model.PR{pr}, Options{Icons: Unicode, Sections: allSections}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(b.String(), "KT-1 +1  KT-1, KT-2") {
+		t.Errorf("list lost the title:\n%s", b.String())
+	}
+}
+
 // Review rows have the author after the title, linked to their profile and cut to 12
 // columns; the title keeps its width.
 func TestRowAuthor(t *testing.T) {
