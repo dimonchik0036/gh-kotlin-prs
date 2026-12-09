@@ -230,10 +230,11 @@ which the top of the menu then names, and shows `⋯` while one runs and `!` whe
 refreshes keep failing and the menu shows old data. Each PR's row shows why it's there, under a line naming the
 columns (hover it for what the symbols mean). Its submenu starts with the PR's number and title, which open it on
 GitHub, and its issues, which open them in YouTrack; then whose move it is and why, its runs, reviewers and missing
-code owners, links ("Copy link", "Copy branch"), and the commands you could post now. A click on the PR's row, "Details in the
-interactive view" and the commands open the interactive view on that PR in a terminal, a command with its `[y/N]`
-question; nothing is posted from the menu. "Re-request review from …" runs `run <number> request-review` there, which
-asks too, and "Assign reviewers…" opens the review tree on a PR with a rule nobody was asked for. Hold ⌥ to open a PR
+code owners; then "Details in the interactive view", links ("Copy link", "Copy branch"), and the bot commands you could
+post now. A click on the PR's row, "Details in the interactive view" and the commands open the interactive view on that
+PR in a terminal, a command with its `[y/N]` question; nothing is posted from the menu. A reason to re-request review
+or to assign reviewers is the item that does it: "Re-request review from …" runs `run <number> request-review` there,
+which asks too, and "Assign reviewers…" opens the review tree on a PR with a rule nobody was asked for. Hold ⌥ to open a PR
 in the browser instead.
 
 They open in the terminal chosen in SwiftBar's Settings → Advanced → Terminal (Terminal, iTerm or Ghostty), in a new

@@ -16,6 +16,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/dimonchik0036/gh-kotlin-prs/internal/actions"
+	"github.com/dimonchik0036/gh-kotlin-prs/internal/classify"
 	"github.com/dimonchik0036/gh-kotlin-prs/internal/github"
 	"github.com/dimonchik0036/gh-kotlin-prs/internal/model"
 	"github.com/dimonchik0036/gh-kotlin-prs/internal/render"
@@ -332,44 +333,29 @@ func (b *builder) pr(m Menu, depth int, row string, pr model.PR) {
 		}
 		b.line(sub, text(by), "color=gray trim=false")
 	}
-	if m.Plugin != "" {
-		b.line(sub, "Details in the interactive view", m.open(pr.Number, ""))
-	}
+	// What the PR says first, then everything to do with it.
 	if pr.Section != model.SectionMerged {
-		b.reasons(sub, pr, m.Icons)
+		b.reasons(sub, m, pr)
 		b.line(sub, "---", "")
 		b.runs(sub, pr, m.Icons, m.Now)
 		b.reviewers(sub, pr, m.Icons)
 	}
 	b.line(sub, "---", "")
+	if m.Plugin != "" {
+		b.line(sub, "Details in the interactive view", m.open(pr.Number, ""))
+	}
 	b.line(sub, "Open on GitHub", "href="+param(pr.URL))
 	if m.Plugin != "" {
 		b.line(sub, "Copy link", "bash="+param(m.Plugin)+" param1=copy param2="+param(pr.URL)+" terminal=false")
 		if pr.Branch != "" {
 			b.line(sub, "Copy branch", "bash="+param(m.Plugin)+" param1=copy param2="+param(pr.Branch)+" terminal=false")
 		}
-		cmds := actions.Available(pr, m.Viewer)
-		reRequest, assign := reviewItems(pr, m.Viewer)
-		if len(cmds) > 0 || len(reRequest) > 0 || assign {
+		if cmds := actions.Available(pr, m.Viewer); len(cmds) > 0 {
 			b.line(sub, "---", "")
-		}
-		for _, c := range cmds {
-			b.line(sub, text(c.Text+m.Icons.Ellipsis), m.open(pr.Number, c.Name)+" tooltip="+param(text(c.Doc)))
-		}
-		if len(reRequest) > 0 {
-			// Cut like a reason, the item's own ellipsis after the count; the request is still
-			// for everyone.
-			const item = "Re-request review from "
-			who, tooltip := strings.Join(reRequest, ", "), "asks y/N in the terminal, then requests it"
-			if cut := cutList(reRequest, reasonWidth-ansi.StringWidth(item), " (+%d)"); cut != who {
-				who, tooltip = cut, who+": "+tooltip
+			b.line(sub, "Bot commands (confirm in terminal)", "color=gray")
+			for _, c := range cmds {
+				b.line(sub, text(c.Text+m.Icons.Ellipsis), m.open(pr.Number, c.Name)+" tooltip="+param(text(c.Doc)))
 			}
-			b.line(sub, text(item+who+m.Icons.Ellipsis),
-				m.exec(m.runWords(pr.Number, actions.RequestReview))+" tooltip="+param(text(tooltip)))
-		}
-		if assign {
-			b.line(sub, text("Assign reviewers"+m.Icons.Ellipsis), m.open(pr.Number, actions.RequestReview)+
-				" tooltip="+param("pick the code owners in the interactive view"))
 		}
 	}
 	b.line(depth, text(row), style+" alternate=true href="+param(pr.URL))
@@ -495,18 +481,61 @@ var nextWords = map[model.NextAction]string{
 // reasonWidth is where a reason is cut in the menu; the tooltip has it all.
 const reasonWidth = 80
 
-func (b *builder) reasons(depth int, pr model.PR, icons render.Icons) {
+// reasons say whose move it is and why. On my open PRs in SwiftBar, a reason whose fix is
+// a review request becomes the item that makes it ("Re-request review from a, b…",
+// "Assign reviewers…"): as a reason it only opened the PR. An item no reason asks for (a
+// default pick the rules don't name) follows the reasons.
+func (b *builder) reasons(depth int, m Menu, pr model.PR) {
 	b.line(depth, nextWords[pr.Next], "color=gray")
-	for _, r := range pr.Reasons {
-		params := "trim=false emojize=false symbolize=false"
-		if r.URL != "" {
-			params += " href=" + param(r.URL)
-		}
-		if ansi.StringWidth(r.Text) > reasonWidth {
-			params += " tooltip=" + param(text(r.Text))
-		}
-		b.line(depth, text("  "+ansi.Truncate(r.Text, reasonWidth, icons.Ellipsis)), params)
+	var reRequest []string
+	var assign bool
+	if m.Plugin != "" {
+		reRequest, assign = reviewItems(pr, m.Viewer)
 	}
+	for _, r := range pr.Reasons {
+		switch {
+		case len(reRequest) > 0 && strings.HasPrefix(r.Text, classify.ReRequestReason):
+			b.reRequest(depth, m, pr.Number, reRequest)
+			reRequest = nil
+		case assign && strings.HasPrefix(r.Text, classify.AssignReason):
+			b.assign(depth, m, pr.Number, r.Text+": ")
+			assign = false
+		default:
+			params := "trim=false emojize=false symbolize=false"
+			if r.URL != "" {
+				params += " href=" + param(r.URL)
+			}
+			if ansi.StringWidth(r.Text) > reasonWidth {
+				params += " tooltip=" + param(text(r.Text))
+			}
+			b.line(depth, text("  "+ansi.Truncate(r.Text, reasonWidth, m.Icons.Ellipsis)), params)
+		}
+	}
+	if len(reRequest) > 0 {
+		b.reRequest(depth, m, pr.Number, reRequest)
+	}
+	if assign {
+		b.assign(depth, m, pr.Number, "")
+	}
+}
+
+// reRequest is the item that re-requests review from logins: `run N request-review` in the
+// terminal, which asks y/N there. Cut like a reason, the item's own ellipsis after the
+// count; the request is still for everyone.
+func (b *builder) reRequest(depth int, m Menu, number int, logins []string) {
+	const item = "  Re-request review from "
+	who, tooltip := strings.Join(logins, ", "), "asks y/N in the terminal, then requests it"
+	if cut := cutList(logins, reasonWidth-ansi.StringWidth(item), " (+%d)"); cut != who {
+		who, tooltip = cut, who+": "+tooltip
+	}
+	b.line(depth, text(item+who+m.Icons.Ellipsis), "trim=false "+m.exec(m.runWords(number, actions.RequestReview))+" tooltip="+param(text(tooltip)))
+}
+
+// assign is the item that opens the review picker, while a code-owner rule is unassigned;
+// its tooltip starts with why ("assign reviewers for /x/: ").
+func (b *builder) assign(depth int, m Menu, number int, why string) {
+	b.line(depth, text("  Assign reviewers"+m.Icons.Ellipsis), "trim=false "+m.open(number, actions.RequestReview)+
+		" tooltip="+param(text(why+"pick the code owners in the interactive view")))
 }
 
 // runs are the PR's runs as show lists them (render.Runs), each timed as show times it

@@ -6,6 +6,10 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+- A PR's submenu in the menu-bar plugin says what the PR says first (whose move, reasons, runs, reviewers), then
+  details, GitHub and copy, then the bot commands under a "Bot commands (confirm in terminal)" heading. A reason to
+  re-request review or to assign reviewers is now the item that does it, where the reason was: as a reason it only
+  opened the PR, and the item sat at the very bottom.
 - In the menu-bar plugin, the reviews not waiting on you are behind "Show 3 more in the interactive view", which opens
   the interactive view with them shown (the tooltip says what they are). "+3 reviews not waiting on you (in the
   interactive view, a)" did nothing on a click, so the empty section above it read like an empty queue.

@@ -173,6 +173,13 @@ func mineChangesRequested(f *facts) []model.Reason {
 	return linked("changes requested by "+strings.Join(logins, ", "), url)
 }
 
+// ReRequestReason and AssignReason start the reasons whose fix is a review request (rules
+// 2a and 2c): the menu-bar plugin puts its item for the request in their place.
+const (
+	ReRequestReason = "re-request review from "
+	AssignReason    = "assign reviewers for "
+)
+
 // 2a. A code owner is marked 🔄, or requested changes before my last push (the bot keeps
 // 🔴 after it), and isn't re-requested yet. While a run goes on, after it (afterRuns).
 func mineReRequest(f *facts) []model.Reason {
@@ -188,7 +195,7 @@ func mineReRequest(f *facts) []model.Reason {
 	if len(logins) == 0 {
 		return nil
 	}
-	return linked("re-request review from "+strings.Join(logins, ", "), f.pr.URL)
+	return linked(ReRequestReason+strings.Join(logins, ", "), f.pr.URL)
 }
 
 // 2b. A missing code-owner rule where every listed owner who hasn't reviewed is ⏳.
@@ -226,7 +233,7 @@ func mineAssignReviewers(f *facts) []model.Reason {
 	if len(paths) == 0 {
 		return nil
 	}
-	return linked("assign reviewers for "+strings.Join(paths, ", "), f.pr.URL)
+	return linked(AssignReason+strings.Join(paths, ", "), f.pr.URL)
 }
 
 // ownedByOthers: the rule has an owner who isn't the author.

@@ -574,16 +574,38 @@ func TestReviewItems(t *testing.T) {
 	m.PRs = []model.PR{pr}
 	out := Render(m)
 	for _, want := range []string{
-		// No exec: the tab stays open with the outcome.
-		"\n--Re-request review from bob_user⋯ | bash=gh param1=kotlin-prs param2=run param3=7 param4=request-review terminal=true " +
-			`tooltip="asks y/N in the terminal, then requests it"` + "\n",
-		"\n--Assign reviewers⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=7 param5=--post param6=request-review terminal=true " +
-			`tooltip="pick the code owners in the interactive view"` + "\n",
+		// Under whose move it is, no reason asking for them. No exec: the tab stays open with
+		// the outcome.
+		"\n--Your move | color=gray\n" +
+			"--  Re-request review from bob_user⋯ | trim=false bash=gh param1=kotlin-prs param2=run param3=7 param4=request-review terminal=true " +
+			`tooltip="asks y/N in the terminal, then requests it"` + "\n" +
+			"--  Assign reviewers⋯ | trim=false bash=exec param1=gh param2=kotlin-prs param3=--pr param4=7 param5=--post param6=request-review terminal=true " +
+			`tooltip="pick the code owners in the interactive view"` + "\n-----\n",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("the menu lacks %q:\n%s", want, out)
 		}
 	}
+	// A reason asking for one becomes its item, where the reason was: as a reason it only
+	// opened the PR.
+	pr.Reasons = []model.Reason{{Text: "re-request review from bob_user", URL: pr.URL}, {Text: "waiting: carol_user"},
+		{Text: "assign reviewers for /compiler/fir/", URL: pr.URL}}
+	m.PRs = []model.PR{pr}
+	want := "\n--Your move | color=gray\n" +
+		"--  Re-request review from bob_user⋯ | trim=false bash=gh param1=kotlin-prs param2=run param3=7 param4=request-review terminal=true " +
+		`tooltip="asks y/N in the terminal, then requests it"` + "\n" +
+		"--  waiting: carol_user | trim=false emojize=false symbolize=false\n" +
+		"--  Assign reviewers⋯ | trim=false bash=exec param1=gh param2=kotlin-prs param3=--pr param4=7 param5=--post param6=request-review terminal=true " +
+		`tooltip="assign reviewers for /compiler/fir/: pick the code owners in the interactive view"` + "\n-----\n"
+	if out := Render(m); !strings.Contains(out, want) || strings.Contains(out, "\n--  re-request review from") {
+		t.Errorf("the menu lacks %q:\n%s", want, out)
+	}
+	// Outside SwiftBar the reasons stay.
+	m.Plugin = ""
+	if out := Render(m); !strings.Contains(out, "\n--  re-request review from bob_user | trim=false emojize=false symbolize=false href=https://example.org/pull/7\n") {
+		t.Errorf("outside SwiftBar:\n%s", out)
+	}
+	m.Plugin, pr.Reasons = plugin, nil
 	// The check passed: nobody to assign, whatever the table still shows.
 	pr.CodeOwners.State = model.CodeOwnersOK
 	m.PRs = []model.PR{pr}
@@ -761,15 +783,15 @@ func TestReRequestItemLogins(t *testing.T) {
 		}
 		return pr
 	}
-	action := " | bash=gh param1=kotlin-prs param2=run param3=7 param4=request-review terminal=true "
+	action := " | trim=false bash=gh param1=kotlin-prs param2=run param3=7 param4=request-review terminal=true "
 	m.PRs = []model.PR{reRequest(logins...)}
-	want := "\n--Re-request review from bob_user, carol_user, dave_user, erin_user (+5)⋯" + action +
+	want := "\n--  Re-request review from bob_user, carol_user, dave_user, erin_user (+5)⋯" + action +
 		`tooltip="` + strings.Join(logins, ", ") + `: asks y/N in the terminal, then requests it"` + "\n"
 	if out := Render(m); !strings.Contains(out, want) {
 		t.Errorf("the menu lacks %q:\n%s", want, out)
 	}
 	m.PRs = []model.PR{reRequest("bob_user", "carol_user")}
-	want = "\n--Re-request review from bob_user, carol_user⋯" + action + `tooltip="asks y/N in the terminal, then requests it"` + "\n"
+	want = "\n--  Re-request review from bob_user, carol_user⋯" + action + `tooltip="asks y/N in the terminal, then requests it"` + "\n"
 	if out := Render(m); !strings.Contains(out, want) {
 		t.Errorf("the menu lacks %q:\n%s", want, out)
 	}
