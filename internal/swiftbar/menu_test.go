@@ -231,6 +231,8 @@ func TestConfigInClicks(t *testing.T) {
 			`param8="/Users/alice_user/my config.yml" terminal=true `,
 		"\n--Re-request review from bob_user⋯ | bash=gh param1=kotlin-prs param2=run param3=7 param4=request-review" + withConfig + " terminal=true ",
 		"\nOpen the interactive view | bash=exec param1=gh param2=kotlin-prs param3=--config " + `param4="/Users/alice_user/my config.yml" terminal=true` + "\n",
+		"\n  +2 reviews not waiting on you, 1 draft (in the interactive view, a) | size=11 color=gray trim=false bash=exec param1=gh " +
+			`param2=kotlin-prs param3=--all param4=--config param5="/Users/alice_user/my config.yml" terminal=true` + "\n",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("lacks %q:\n%s", want, out)
@@ -242,6 +244,29 @@ func TestConfigInClicks(t *testing.T) {
 	m.Config = ""
 	if out := Render(m); strings.Contains(out, "--config") {
 		t.Errorf("the default config passed on:\n%s", out)
+	}
+}
+
+// The note about the rows only --all shows keeps its small gray text; in SwiftBar a click
+// opens the interactive view with them shown, outside it there is nothing to click.
+func TestHiddenNote(t *testing.T) {
+	m := fixtureMenu(t)
+	m.GH = "/opt/homebrew/bin/gh"
+	const note = "\n  +2 reviews not waiting on you, 1 draft (in the interactive view, a) | size=11 color=gray trim=false"
+	if want := note + " bash=exec param1=/opt/homebrew/bin/gh param2=kotlin-prs param3=--all terminal=true\n"; !strings.Contains(Render(m), want) {
+		t.Errorf("the menu lacks %q:\n%s", want, Render(m))
+	}
+	m.Plugin = ""
+	if out := Render(m); !strings.Contains(out, note+"\n") {
+		t.Errorf("outside SwiftBar:\n%s", out)
+	}
+	// In a submenu, Team requests with only a hidden draft, the note sits under its heading.
+	m = fixtureMenu(t)
+	m.Hidden = map[model.Section]model.Hidden{model.SectionTeams: {Drafts: 1}}
+	want := "\nTeam requests (0) | font=Menlo-Bold size=12 href=.\n--  +1 draft (in the interactive view, a) | size=11 color=gray trim=false " +
+		"bash=exec param1=gh param2=kotlin-prs param3=--all terminal=true\n"
+	if out := Render(m); !strings.Contains(out, want) {
+		t.Errorf("Team requests lacks %q:\n%s", want, out)
 	}
 }
 

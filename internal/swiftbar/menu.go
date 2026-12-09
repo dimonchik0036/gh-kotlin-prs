@@ -107,9 +107,15 @@ func (b *builder) sections(m Menu) {
 		for i, row := range block.Rows {
 			b.pr(m, depth, lines[i], row.PR)
 		}
+		// The rows only --all shows: a quiet note, which in SwiftBar opens the interactive
+		// view with them shown.
 		if block.Hidden != "" {
 			hidden := strings.TrimSuffix(block.Hidden, " (--all)")
-			b.line(depth, text("  "+hidden+" (in the interactive view, a)"), "size=11 color=gray trim=false")
+			params := "size=11 color=gray trim=false"
+			if m.Plugin != "" {
+				params += " " + m.exec(append(openWords(m.GH, 0, ""), "--all"))
+			}
+			b.line(depth, text("  "+hidden+" (in the interactive view, a)"), params)
 		}
 	}
 }

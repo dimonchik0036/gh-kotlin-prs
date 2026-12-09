@@ -143,7 +143,7 @@ Review (1) | font=Menlo-Bold size=12
 --Copy link | bash="/Users/alice_user/Library/Application Support/SwiftBar/Plugins/kotlin-prs.2m.sh" param1=copy param2=https://github.com/JetBrains/kotlin/pull/905 terminal=false
 --Copy branch | bash="/Users/alice_user/Library/Application Support/SwiftBar/Plugins/kotlin-prs.2m.sh" param1=copy param2=rrr/2.5.0/topic/example-905 terminal=false
 Open #905 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/905
-  +1 review not waiting on you (in the interactive view, a) | size=11 color=gray trim=false
+  +1 review not waiting on you (in the interactive view, a) | size=11 color=gray trim=false bash=exec param1=gh param2=kotlin-prs param3=--all terminal=true
 Merged in the last 24h (1) | font=Menlo-Bold size=12 href=.
 --✓  #907    [2.5.0] Example change | font=Menlo size=12 trim=false emojize=false symbolize=false bash=exec param1=gh param2=kotlin-prs param3=--pr param4=907 terminal=true
 ----[2.5.0] Example change | color=gray trim=false emojize=false symbolize=false

@@ -776,7 +776,8 @@ scripts/fetch-fixtures.sh
     an item's text, so `sfcolor` is ignored for the menu-bar icon;
   - the dropdown: "Your move: N ∙ updated 1m ago" (or the fetch error, with the cached data's age), the API budget when
     less than a tenth is left (live responses only), then the sections: Mine and Review at the top level, Team requests
-    and Recently merged as submenus, each with its count and the `--all` note. A PR is one monospace line: who has
+    and Recently merged as submenus, each with its count and the `--all` note (small and gray; in SwiftBar a click opens the interactive view
+    with those rows shown, `bash=exec param1=<gh> param2=kotlin-prs param3=--all terminal=true`). A PR is one monospace line: who has
     the move, the number, the issue, the title cut at 33 (the submenu starts with more of it), in Review the author
     (as in `list`), the dry-run, the
     safe-merge and `list`'s reviews cell (`1/2 ✗`: approvals of the people reviewing, the code-owners mark), no thread
@@ -857,8 +858,8 @@ scripts/fetch-fixtures.sh
   `…; exec /opt/homebrew/bin/gh kotlin-prs --pr 90006`. `exec` replaces the tab's shell, so the tab closes when the
   interactive view quits. gh's path is the plugin script's (`GH_KOTLIN_PRS_GH`), the gh the plugin itself runs. There's
   no config of our own for it. The tab has only SwiftBar's variables, not the plugin script's, so every click that types
-  a gh kotlin-prs command (the details, a command's question, "Re-request review", "Open the
-  interactive view", a notification's click) ends with `--config <path>` when `--config` or `$GH_KOTLIN_PRS_CONFIG`
+  a gh kotlin-prs command (the details, a command's question, "Re-request review", the `--all` note, "Open
+  the interactive view", a notification's click) ends with `--config <path>` when `--config` or `$GH_KOTLIN_PRS_CONFIG`
   names the plugin's config file, as an absolute path, which SwiftBar quotes for the shell; the default config needs
   none, and a config that failed to load isn't passed on (the menu shows the defaults' data then). A notification's click can't carry a path with both a blank and an apostrophe: SwiftBar quotes a value with a
   blank in `'` (below).

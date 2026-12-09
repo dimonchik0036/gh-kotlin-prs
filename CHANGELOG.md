@@ -6,6 +6,8 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+- In the menu-bar plugin, a click on the gray "+2 reviews not waiting on you (in the interactive view, a)" opens the
+  interactive view with them shown; it did nothing.
 - A menu-bar plugin installed with `--config` (or `$GH_KOTLIN_PRS_CONFIG`) now opens the interactive view, and runs
   "Re-request review", on that config from its menu and its notifications. The terminal those clicks open doesn't get
   the plugin's environment, so they used the default config, which may watch another repository.
