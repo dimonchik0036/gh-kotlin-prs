@@ -325,6 +325,23 @@ func TestMineGroups(t *testing.T) {
 	}
 }
 
+// The rows only --all shows are an item that opens the interactive view with them, what
+// they are in its tooltip; outside SwiftBar, with nothing to click, a line says what they
+// are and how to see them.
+func TestHiddenLine(t *testing.T) {
+	m := fixtureMenu(t)
+	m.GH = "/opt/homebrew/bin/gh"
+	want := "\nNeeds my review (0) | href=.\nShow 3 more in the interactive view | " +
+		`bash=exec param1=/opt/homebrew/bin/gh param2=kotlin-prs param3=--all terminal=true tooltip="+2 reviews not waiting on you, 1 draft"` + "\n"
+	if out := Render(m); !strings.Contains(out, want) {
+		t.Errorf("the menu lacks %q:\n%s", want, out)
+	}
+	m.Plugin = ""
+	if out := Render(m); !strings.Contains(out, "\n  +2 reviews not waiting on you, 1 draft (in the interactive view, a) | size=11 color=gray trim=false\n") {
+		t.Errorf("outside SwiftBar:\n%s", out)
+	}
+}
+
 // Anything SwiftBar would parse in a title is neutralized.
 func TestEscaping(t *testing.T) {
 	m := Menu{Icons: render.Unicode, Sections: allSections, Viewer: "me", Plugin: plugin, PRs: []model.PR{{

@@ -776,26 +776,28 @@ scripts/fetch-fixtures.sh
     red is `sfconfig=<base64 {"renderingMode":"Palette","colors":["#FF3B30"]}>` (systemRed, readable on light and dark
     menu bars): SwiftBar 2.1.1 colors an `sfimage` only through `sfconfig`, and `sfcolor` only colors the symbols in
     an item's text, so `sfcolor` is ignored for the menu-bar icon;
-  - the dropdown: above a separator, only what needs saying: the fetch error ("Couldn't fetch your PRs: …" with
-    nothing cached, "Refresh failed: …" over the cached data), what turns the icon red, in red and counted by kind and
-    state ("1 dry-run failed, 1 safe-merge rejected"), and the API budget when less than a tenth is left (live
-    responses only); most of the time nothing. No count of my moves: the menu-bar title and the group headings have it,
-    and a line of it read like the menu's title. Then the sections: Mine and Review at the top level, Team requests
-    and Recently merged as submenus, each with its count and the `--all` note. A PR is one monospace line: the title
-    as `list` has it, cut at 50, in Review the author (as in `list`), the main reason cut at 45, and for open PRs the
-    dry-run's and the safe-merge's symbols (a release branch's `QG ✗` in their place) and `list`'s reviews cell (`1/2
-    ✗`: approvals of the people reviewing, the code-owners mark). No marker of whose move it is (the groups and the reason say it,
-    and `list`'s `❯` looked like the submenu's arrow at the row's other end), no number, issue or thread count: the
-    submenu starts with them. Above a section's rows, a gray line in their font names the columns ("title", "author",
-    "reason", "dry-run", "safe-merge", "reviews"), so the cells need no `DR` and `SM` labels (text columns
-    left-aligned, the run and reviews cells centered under their names), and says what the symbols mean in its
-    tooltip (but in Recently merged, which has none). Mine and Review are each two sections by whose move it is, a
-    group only when it has rows and the column header under the first: "My PRs to act on (2)" and "My PRs waiting on
-    others (1)" (reviewers, CI or the release engineer), "Needs my review (1)" and "Other reviews (1)" (only `--all`
-    shows those); empty, "My PRs to act on (0)" and "Needs my review (0)" stand for them. No "Mine" or "Review" over
-    them: the names tell them apart. A separator comes before every heading but the first, as Apple's guidelines
-    group a menu's items (the menu has no other spacing, and SwiftBar drops blank lines), except between Team requests
-    and Recently merged, two submenus to browse;
+  - the dropdown: above a separator, only what needs saying: the fetch error ("Couldn't fetch your PRs: …" with nothing
+    cached, "Refresh failed: …" over the cached data), what turns the icon red, in red and counted by kind and state ("1
+    dry-run failed, 1 safe-merge rejected"), and the API budget when less than a tenth is left (live responses only);
+    most of the time nothing. No count of my moves: the menu-bar title and the group headings have it, and a line of it
+    read like the menu's title. Then the sections: Mine and Review at the top level, Team requests and Recently merged
+    as submenus, each with its count and the `--all` note, "Show 3 more in the interactive view", which opens it with
+    them (`bash=exec param1=<gh> param2=kotlin-prs param3=--all terminal=true`; what they are, "+2 reviews not waiting
+    on you, 1 draft", in its tooltip; outside SwiftBar a gray "+2 reviews not waiting on you, 1 draft (in the
+    interactive view, a)", with nothing to click). A PR is one monospace line: the title as `list` has it, cut at 50, in
+    Review the author (as in `list`), the main reason cut at 45, and for open PRs the dry-run's and the safe-merge's
+    symbols (a release branch's `QG ✗` in their place) and `list`'s reviews cell (`1/2 ✗`: approvals of the people
+    reviewing, the code-owners mark). No marker of whose move it is (the groups and the reason say it, and `list`'s `❯`
+    looked like the submenu's arrow at the row's other end), no number, issue or thread count: the submenu starts with
+    them. Above a section's rows, a gray line in their font names the columns ("title", "author", "reason", "dry-run",
+    "safe-merge", "reviews"), so the cells need no `DR` and `SM` labels (text columns left-aligned, the run and reviews
+    cells centered under their names), and says what the symbols mean in its tooltip (but in Recently merged, which has
+    none). Mine and Review are each two sections by whose move it is, a group only when it has rows and the column
+    header under the first: "My PRs to act on (2)" and "My PRs waiting on others (1)" (reviewers, CI or the release
+    engineer), "Needs my review (1)" and "Other reviews (1)" (only `--all` shows those); empty, "My PRs to act on (0)"
+    and "Needs my review (0)" stand for them. No "Mine" or "Review" over them: the names tell them apart. A separator
+    comes before every heading but the first, as Apple's guidelines group a menu's items (the menu has no other spacing,
+    and SwiftBar drops blank lines), except between Team requests and Recently merged, two submenus to browse;
   - a PR's submenu: the number and the title as the row has it ("#90006 Fix …", opening the PR; the title cut after a
     word at 100, with the whole title as the tooltip), then its issues, "Issues: KT-1, KT-2" (opening the issue's page
     for one, and for several a YouTrack search `issue ID: KT-1, KT-2` at `/issues?q=` when the issues link to

@@ -138,9 +138,17 @@ func (b *builder) sections(m Menu) {
 			}
 			b.pr(m, depth, lines[i], row.PR)
 		}
+		// The rows only --all shows: a click opens the interactive view with them, so an
+		// empty section over them doesn't read as an empty queue. Outside SwiftBar, with
+		// nothing to click, a line says what they are and how to see them.
 		if block.Hidden != "" {
 			hidden := strings.TrimSuffix(block.Hidden, " (--all)")
-			b.line(depth, text("  "+hidden+" (in the interactive view, a)"), "size=11 color=gray trim=false")
+			if m.Plugin == "" {
+				b.line(depth, text("  "+hidden+" (in the interactive view, a)"), "size=11 color=gray trim=false")
+			} else {
+				b.line(depth, fmt.Sprintf("Show %d more in the interactive view", m.Hidden[block.Section].Total()),
+					m.exec(append(openWords(m.GH, 0, ""), "--all"))+" tooltip="+param(text(hidden)))
+			}
 		}
 	}
 }

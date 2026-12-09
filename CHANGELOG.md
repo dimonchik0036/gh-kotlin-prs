@@ -6,6 +6,9 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+- In the menu-bar plugin, the reviews not waiting on you are behind "Show 3 more in the interactive view", which opens
+  the interactive view with them shown (the tooltip says what they are). "+3 reviews not waiting on you (in the
+  interactive view, a)" did nothing on a click, so the empty section above it read like an empty queue.
 - The menu-bar plugin splits Mine into "My PRs to act on (2)" and "My PRs waiting on others (1)", and heads Review
   "Needs my review (1)": the PRs that need you no longer run on into the others, told apart by their first character
   only. The headings are in the menu's own font and no longer greyed out like disabled items, and a separator sets

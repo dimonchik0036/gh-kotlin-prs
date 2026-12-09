@@ -148,7 +148,7 @@ title                   author      reason                      dry-run  safe-me
 --Copy link | bash="/Users/alice_user/Library/Application Support/SwiftBar/Plugins/kotlin-prs.2m.sh" param1=copy param2=https://github.com/JetBrains/kotlin/pull/905 terminal=false
 --Copy branch | bash="/Users/alice_user/Library/Application Support/SwiftBar/Plugins/kotlin-prs.2m.sh" param1=copy param2=rrr/2.5.0/topic/example-905 terminal=false
 [2.5.0] Example change  carol_user  ready to approve and merge   QG ✓                 1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/905
-  +1 review not waiting on you (in the interactive view, a) | size=11 color=gray trim=false
+Show 1 more in the interactive view | bash=exec param1=gh param2=kotlin-prs param3=--all terminal=true tooltip="+1 review not waiting on you"
 ---
 Merged in the last 24h (1) | href=.
 --title                   reason | font=Menlo size=12 color=gray trim=false

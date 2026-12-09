@@ -88,7 +88,7 @@ Example change  waiting: bob_user                                 ✓         - 
 Example change  waiting: bob_user                                 ✓         -        1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90005
 ---
 Needs my review (0) | href=.
-  +2 reviews not waiting on you, 1 draft (in the interactive view, a) | size=11 color=gray trim=false
+Show 3 more in the interactive view | bash=exec param1=gh param2=kotlin-prs param3=--all terminal=true tooltip="+2 reviews not waiting on you, 1 draft"
 ---
 Merged in the last 24h (1) | href=.
 --title           reason | font=Menlo size=12 color=gray trim=false
