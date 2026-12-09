@@ -215,9 +215,7 @@ func (b *builder) pr(m Menu, depth int, row string, pr model.PR) {
 		}
 		b.line(sub, text(by), "color=gray trim=false")
 	}
-	if m.Plugin != "" {
-		b.line(sub, "Details in the interactive view", m.open(pr.Number, ""))
-	}
+	// What the PR says first, then what to do with it.
 	if pr.Section != model.SectionMerged {
 		b.reasons(sub, pr, m.Icons)
 		b.line(sub, "---", "")
@@ -225,6 +223,9 @@ func (b *builder) pr(m Menu, depth int, row string, pr model.PR) {
 		b.reviewers(sub, pr, m.Icons)
 	}
 	b.line(sub, "---", "")
+	if m.Plugin != "" {
+		b.line(sub, "Details in the interactive view", m.open(pr.Number, ""))
+	}
 	b.line(sub, "Open on GitHub", "href="+param(pr.URL))
 	if m.Plugin != "" {
 		b.line(sub, "Copy link", "bash="+param(m.Plugin)+" param1=copy param2="+param(pr.URL)+" terminal=false")

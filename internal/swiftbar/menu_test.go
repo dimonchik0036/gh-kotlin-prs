@@ -455,11 +455,27 @@ func TestParentsHaveAnAction(t *testing.T) {
 						}
 					default:
 						rows++
-						// The submenu's second item is "Details in the interactive view".
-						_, _, details, detailsParams := parse(lines[i+2])
-						if details != "Details in the interactive view" || !strings.HasSuffix(params, " "+detailsParams) ||
+						// Its submenu's "Details in the interactive view", the first of the actions:
+						// in the row's own submenu, after its separator, before "Open on GitHub".
+						detailsParams := ""
+						for k := i + 1; k+1 < len(lines); k++ {
+							sublevel, _, item, itemParams := parse(lines[k])
+							if sublevel <= level {
+								break
+							}
+							if sublevel != level+1 || item != "Details in the interactive view" {
+								continue
+							}
+							prevLevel, prevSeparator, _, _ := parse(lines[k-1])
+							nextLevel, _, next, _ := parse(lines[k+1])
+							if prevSeparator && prevLevel == sublevel && nextLevel == sublevel && next == "Open on GitHub" {
+								detailsParams = itemParams
+							}
+							break
+						}
+						if detailsParams == "" || !strings.HasSuffix(params, " "+detailsParams) ||
 							!has(params, "param3=--pr") || !has(params, "terminal=true") {
-							t.Errorf("a PR row that doesn't open its details: %q, then %q", line, lines[i+2])
+							t.Errorf("a PR row that doesn't open its details: %q, its details %q", line, detailsParams)
 						}
 					}
 				}

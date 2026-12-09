@@ -6,6 +6,8 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+- A PR's submenu in the menu-bar plugin says what the PR says first (whose move, reasons, runs, reviewers) and then
+  what to do with it: "Details in the interactive view" moves down next to "Open on GitHub".
 - The runs in a PR's submenu of the menu-bar plugin, and under Runs in `show` and the interactive view's details, say
   they're timed by their start when they have a build, "dry-run ✗ failed, started 9h ago", so they don't read as a
   second failure beside the reason's "dry-run failed 7h ago". A release branch's quality gate keeps the time its status

@@ -228,12 +228,12 @@ gh kotlin-prs swiftbar script > ~/your-plugin-folder/kotlin-prs.30s.sh && chmod 
 
 The icon turns red while a dry-run or safe-merge of yours failed or was rejected, and shows `⋯` while one runs and `!`
 when refreshes keep failing and the menu shows old data. Each PR's submenu has whose move it is and why, its runs,
-reviewers and missing code owners, links ("Copy link", "Copy branch"), and the commands you could post now. A click on the PR's row, "Details in the
-interactive view" and the commands open the interactive view on that PR in a terminal, a command with its `[y/N]`
-question; nothing is posted from the menu. "Re-request review from …" runs `run <number> request-review` there, which
-asks too, and "Assign reviewers…" opens the review tree on a PR with a rule nobody was asked for, until the code-owners
-check passes. Hold ⌥ for "Open #N on GitHub" instead. A click on the gray note about the reviews not waiting on you opens
-the interactive view with them shown.
+reviewers and missing code owners, then "Details in the interactive view", links ("Copy link", "Copy branch"), and the
+commands you could post now. A click on the PR's row, "Details in the interactive view" and the commands open the
+interactive view on that PR in a terminal, a command with its `[y/N]` question; nothing is posted from the menu.
+"Re-request review from …" runs `run <number> request-review` there, which asks too, and "Assign reviewers…" opens the
+review tree on a PR with a rule nobody was asked for, until the code-owners check passes. Hold ⌥ for "Open #N on GitHub"
+instead. A click on the gray note about the reviews not waiting on you opens the interactive view with them shown.
 
 They open in the terminal chosen in SwiftBar's Settings → Advanced → Terminal (Terminal, iTerm or Ghostty), in a new
 tab that closes when you quit the interactive view, with the plugin's config file when it has one of its own.

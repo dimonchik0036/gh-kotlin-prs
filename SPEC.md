@@ -788,7 +788,7 @@ scripts/fetch-fixtures.sh
     count;
   - a PR's submenu: the title (gray, no action; cut after a word at 100, with the whole title as the tooltip), in
     Review "by <login> ∙ pushed 2h ago" (gray, with the icon set's separator; Mine is always mine), "Cherry-pick of #N" for a cherry-pick (opening
-    the original PR; "by <login>" after it when the original author isn't the one answering for it), "Details in the interactive view", whose move it
+    the original PR; "by <login>" after it when the original author isn't the one answering for it), whose move it
     is and every reason (linked, cut at 80 with the whole text as the tooltip), the runs (linked to their builds, a release
     branch's quality gate first, as its row's `QG` cell has it; one the gate reported "dry-run ✗ failed, started 9h ago",
     since a failed run's reason, when it has a time, gives its end and the bot edits a gate comment again when a newer run starts (a run with a build is
@@ -800,7 +800,8 @@ scripts/fetch-fixtures.sh
     rules need approval" ("approved" when the check passed, with no rules under it; "approval missing" when it failed with no table to
     read) and the missing rules, a line per set of people they're assigned
     to ("no reviewer assigned" for none), "✗ bob_user: /analysis/, *Generated.java", the paths cut between paths at
-    80 to `⋯ (+N)`, all of them in the tooltip; "Open on GitHub", "Copy link", "Copy branch" (through the script's
+    80 to `⋯ (+N)`, all of them in the tooltip; what the PR says comes first, then what to do with it: "Details in the
+    interactive view", "Open on GitHub", "Copy link", "Copy branch" (through the script's
     `copy` verb), and the commands `actions.Available` allows now. A command opens the interactive view on the PR with
     that command's question (`--pr N --post <command>`); nothing is ever posted from the menu. On my open PRs,
     "Re-request review from a, b…" when there are default picks (§8; cut between logins at 80 to `a, b (+N)…`, all
