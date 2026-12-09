@@ -44,7 +44,8 @@ type Menu struct {
 	Icons    render.Icons
 	// FetchedAt is when the data was fetched (the oldest cache entry for cached data).
 	FetchedAt, Now time.Time
-	// Err is a failed fetch; PRs are then the last cached ones, or none.
+	// Err is a failed fetch; PRs are then the last cached ones, or none (FetchedAt zero), and
+	// then the menu shows only the error and the footer.
 	Err error
 	// Rate is the API budget after a live fetch, zero for cached data.
 	Rate github.RateLimit
@@ -72,6 +73,17 @@ func Render(m Menu) string {
 	b.line(0, "---", "")
 	b.header(m)
 	b.line(0, "---", "")
+	// Nothing fetched and nothing cached: empty sections would read as an all-clear.
+	if m.Err == nil || !m.FetchedAt.IsZero() {
+		b.sections(m)
+		b.line(0, "---", "")
+	}
+	b.footer(m)
+	return b.String()
+}
+
+// sections are the sections of the list, Team requests and Recently merged as submenus.
+func (b *builder) sections(m Menu) {
 	for _, block := range render.Blocks(m.PRs, render.Options{Icons: m.Icons, Sections: m.Sections, Hidden: m.Hidden}) {
 		nested := block.Section == model.SectionTeams || block.Section == model.SectionMerged
 		if nested {
@@ -95,9 +107,6 @@ func Render(m Menu) string {
 			b.line(depth, text("  "+hidden+" (in the interactive view, a)"), "size=11 color=gray trim=false")
 		}
 	}
-	b.line(0, "---", "")
-	b.footer(m)
-	return b.String()
 }
 
 type builder struct{ strings.Builder }

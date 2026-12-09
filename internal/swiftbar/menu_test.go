@@ -136,6 +136,24 @@ func TestTitle(t *testing.T) {
 	}
 }
 
+// With nothing fetched and nothing cached, the menu is the error and the footer: no empty
+// sections that would read as nothing to do.
+func TestFailedFirstFetch(t *testing.T) {
+	m := Menu{Icons: render.Unicode, Sections: allSections, Plugin: plugin, Now: time.Unix(5000, 0),
+		Err: errors.New("authentication token not found for host github.com")}
+	want := " | sfimage=arrow.triangle.pull\n---\nCouldn't fetch your PRs: authentication token not found for host github.com | color=red\n---\n" +
+		"Refresh now | bash=\"" + plugin + "\" param1=refresh terminal=false refresh=true\n" +
+		"Open the interactive view | bash=exec param1=gh param2=kotlin-prs terminal=true\n"
+	if got := Render(m); got != "!"+want {
+		t.Errorf("the menu is\n%s\nwant\n!%s", got, want)
+	}
+	// A failed refresh over cached data still shows the sections.
+	m.FetchedAt = m.Now.Add(-time.Minute)
+	if got := Render(m); !strings.Contains(got, "\nMine (0) | font=Menlo-Bold size=12\n  nothing here") {
+		t.Errorf("a failed refresh over cached data:\n%s", got)
+	}
+}
+
 // A failed refresh shows the last data, how old it is, and why; a low budget shows too.
 func TestHeader(t *testing.T) {
 	m := fixtureMenu(t)
