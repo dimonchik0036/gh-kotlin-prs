@@ -800,7 +800,7 @@ scripts/fetch-fixtures.sh
     outcome), which asks y/N there, and "Assign reviewers…" while a rule is unassigned and the code-owners check hasn't
     passed opens the review picker
     (`--pr N --post request-review`). A click on the row itself opens the details too (hovering opens the submenu), and
-    ⌥ shows the row's alternate, which opens the PR in the browser;
+    ⌥ shows the row's alternate, "Open #N on GitHub", which opens the PR in the browser;
   - the footer: "Refresh now" (a live fetch, then SwiftBar runs the plugin again) and "Open the interactive view".
     When the running script's format (`GH_KOTLIN_PRS_SCRIPT`, 1 without it) is older than `swiftbar.ScriptFormat`,
     one more item, "Update the menu-bar script": `bash=<gh> param1=kotlin-prs param2=swiftbar param3=update
@@ -820,8 +820,7 @@ scripts/fetch-fixtures.sh
     a click, so the click only closes the menu. SwiftBar 2.1.1 updates the menu in place, and when an item's line
     changes it patches the item: for an item without an action that clears the action AppKit gave it for its submenu,
     so the item turns grey and its submenu stays shut until a full rebuild (SwiftBar #512, fixed in 2.1.2-beta-1). An
-    action of its own survives the patch, and AppKit runs it on a click on the item. The ⌥ alternate rows have their
-    main row's text.
+    action of its own survives the patch, and AppKit runs it on a click on the item.
   - It never fails: an error shows in the menu (with the whole first line as the tooltip when the menu cuts it),
     with the last cached data (any age) when there is some, and exits 0. With nothing cached the menu is the error and
     the footer, without sections whose "nothing here" would read as an all-clear. A bad config is such an error: the

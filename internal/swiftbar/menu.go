@@ -177,8 +177,9 @@ func (b *builder) header(m Menu) {
 	}
 }
 
-// pr writes a PR's row, its submenu, and the ⌥ alternate that opens it in the browser.
-// A click on the row, like the submenu's "Details", opens the interactive view on the PR.
+// pr writes a PR's row, its submenu, and the ⌥ alternate that opens it in the browser,
+// saying so. A click on the row, like the submenu's "Details", opens the interactive view
+// on the PR.
 func (b *builder) pr(m Menu, depth int, row string, pr model.PR) {
 	// The title opens the submenu, since the row cuts it.
 	style := "font=Menlo size=12 trim=false emojize=false symbolize=false"
@@ -248,7 +249,7 @@ func (b *builder) pr(m Menu, depth int, row string, pr model.PR) {
 				" tooltip="+param("pick the code owners in the interactive view"))
 		}
 	}
-	b.line(depth, text(row), style+" alternate=true href="+param(pr.URL))
+	b.line(depth, fmt.Sprintf("Open #%d on GitHub", pr.Number), style+" alternate=true href="+param(pr.URL))
 }
 
 // open opens the interactive view on PR number, with command's question ("" for none),

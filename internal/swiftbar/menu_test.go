@@ -9,6 +9,7 @@ import (
 	"flag"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -266,9 +267,6 @@ func TestRowReviews(t *testing.T) {
 	}
 }
 
-// Every item with a submenu has an action, so SwiftBar 2.1.1 keeps it enabled when it
-// patches the item: a PR's row opens its details like the submenu's "Details", a
-// section's does nothing. An alternate row has its main row's text and opens the PR.
 // A Review row has the author after the title, and its submenu who wrote it and when they
 // last pushed; Mine has neither.
 func TestReviewAuthor(t *testing.T) {
@@ -312,6 +310,10 @@ func TestCherryPickItem(t *testing.T) {
 	}
 }
 
+// Every item with a submenu has an action, so SwiftBar 2.1.1 keeps it enabled when it
+// patches the item: a PR's row opens its details like the submenu's "Details", a section's
+// does nothing. A row's alternate says it opens the PR on
+// GitHub, and does.
 func TestParentsHaveAnAction(t *testing.T) {
 	m := fixtureMenu(t)
 	pr := model.PR{Number: 7, Title: "Resolve class/file annotations", URL: "https://example.org/pull/7", Author: m.Viewer, Section: model.SectionTeams,
@@ -361,7 +363,8 @@ func TestParentsHaveAnAction(t *testing.T) {
 				}
 			}
 			if has(params, "alternate=true") {
-				if item != lastAt[level] || !strings.Contains(params, "href=https://") {
+				number := regexp.MustCompile(`#\d+`).FindString(lastAt[level])
+				if number == "" || item != "Open "+number+" on GitHub" || !strings.Contains(params, "href=https://") {
 					t.Errorf("alternate %q, main %q", line, lastAt[level])
 				}
 			} else {

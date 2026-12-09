@@ -19,7 +19,7 @@ Mine (3) | font=Menlo-Bold size=12
 --  ✗ erin_user: /analysis/ | trim=false
 -----
 --Open on GitHub | href=https://github.com/JetBrains/kotlin/pull/90006
-❯  #90006  KT-990004 +1  Example change  DR ✗  SM -  1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90006
+Open #90006 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90006
 ❯  #90007  KT-990001 +1  Example change  DR ⊘  SM -  0/1 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false href=.
 --KT-990001: Example change | color=gray trim=false emojize=false symbolize=false
 --Your move | color=gray
@@ -35,7 +35,7 @@ Mine (3) | font=Menlo-Bold size=12
 --  ✗ bob_user: /analysis/, *Generated.java | trim=false
 -----
 --Open on GitHub | href=https://github.com/JetBrains/kotlin/pull/90007
-❯  #90007  KT-990001 +1  Example change  DR ⊘  SM -  0/1 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90007
+Open #90007 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90007
 ∙  #90005  KT-990003 +1  Example change  DR ✓  SM -  1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false href=.
 --KT-990003: Example change | color=gray trim=false emojize=false symbolize=false
 --Waiting on reviewers | color=gray
@@ -52,7 +52,7 @@ Mine (3) | font=Menlo-Bold size=12
 --  ✗ bob_user: /analysis/ | trim=false
 -----
 --Open on GitHub | href=https://github.com/JetBrains/kotlin/pull/90005
-∙  #90005  KT-990003 +1  Example change  DR ✓  SM -  1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90005
+Open #90005 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90005
 Review (0) | font=Menlo-Bold size=12
   +2 reviews not waiting on you, 1 draft (in the interactive view, a) | size=11 color=gray trim=false
 Merged in the last 24h (1) | font=Menlo-Bold size=12 href=.
@@ -60,6 +60,6 @@ Merged in the last 24h (1) | font=Menlo-Bold size=12 href=.
 ----KT-990005: Example change | color=gray trim=false emojize=false symbolize=false
 -------
 ----Open on GitHub | href=https://github.com/JetBrains/kotlin/pull/90004
---✓  #90004  KT-990005  Example change | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90004
+--Open #90004 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90004
 ---
 Refresh now | refresh=true

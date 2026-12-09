@@ -6,6 +6,8 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+- With ⌥, a PR's row in the menu-bar plugin reads "Open #N on GitHub", which it does; the alternate had the row's own
+  text, so nothing hinted at it.
 - A release branch's PR lists its quality gate first under Runs, in the menu-bar plugin's submenu, `show` and the
   interactive view's details, and `b` in the interactive view opens its build when no command has run: the submenu said "Runs: none" beside
   a failed or running Aggregate, and `b` said there was no build.

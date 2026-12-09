@@ -230,7 +230,7 @@ reviewers and missing code owners, links ("Copy link", "Copy branch"), and the c
 interactive view" and the commands open the interactive view on that PR in a terminal, a command with its `[y/N]`
 question; nothing is posted from the menu. "Re-request review from …" runs `run <number> request-review` there, which
 asks too, and "Assign reviewers…" opens the review tree on a PR with a rule nobody was asked for, until the code-owners
-check passes. Hold ⌥ to open a PR in the browser instead.
+check passes. Hold ⌥ for "Open #N on GitHub" instead.
 
 They open in the terminal chosen in SwiftBar's Settings → Advanced → Terminal (Terminal, iTerm or Ghostty), in a new
 tab that closes when you quit the interactive view.
