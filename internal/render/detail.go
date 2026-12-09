@@ -56,6 +56,30 @@ func Detail(w io.Writer, pr model.PR, now time.Time, opts Options) error {
 	return err
 }
 
+// ReviewerState is a reviewer's state in words: "changes requested".
+func ReviewerState(s model.ReviewerState) string {
+	return strings.ReplaceAll(string(s), "_", " ")
+}
+
+// CodeOwnersVerdict says where the code owners' approval stands: "approved" once the check
+// passed, whatever rows the bot's table hasn't caught up on; "2 rules need approval" for the
+// rules it still misses; "approval missing" when the check failed with no table to say
+// which; else the state ("unknown").
+func CodeOwnersVerdict(s model.CodeOwnersStatus) string {
+	missing := len(s.Missing())
+	switch {
+	case s.State == model.CodeOwnersOK:
+		return "approved"
+	case s.State == model.CodeOwnersMissing && missing == 1:
+		return "1 rule needs approval"
+	case s.State == model.CodeOwnersMissing && missing > 1:
+		return fmt.Sprintf("%d rules need approval", missing)
+	case s.State == model.CodeOwnersMissing:
+		return "approval missing"
+	}
+	return string(s.State)
+}
+
 // DetailView is everything known about one PR: reasons, reviewers, code owners, runs,
 // threads and checks; `show` prints it, a TUI detail pane shows it. Lines wider than
 // width (0 for no limit) are cut with the ellipsis, their links and styles closed.
@@ -116,7 +140,7 @@ func DetailView(pr model.PR, now time.Time, opts Options, width int) string {
 		if r.Team != "" {
 			name = "team " + link(links && opts.Org != "", github.TeamURL(opts.Org, r.Team), r.Team)
 		}
-		state := string(r.State)
+		state := ReviewerState(r.State)
 		if !r.At.IsZero() {
 			state += " " + model.Ago(now, r.At)
 		}
@@ -140,7 +164,7 @@ func DetailView(pr model.PR, now time.Time, opts Options, width int) string {
 	}
 	writeGrid(&b, rows)
 
-	section(&b, fmt.Sprintf("Code owners: %s", pr.CodeOwners.State))
+	section(&b, "Code owners: "+CodeOwnersVerdict(pr.CodeOwners))
 	if pr.CodeOwners.Check != "" {
 		writef(&b, "  check: %s\n", pr.CodeOwners.Check)
 	}

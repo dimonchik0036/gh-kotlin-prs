@@ -11,9 +11,9 @@ Mine (5) | font=Menlo-Bold size=12
 --  no fresh dry-run | trim=false emojize=false symbolize=false
 -----
 --Runs: none | color=gray
---Reviewers (1 approved) | color=gray
---  bob_user approved (code owner) | trim=false
---Code owners: ok | color=gray
+--Reviewers (1 of 1 approved) | color=gray
+--  bob_user approved (code owner) | trim=false href=https://github.com/bob_user
+--Code owners: approved | color=gray
 -----
 --Open on GitHub | href=https://github.com/JetBrains/kotlin/pull/904
 --Copy link | bash="/Users/alice_user/Library/Application Support/SwiftBar/Plugins/kotlin-prs.2m.sh" param1=copy param2=https://github.com/JetBrains/kotlin/pull/904 terminal=false
@@ -34,11 +34,11 @@ Mine (5) | font=Menlo-Bold size=12
 --  waiting: bob_user | trim=false emojize=false symbolize=false
 -----
 --Runs: none | color=gray
---Reviewers (0 approved) | color=gray
---  bob_user pending (code owner) | trim=false
---Code owners: missing | color=gray
---  ✗ /compiler/fir/: bob_user | trim=false
---  ✗ * | trim=false
+--Reviewers (0 of 1 approved) | color=gray
+--  bob_user pending (code owner) | trim=false href=https://github.com/bob_user
+--Code owners: 2 rules need approval | color=gray
+--  ✗ bob_user: /compiler/fir/ | trim=false
+--  ✗ no reviewer assigned: * | trim=false
 -----
 --Open on GitHub | href=https://github.com/JetBrains/kotlin/pull/903
 --Copy link | bash="/Users/alice_user/Library/Application Support/SwiftBar/Plugins/kotlin-prs.2m.sh" param1=copy param2=https://github.com/JetBrains/kotlin/pull/903 terminal=false
@@ -58,11 +58,11 @@ Mine (5) | font=Menlo-Bold size=12
 --  quality gate failed: K2 All Projects (External) (User Projects) (not blocking) | trim=false emojize=false symbolize=false href=https://buildserver.labs.intellij.net/build/712
 -----
 --Runs: none | color=gray
---Reviewers (1 approved) | color=gray
---  olivia_user pending (code owner) | trim=false
---  bob_user approved (code owner) | trim=false
---Code owners: missing | color=gray
---  ✗ *: olivia_user | trim=false
+--Reviewers (1 of 2 approved) | color=gray
+--  olivia_user pending (code owner) | trim=false href=https://github.com/olivia_user
+--  bob_user approved (code owner) | trim=false href=https://github.com/bob_user
+--Code owners: 1 rule needs approval | color=gray
+--  ✗ olivia_user: * | trim=false
 -----
 --Open on GitHub | href=https://github.com/JetBrains/kotlin/pull/901
 --Copy link | bash="/Users/alice_user/Library/Application Support/SwiftBar/Plugins/kotlin-prs.2m.sh" param1=copy param2=https://github.com/JetBrains/kotlin/pull/901 terminal=false
@@ -80,11 +80,11 @@ Mine (5) | font=Menlo-Bold size=12
 --  waiting for the release engineer: olivia_user | trim=false emojize=false symbolize=false
 -----
 --Runs: none | color=gray
---Reviewers (1 approved) | color=gray
---  olivia_user pending (code owner) | trim=false
---  bob_user approved (code owner) | trim=false
---Code owners: missing | color=gray
---  ✗ *: olivia_user | trim=false
+--Reviewers (1 of 2 approved) | color=gray
+--  olivia_user pending (code owner) | trim=false href=https://github.com/olivia_user
+--  bob_user approved (code owner) | trim=false href=https://github.com/bob_user
+--Code owners: 1 rule needs approval | color=gray
+--  ✗ olivia_user: * | trim=false
 -----
 --Open on GitHub | href=https://github.com/JetBrains/kotlin/pull/909
 --Copy link | bash="/Users/alice_user/Library/Application Support/SwiftBar/Plugins/kotlin-prs.2m.sh" param1=copy param2=https://github.com/JetBrains/kotlin/pull/909 terminal=false
@@ -103,11 +103,11 @@ Mine (5) | font=Menlo-Bold size=12
 --  quality gate failed: K2 All Projects (External) (User Projects) (not blocking) | trim=false emojize=false symbolize=false href=https://buildserver.labs.intellij.net/build/722
 -----
 --Runs: none | color=gray
---Reviewers (1 approved) | color=gray
---  olivia_user pending (code owner) | trim=false
---  bob_user approved (code owner) | trim=false
---Code owners: missing | color=gray
---  ✗ *: olivia_user | trim=false
+--Reviewers (1 of 2 approved) | color=gray
+--  olivia_user pending (code owner) | trim=false href=https://github.com/olivia_user
+--  bob_user approved (code owner) | trim=false href=https://github.com/bob_user
+--Code owners: 1 rule needs approval | color=gray
+--  ✗ olivia_user: * | trim=false
 -----
 --Open on GitHub | href=https://github.com/JetBrains/kotlin/pull/902
 --Copy link | bash="/Users/alice_user/Library/Application Support/SwiftBar/Plugins/kotlin-prs.2m.sh" param1=copy param2=https://github.com/JetBrains/kotlin/pull/902 terminal=false
@@ -128,11 +128,11 @@ Review (1) | font=Menlo-Bold size=12
 --  quality gate failed: K2 All Projects (External) (User Projects) (not blocking) | trim=false emojize=false symbolize=false href=https://buildserver.labs.intellij.net/build/752
 -----
 --Runs: none | color=gray
---Reviewers (1 approved) | color=gray
---  alice_user pending (code owner) | trim=false
---  bob_user approved (code owner) | trim=false
---Code owners: missing | color=gray
---  ✗ *: alice_user | trim=false
+--Reviewers (1 of 2 approved) | color=gray
+--  alice_user pending (code owner) | trim=false href=https://github.com/alice_user
+--  bob_user approved (code owner) | trim=false href=https://github.com/bob_user
+--Code owners: 1 rule needs approval | color=gray
+--  ✗ alice_user: * | trim=false
 -----
 --Open on GitHub | href=https://github.com/JetBrains/kotlin/pull/905
 --Copy link | bash="/Users/alice_user/Library/Application Support/SwiftBar/Plugins/kotlin-prs.2m.sh" param1=copy param2=https://github.com/JetBrains/kotlin/pull/905 terminal=false

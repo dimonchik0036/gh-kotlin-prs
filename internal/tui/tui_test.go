@@ -425,7 +425,7 @@ func TestDetail(t *testing.T) {
 	h := newHarness(t, nil)
 	h.start()
 	h.keys("enter")
-	h.contains("#90006 KT-990004: Example change", "Next: me", "Reviewers", "Code owners: missing", "esc back")
+	h.contains("#90006 KT-990004: Example change", "Next: me", "Reviewers", "Code owners: 1 rule needs approval", "esc back")
 	h.keys("o", "b", "y")
 	pr, _ := h.m.current()
 	if !slices.Equal(h.opened, []string{pr.URL, pr.Runs[0].Link()}) || !slices.Equal(h.copied, []string{pr.URL}) {

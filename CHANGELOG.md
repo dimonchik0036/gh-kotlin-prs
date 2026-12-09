@@ -6,6 +6,12 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+- The reviewers in a PR's submenu of the menu-bar plugin link to their profiles, so they no longer look disabled, and
+  say their state in words ("changes requested"). The heading counts "1 of 2 approved", as the row does. The missing
+  code-owner rules take a line per owner, "✗ bob_user: /analysis/, *Generated.java", under "Code owners: 2 rules
+  need approval"; once the code-owners check passes, "Code owners: approved" lists none, and "Assign reviewers…"
+  goes, even while the bot's table lags behind. `show` and the interactive view's details say the states and the
+  verdict the same way (they said "changes_requested" and "Code owners: missing").
 - The runs in a PR's submenu of the menu-bar plugin, and under Runs in `show` and the interactive view's details, say
   they're timed by their start when they have a build, "dry-run ✗ failed, started 9h ago", so they don't read as a
   second failure beside the reason's "dry-run failed 7h ago".

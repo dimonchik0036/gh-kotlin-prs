@@ -440,7 +440,9 @@ gh kotlin-prs open <number>        # browser
   `🔄` → `commented, review not re-requested: alice_user, bob_user`, `🔴` → `changes requested: bob_user`, `✅` →
   `approved: trent_user (final), carol_user`, then `∙ owners: …`. `🔒` / `⏳` become `(final)` / `(unavailable)`
   after the login, `(final, unavailable)` if both. Reviewer flags are words too: `code owner, final`,
-  `code owner, needs a re-request`, `unavailable`.
+  `code owner, needs a re-request`, `unavailable`, and so are their states (`changes requested`). The code-owners heading
+  is the verdict, as in the menu bar (§15): `Code owners: 2 rules need approval`, `approved` once the check passed
+  (whatever rows the bot's table hasn't caught up on), `approval missing` when it failed with no table, else the state.
   The runs time a run the gate reported (one with a build) `started 9h ago`, as in the menu bar (§15), since its reason
   gives the end; a command or a coordinator's abort keeps its own comment's time.
 - Reasons link the page that shows them: a failed or running run → its build; a rejection or bot failure reply → that
@@ -790,9 +792,14 @@ scripts/fetch-fixtures.sh
     reported "dry-run ✗ failed, started 9h ago", since its reason gives the end and the bot edits a gate comment again
     when a newer run starts (a run with a build is one the gate reported); a command not answered yet or rejected by
     when it was posted, a coordinator's abort by when it came), the
-    reviewers (a name after the login as in `show`, cut after a word at 24 with the whole one in the tooltip, and
-    neither emoji nor SF Symbol codes read in it) and the code-owner rules still missing (their paths cut between paths at 80 to `⋯ (+N)`, all of them in
-    the tooltip, so the owners after them stay), "Open on GitHub", "Copy link", "Copy branch" (through the script's
+    reviewers under "Reviewers (1 of 2 approved)" (approvals of the people reviewing, as in the row; "Reviewers: none"
+    without any), each person linked to their profile, as in `show`, so SwiftBar doesn't grey them out like
+    disabled items (not a team: its page isn't public); the state in words ("changes requested"), and a name after the login as in `show`, cut after
+    a word at 24 with the whole one in the tooltip, neither emoji nor SF Symbol codes read in it. Then "Code owners: 3
+    rules need approval" ("approved" when the check passed, with no rules under it; "approval missing" when it failed with no table to
+    read) and the missing rules, a line per set of people they're assigned
+    to ("no reviewer assigned" for none), "✗ bob_user: /analysis/, *Generated.java", the paths cut between paths at
+    80 to `⋯ (+N)`, all of them in the tooltip; "Open on GitHub", "Copy link", "Copy branch" (through the script's
     `copy` verb), and the commands `actions.Available` allows now. A command opens the interactive view on the PR with
     that command's question (`--pr N --post <command>`); nothing is ever posted from the menu. On my open PRs,
     "Re-request review from a, b…" when there are default picks (§8; cut between logins at 80 to `a, b (+N)…`, all

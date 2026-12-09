@@ -329,7 +329,8 @@ func (m Menu) runWords(number int, command string) []string {
 }
 
 // reviewItems say which review items a PR of the viewer gets: "Re-request review from"
-// the people to re-request, and "Assign reviewers…" while a code-owner rule is unassigned.
+// the people to re-request, and "Assign reviewers…" while a code-owner rule is unassigned
+// and the check hasn't passed.
 func reviewItems(pr model.PR, viewer string) (reRequest []string, assign bool) {
 	if actions.CheckOwnOpen(pr, viewer) != nil {
 		return nil, false
@@ -337,6 +338,9 @@ func reviewItems(pr model.PR, viewer string) (reRequest []string, assign bool) {
 	for _, s := range actions.Subsystems(pr) {
 		assign = assign || s.Status == "unassigned"
 	}
+	// A passed check needs nobody assigned, whatever rows the bot's table hasn't caught up on:
+	// the submenu says "Code owners: approved".
+	assign = assign && pr.CodeOwners.State != model.CodeOwnersOK
 	return actions.PreSelected(pr), assign
 }
 
@@ -409,12 +413,34 @@ func (b *builder) runs(depth int, pr model.PR, icons render.Icons, now time.Time
 	}
 }
 
+// reviewers are the people and teams reviewing, a person linked to their profile as in
+// `show` (so SwiftBar doesn't grey them out like disabled items), then the code-owner rules
+// still missing, grouped by who they're assigned to.
 func (b *builder) reviewers(depth int, pr model.PR, icons render.Icons) {
-	b.line(depth, text(fmt.Sprintf("Reviewers (%d approved)", pr.Approvals)), "color=gray")
+	people := 0
+	for _, r := range pr.Reviewers {
+		if r.Login != "" {
+			people++
+		}
+	}
+	switch {
+	case len(pr.Reviewers) == 0:
+		b.line(depth, "Reviewers: none", "color=gray")
+	case people == 0:
+		b.line(depth, "Reviewers", "color=gray")
+	default:
+		// As the row's reviews cell: approvals of the people reviewing.
+		b.line(depth, text(fmt.Sprintf("Reviewers (%d of %d approved)", pr.Approvals, people)), "color=gray")
+	}
 	for _, r := range pr.Reviewers {
 		who := r.Login
 		params := "trim=false"
-		if r.Name != "" {
+		switch {
+		case r.Team != "":
+			// No link: a team's page isn't public.
+			who = "team " + r.Team
+		case r.Name != "":
+			params += " href=" + param(github.ProfileURL(r.Login))
 			name := cutWords(r.Name, nameWidth, icons.Ellipsis)
 			who += " (" + name + ")"
 			// A name is free text: SwiftBar mustn't read :codes: in it as emoji or symbols.
@@ -422,34 +448,59 @@ func (b *builder) reviewers(depth int, pr model.PR, icons render.Icons) {
 			if name != r.Name {
 				params += " tooltip=" + param(text(r.Login+" ("+r.Name+")"))
 			}
+		default:
+			params += " href=" + param(github.ProfileURL(r.Login))
 		}
-		if r.Team != "" {
-			who = "team " + r.Team
-		}
-		s := "  " + who + " " + string(r.State)
+		s := "  " + who + " " + render.ReviewerState(r.State)
 		if r.CodeOwner {
 			s += " (code owner)"
 		}
 		b.line(depth, text(s), params)
 	}
-	b.line(depth, text("Code owners: "+string(pr.CodeOwners.State)), "color=gray")
-	for _, rule := range pr.CodeOwners.Missing() {
-		var who []string
-		for _, a := range rule.Assignees {
-			who = append(who, a.Login)
-		}
-		paths := strings.Join(rule.Paths, ", ")
+	b.line(depth, text("Code owners: "+render.CodeOwnersVerdict(pr.CodeOwners)), "color=gray")
+	missing := pr.CodeOwners.Missing()
+	if pr.CodeOwners.State == model.CodeOwnersOK {
+		missing = nil // the check passed: rows the table hasn't caught up on aren't missing
+	}
+	for _, g := range ownerGroups(missing) {
+		paths := strings.Join(g.paths, ", ")
 		params := "trim=false"
-		if cut := cutList(rule.Paths, pathsWidth, ", "+icons.Ellipsis+" (+%d)"); cut != paths {
+		if cut := cutList(g.paths, pathsWidth, ", "+icons.Ellipsis+" (+%d)"); cut != paths {
 			params += " tooltip=" + param(text(paths))
 			paths = cut
 		}
-		s := "  " + icons.OwnersMissing + " " + paths
-		if len(who) > 0 {
-			s += ": " + strings.Join(who, ", ")
-		}
-		b.line(depth, text(s), params)
+		b.line(depth, text("  "+icons.OwnersMissing+" "+g.who+": "+paths), params)
 	}
+}
+
+// ownerGroup is the missing code-owner rules assigned to the same people: who they are
+// ("no reviewer assigned" for nobody), and the rules' paths.
+type ownerGroup struct {
+	who   string
+	paths []string
+}
+
+// ownerGroups groups rules by their assignees, in the order they first come, so one
+// owner's rules take one line.
+func ownerGroups(rules []model.CodeOwnerRule) []ownerGroup {
+	var groups []ownerGroup
+	for _, rule := range rules {
+		var logins []string
+		for _, a := range rule.Assignees {
+			logins = append(logins, a.Login)
+		}
+		who := cmp.Or(strings.Join(logins, ", "), "no reviewer assigned")
+		i := slices.IndexFunc(groups, func(g ownerGroup) bool { return g.who == who })
+		if i < 0 {
+			groups, i = append(groups, ownerGroup{who: who}), len(groups)
+		}
+		for _, p := range rule.Paths {
+			if !slices.Contains(groups[i].paths, p) {
+				groups[i].paths = append(groups[i].paths, p)
+			}
+		}
+	}
+	return groups
 }
 
 // pathsWidth is where a code-owner rule's paths are cut in the menu, so its owners stay

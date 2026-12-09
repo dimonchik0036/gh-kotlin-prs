@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"flag"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -564,6 +565,38 @@ func TestDetailCodeOwnerWords(t *testing.T) {
 			if !strings.Contains(b.String(), want) {
 				t.Errorf("%s: show lacks %q:\n%s", icons.Name, want, b.String())
 			}
+		}
+	}
+}
+
+// show says reviewer states and the code owners' verdict in words, as the menu-bar plugin
+// does: "changes requested", "Code owners: 2 rules need approval".
+func TestDetailVerdictWords(t *testing.T) {
+	missing := func(n int) []model.CodeOwnerRule {
+		rules := []model.CodeOwnerRule{{Paths: []string{"/ok/"}, Mark: model.MarkApproved}}
+		for i := range n {
+			rules = append(rules, model.CodeOwnerRule{Paths: []string{fmt.Sprintf("/r%d/", i)}, Mark: model.MarkNoReview})
+		}
+		return rules
+	}
+	for _, tt := range []struct {
+		owners model.CodeOwnersStatus
+		want   string
+	}{
+		{model.CodeOwnersStatus{State: model.CodeOwnersOK, Rules: missing(1)}, "Code owners: approved"},
+		{model.CodeOwnersStatus{State: model.CodeOwnersMissing, Rules: missing(1)}, "Code owners: 1 rule needs approval"},
+		{model.CodeOwnersStatus{State: model.CodeOwnersMissing, Rules: missing(3)}, "Code owners: 3 rules need approval"},
+		{model.CodeOwnersStatus{State: model.CodeOwnersMissing}, "Code owners: approval missing"},
+		{model.CodeOwnersStatus{State: model.CodeOwnersUnknown}, "Code owners: unknown"},
+	} {
+		pr := model.PR{Number: 7, Next: model.NextMe, CodeOwners: tt.owners,
+			Reviewers: []model.Reviewer{{Login: "bob_user", State: model.ReviewerChangesRequested}}}
+		var b bytes.Buffer
+		if err := Detail(plain(&b), pr, now, Options{Icons: Unicode}); err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(b.String(), "\n"+tt.want+"\n") || !strings.Contains(b.String(), "  bob_user  changes requested\n") {
+			t.Errorf("show lacks %q or the state in words:\n%s", tt.want, b.String())
 		}
 	}
 }
