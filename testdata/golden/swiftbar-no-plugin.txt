@@ -2,7 +2,7 @@
 ---
 1 dry-run failed, 1 dry-run rejected | color=red
 ---
-Mine (3) | font=Menlo-Bold size=12
+My PRs to act on (2) | href=.
 title           reason                                         dry-run  safe-merge  reviews | font=Menlo size=12 color=gray trim=false tooltip="Runs: - none, ? requested, ! no response, ⋯ accepted, ⟳ running, ✓ passed, ✗ failed, ⊘ rejected, ⨯ cancelled; ~ before one: older than the last push; QG: a release branch's quality gate. Reviews: 1/2 means 1 of 2 reviewers approved; code owners ✓ approved, ✗ approval missing, ? unknown"
 Example change  dry-run failed 7h ago                             ✗         -        1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false href=.
 --#90006 Example change | trim=false emojize=false symbolize=false href=https://github.com/JetBrains/kotlin/pull/90006
@@ -39,6 +39,8 @@ Example change  dry-run rejected: A Coordinator build is alr⋯     ⊘         
 -----
 --Open on GitHub | href=https://github.com/JetBrains/kotlin/pull/90007
 Example change  dry-run rejected: A Coordinator build is alr⋯     ⊘         -        0/1 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90007
+---
+My PRs waiting on others (1) | href=.
 Example change  waiting: bob_user                                 ✓         -        1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false href=.
 --#90005 Example change | trim=false emojize=false symbolize=false href=https://github.com/JetBrains/kotlin/pull/90005
 --Issues: KT-990003, KT-990009 | trim=false href=https://youtrack.jetbrains.com/issues?q=issue%20ID%3A%20KT-990003%2C%20KT-990009
@@ -57,9 +59,11 @@ Example change  waiting: bob_user                                 ✓         - 
 -----
 --Open on GitHub | href=https://github.com/JetBrains/kotlin/pull/90005
 Example change  waiting: bob_user                                 ✓         -        1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90005
-Review (0) | font=Menlo-Bold size=12
+---
+Needs my review (0) | href=.
   +2 reviews not waiting on you, 1 draft (in the interactive view, a) | size=11 color=gray trim=false
-Merged in the last 24h (1) | font=Menlo-Bold size=12 href=.
+---
+Merged in the last 24h (1) | href=.
 --title           reason | font=Menlo size=12 color=gray trim=false
 --Example change  merged 21h ago | font=Menlo size=12 trim=false emojize=false symbolize=false href=.
 ----#90004 Example change | trim=false emojize=false symbolize=false href=https://github.com/JetBrains/kotlin/pull/90004

@@ -34,7 +34,7 @@ func TestSwiftbarMenu(t *testing.T) {
 		t.Fatalf("exit %d, stderr %q", got, errOut.String())
 	}
 	for _, want := range []string{
-		"\n---\nFetched just now | color=gray\nRefresh now", "\nMine (3) | font=Menlo-Bold size=12\n",
+		"\n---\nFetched just now | color=gray\nRefresh now", "\nMy PRs to act on (2) | href=.\n",
 		"--Details in the interactive view | bash=exec param1=/opt/homebrew/bin/gh param2=kotlin-prs param3=--pr param4=90006 terminal=true\n",
 		"--/dry-run⋯ | bash=exec param1=/opt/homebrew/bin/gh param2=kotlin-prs param3=--pr param4=90006 param5=--post param6=dry-run terminal=true ",
 		"\nOpen the interactive view | bash=exec param1=/opt/homebrew/bin/gh param2=kotlin-prs terminal=true\n",
@@ -54,7 +54,7 @@ func TestSwiftbarErrors(t *testing.T) {
 	}
 	if got := run(context.Background(), []string{"list", "--format", "swiftbar"}, e); got != exitOK ||
 		!strings.HasPrefix(out.String(), "! | sfimage=") || !strings.Contains(out.String(), "Couldn't fetch your PRs: authentication token not found") ||
-		strings.Contains(out.String(), "Mine (") {
+		strings.Contains(out.String(), "nothing here") || strings.Contains(out.String(), "My PRs") {
 		t.Errorf("exit %d:\n%s", got, out.String())
 	}
 
@@ -67,7 +67,7 @@ func TestSwiftbarErrors(t *testing.T) {
 	out.Reset()
 	e.newClient = func() (github.Client, string, error) { return failing{}, "test-account", nil }
 	if got := run(context.Background(), []string{"list", "--format", "swiftbar"}, e); got != exitOK ||
-		!strings.Contains(out.String(), "Refresh failed: search: HTTP 502") || !strings.Contains(out.String(), "Fetched 14m ago") || !strings.Contains(out.String(), "Mine (3)") {
+		!strings.Contains(out.String(), "Refresh failed: search: HTTP 502") || !strings.Contains(out.String(), "Fetched 14m ago") || !strings.Contains(out.String(), "My PRs to act on (2)") {
 		t.Errorf("exit %d:\n%s", got, out.String())
 	}
 	// The title marks the data once it has missed a refresh: older than twice --max-age.

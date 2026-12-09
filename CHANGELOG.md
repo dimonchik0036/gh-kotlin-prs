@@ -6,6 +6,10 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+- The menu-bar plugin splits Mine into "My PRs to act on (2)" and "My PRs waiting on others (1)", and heads Review
+  "Needs my review (1)": the PRs that need you no longer run on into the others, told apart by their first character
+  only. The headings are in the menu's own font and no longer greyed out like disabled items, and a separator sets
+  each group apart.
 - A release branch's PR lists its quality gate first under Runs, in the menu-bar plugin's submenu, `show` and the
   interactive view's details: the submenu said "Runs: none" beside a failed or running Aggregate.
 - A PR's row in the menu-bar plugin shows its main reason, "dry-run failed 7h ago" or "waiting: bob_user", so what

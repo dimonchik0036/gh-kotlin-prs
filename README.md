@@ -197,8 +197,8 @@ Exit codes: 0 ok, 1 error, 2 bad usage.
 
 ### Menu bar (SwiftBar)
 
-With [SwiftBar](https://github.com/swiftbar/SwiftBar), the menu bar shows how many PRs wait on you, and a menu with
-the same sections as `list`:
+With [SwiftBar](https://github.com/swiftbar/SwiftBar), the menu bar shows how many PRs wait on you, and a menu of
+the same PRs as `list`, grouped by whose move it is:
 
 ```sh
 gh kotlin-prs swiftbar install                 # into SwiftBar's plugin folder: a run every 30s, a fetch every 3m

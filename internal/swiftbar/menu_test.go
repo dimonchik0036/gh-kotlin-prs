@@ -152,7 +152,7 @@ func TestFailedFirstFetch(t *testing.T) {
 	}
 	// A failed refresh over cached data still shows the sections.
 	m.FetchedAt = m.Now.Add(-time.Minute)
-	if got := Render(m); !strings.Contains(got, "\nMine (0) | font=Menlo-Bold size=12\n  nothing here") {
+	if got := Render(m); !strings.Contains(got, "\nMy PRs to act on (0) | href=.\n  nothing here") {
 		t.Errorf("a failed refresh over cached data:\n%s", got)
 	}
 }
@@ -166,7 +166,7 @@ func TestNotices(t *testing.T) {
 	out := Render(m)
 	for _, want := range []string{
 		"\n---\nRefresh failed: HTTP 502 | color=red\n1 dry-run failed, 1 dry-run rejected | color=red\n" +
-			"API budget 312/5000, resets " + m.Rate.ResetAt.In(m.Now.Location()).Format("15:04") + " | color=orange\n---\nMine (3) | ",
+			"API budget 312/5000, resets " + m.Rate.ResetAt.In(m.Now.Location()).Format("15:04") + " | color=orange\n---\nMy PRs to act on (2) | ",
 		"\n---\nFetched 14m ago | color=gray\nRefresh now | ",
 	} {
 		if !strings.Contains(out, want) {
@@ -208,7 +208,7 @@ func TestFailureNotice(t *testing.T) {
 		t.Errorf("title %q", got)
 	}
 	m.PRs = m.PRs[1:]
-	if got := header(m); got != "Mine (1) | font=Menlo-Bold size=12" || strings.Contains(Render(m), "Your move:") {
+	if got := header(m); got != "My PRs waiting on others (1) | href=." || strings.Contains(Render(m), "Your move:") {
 		t.Errorf("nothing failed: %q", got)
 	}
 }
@@ -260,6 +260,68 @@ func TestQualityGateRun(t *testing.T) {
 	pr.QualityGate = model.Run{Kind: model.QualityGate, State: model.RunNone}
 	if out := menu(pr); !strings.Contains(out, "\n--Runs: none | color=gray\n") {
 		t.Errorf("no gate, no runs:\n%s", out)
+	}
+}
+
+// Mine and Review are each two sections, the PRs where the move is mine and the rest, a
+// group only when it has rows, and the column header under the first. Empty, the first
+// group stands for the section. Every heading has the no-op action, so it isn't greyed.
+func TestMineGroups(t *testing.T) {
+	out := Render(fixtureMenu(t))
+	// The headings and the PRs, by their submenus' titles, in order.
+	var got []string
+	for line := range strings.SplitSeq(out, "\n") {
+		item, params, _ := strings.Cut(line, " | ")
+		// A heading is in the menu's font, with the no-op action: without one SwiftBar
+		// greys it out like a disabled item.
+		if params == "href=." {
+			got = append(got, strings.TrimLeft(item, "-"))
+		} else if number := regexp.MustCompile(`^-+(#\d+) `).FindStringSubmatch(item); number != nil {
+			got = append(got, number[1])
+		}
+	}
+	want := []string{"My PRs to act on (2)", "#90006", "#90007", "My PRs waiting on others (1)", "#90005", "Needs my review (0)", "Merged in the last 24h (1)", "#90004"}
+	// A separator before every heading but the first.
+	for _, heading := range want[3:] {
+		if strings.HasPrefix(heading, "My PRs") || strings.HasPrefix(heading, "Needs") || strings.HasPrefix(heading, "Merged") {
+			if !strings.Contains(out, "\n---\n"+heading+" | ") {
+				t.Errorf("no separator before %q:\n%s", heading, out)
+			}
+		}
+	}
+	if !slices.Equal(got, want) || !strings.Contains(out, "\n---\nMy PRs to act on (2) | href=.\ntitle ") ||
+		!strings.Contains(out, "\nMerged in the last 24h (1) | href=.\n--title           reason | font=Menlo size=12 color=gray trim=false\n") {
+		t.Errorf("headings and PRs %q, want %q:\n%s", got, want, out)
+	}
+	now := time.Date(2026, 10, 1, 12, 0, 0, 0, time.UTC)
+	none := func(kind model.RunKind) model.Run { return model.Run{Kind: kind, State: model.RunNone} }
+	out = Render(Menu{Icons: render.Unicode, Sections: allSections, Viewer: "me", Now: now, FetchedAt: now, PRs: []model.PR{
+		{Number: 7, Title: "Their change", Author: "alice_user", Section: model.SectionReview, Next: model.NextMe, DryRun: none(model.DryRun), SafeMerge: none(model.SafeMerge)},
+		{Number: 8, Title: "My change", Author: "me", Section: model.SectionMine, Next: model.NextReviewers, DryRun: none(model.DryRun), SafeMerge: none(model.SafeMerge)},
+		{Number: 9, Title: "Another change", Author: "me", Section: model.SectionMine, Next: model.NextCI, DryRun: none(model.DryRun), SafeMerge: none(model.SafeMerge)},
+		// As --all shows it.
+		{Number: 10, Title: "Approved change", Author: "bob_user", Section: model.SectionReview, Next: model.NextDone, DryRun: none(model.DryRun), SafeMerge: none(model.SafeMerge)},
+	}})
+	for _, want := range []string{"\n---\nMy PRs waiting on others (2) | href=.\ntitle ", "\nNeeds my review (1) | href=.\ntitle ",
+		"\nOther reviews (1) | href=.\nApproved change "} {
+		if !strings.Contains(out, want) {
+			t.Errorf("lacks %q:\n%s", want, out)
+		}
+	}
+	if strings.Contains(out, "My PRs to act on") || strings.Contains(out, "\nMine (") || strings.Contains(out, "\nReview (") {
+		t.Errorf("a group without rows, or a section's own heading:\n%s", out)
+	}
+	// Team requests and Recently merged, both submenus, share a separator.
+	m := fixtureMenu(t)
+	m.PRs = append(m.PRs, model.PR{Number: 11, Title: "A team's change", URL: "https://example.org/pull/11", Author: "frank_user",
+		Section: model.SectionTeams, Next: model.NextReviewers, DryRun: none(model.DryRun), SafeMerge: none(model.SafeMerge)})
+	out = Render(m)
+	if !strings.Contains(out, "\n---\nTeam requests (1) | ") || strings.Contains(out, "\n---\nMerged in the last 24h") || !strings.Contains(out, "\nMerged in the last 24h (1) | ") {
+		t.Errorf("Team requests and Recently merged apart:\n%s", out)
+	}
+	out = Render(Menu{Icons: render.Unicode, Sections: allSections, Now: now, FetchedAt: now})
+	if !strings.Contains(out, "\nMy PRs to act on (0) | href=.\n  nothing here") || !strings.Contains(out, "\nNeeds my review (0) | href=.\n  nothing here") {
+		t.Errorf("empty:\n%s", out)
 	}
 }
 
@@ -319,7 +381,7 @@ func TestRowColumns(t *testing.T) {
 		QualityGate: model.Run{Kind: model.QualityGate, State: model.RunFailed}}
 	out := Render(Menu{Icons: render.Unicode, Sections: allSections, Viewer: "me", PRs: []model.PR{pr, release}})
 	lines := strings.Split(out, "\n")
-	i := slices.IndexFunc(lines, func(l string) bool { return strings.HasPrefix(l, "Mine (2)") })
+	i := slices.IndexFunc(lines, func(l string) bool { return strings.HasPrefix(l, "My PRs to act on (1)") })
 	header, headerParams, _ := strings.Cut(lines[i+1], " | ")
 	if got, want := cells(header), []string{"title", "reason", "dry-run", "safe-merge", "reviews"}; !slices.Equal(got, want) {
 		t.Errorf("header %q, want the cells %q", header, want)
@@ -435,7 +497,7 @@ func TestParentsHaveAnAction(t *testing.T) {
 			if i+1 < len(lines) {
 				if next, _, _, _ := parse(lines[i+1]); next > level {
 					switch {
-					case strings.HasPrefix(params, "font=Menlo-Bold"):
+					case params == heading:
 						sections++
 						if !has(params, noAction) {
 							t.Errorf("a section without its no-op: %q", line)

@@ -71,7 +71,7 @@ func TestMissingConfigFile(t *testing.T) {
 				return nil
 			}
 			if got := run(context.Background(), append([]string{"list", "--format", "swiftbar"}, src.args...), e); got != exitOK ||
-				!strings.Contains(out.String(), "| color=red tooltip=\""+msg+"\"\n") || !strings.Contains(out.String(), "Mine (3)") {
+				!strings.Contains(out.String(), "| color=red tooltip=\""+msg+"\"\n") || !strings.Contains(out.String(), "My PRs to act on (2)") {
 				t.Errorf("the plugin: exit %d, stderr %q:\n%s", got, errOut.String(), out.String())
 			}
 

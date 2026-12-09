@@ -2,7 +2,7 @@
 ---
 1 quality gate failed | color=red
 ---
-Mine (5) | font=Menlo-Bold size=12
+My PRs to act on (3) | href=.
 title                   reason                                         dry-run  safe-merge  reviews | font=Menlo size=12 color=gray trim=false tooltip="Runs: - none, ? requested, ! no response, ⋯ accepted, ⟳ running, ✓ passed, ✗ failed, ⊘ rejected, ⨯ cancelled; ~ before one: older than the last push; QG: a release branch's quality gate. Reviews: 1/2 means 1 of 2 reviewers approved; code owners ✓ approved, ✗ approval missing, ? unknown"
 Example change          ready to /safe-merge                              -         -        1/1 ✓ | font=Menlo size=12 trim=false emojize=false symbolize=false bash=exec param1=gh param2=kotlin-prs param3=--pr param4=904 terminal=true
 --#904 Example change | trim=false emojize=false symbolize=false href=https://github.com/JetBrains/kotlin/pull/904
@@ -75,6 +75,8 @@ Example change          ready to /safe-merge                              -     
 --/codeowners⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=901 param5=--post param6=codeowners terminal=true tooltip="re-run the code-owners check and refresh the bot's table"
 --/test-public⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=901 param5=--post param6=test-public terminal=true tooltip="run the public Aggregate on the PR's head, without rebasing (the release Aggregate on a release branch)"
 [2.5.0] Example change  quality gate failed: Aggregate (2.5.0) (2.5.⋯   QG ✗                 1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/901
+---
+My PRs waiting on others (2) | href=.
 [2.5.0] Example change  waiting for the release engineer: olivia_user   QG ✓                 1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false bash=exec param1=gh param2=kotlin-prs param3=--pr param4=909 terminal=true
 --#909 [2.5.0] Example change | trim=false emojize=false symbolize=false href=https://github.com/JetBrains/kotlin/pull/909
 --Cherry-pick of #809 by erin_user | href=https://github.com/JetBrains/kotlin/pull/809
@@ -122,7 +124,8 @@ Example change          ready to /safe-merge                              -     
 --/codeowners⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=902 param5=--post param6=codeowners terminal=true tooltip="re-run the code-owners check and refresh the bot's table"
 --/test-public⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=902 param5=--post param6=test-public terminal=true tooltip="run the public Aggregate on the PR's head, without rebasing (the release Aggregate on a release branch)"
 [2.5.0] Example change  waiting for the release engineer: olivia_user   QG ✓                 1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/902
-Review (1) | font=Menlo-Bold size=12
+---
+Needs my review (1) | href=.
 title                   author      reason                      dry-run  safe-merge  reviews | font=Menlo size=12 color=gray trim=false tooltip="Runs: - none, ? requested, ! no response, ⋯ accepted, ⟳ running, ✓ passed, ✗ failed, ⊘ rejected, ⨯ cancelled; ~ before one: older than the last push; QG: a release branch's quality gate. Reviews: 1/2 means 1 of 2 reviewers approved; code owners ✓ approved, ✗ approval missing, ? unknown"
 [2.5.0] Example change  carol_user  ready to approve and merge   QG ✓                 1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false bash=exec param1=gh param2=kotlin-prs param3=--pr param4=905 terminal=true
 --#905 [2.5.0] Example change | trim=false emojize=false symbolize=false href=https://github.com/JetBrains/kotlin/pull/905
@@ -146,7 +149,8 @@ title                   author      reason                      dry-run  safe-me
 --Copy branch | bash="/Users/alice_user/Library/Application Support/SwiftBar/Plugins/kotlin-prs.2m.sh" param1=copy param2=rrr/2.5.0/topic/example-905 terminal=false
 [2.5.0] Example change  carol_user  ready to approve and merge   QG ✓                 1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/905
   +1 review not waiting on you (in the interactive view, a) | size=11 color=gray trim=false
-Merged in the last 24h (1) | font=Menlo-Bold size=12 href=.
+---
+Merged in the last 24h (1) | href=.
 --title                   reason | font=Menlo size=12 color=gray trim=false
 --[2.5.0] Example change  merged 30m ago | font=Menlo size=12 trim=false emojize=false symbolize=false bash=exec param1=gh param2=kotlin-prs param3=--pr param4=907 terminal=true
 ----#907 [2.5.0] Example change | trim=false emojize=false symbolize=false href=https://github.com/JetBrains/kotlin/pull/907

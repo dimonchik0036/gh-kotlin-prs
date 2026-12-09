@@ -91,12 +91,28 @@ func Render(m Menu) string {
 
 // sections are the sections of the list, Team requests and Recently merged as submenus.
 func (b *builder) sections(m Menu) {
+	// A separator before every heading but the first sets the groups apart, as Apple's
+	// guidelines group a menu's items, and gives them room: the menu has no other spacing.
+	// Team requests and Recently merged, two submenus to browse, stay together.
+	var last model.Section
+	headed := false
+	head := func(section model.Section, title string) {
+		if headed && (section != model.SectionMerged || last != model.SectionTeams) {
+			b.line(0, "---", "")
+		}
+		b.line(0, text(title), heading)
+		headed, last = true, section
+	}
 	for _, block := range render.Blocks(m.PRs, render.Options{Icons: m.Icons, Sections: m.Sections, Hidden: m.Hidden}) {
 		nested := block.Section == model.SectionTeams || block.Section == model.SectionMerged
-		if nested {
-			b.line(0, text(block.Title), "font=Menlo-Bold size=12 "+noAction)
-		} else {
-			b.line(0, text(block.Title), "font=Menlo-Bold size=12")
+		// Mine and Review are headed by their groups instead (groupTitle), the first one
+		// alone without rows.
+		titles, grouped := groupTitles[block.Section]
+		switch {
+		case !grouped:
+			head(block.Section, block.Title)
+		case len(block.Rows) == 0:
+			head(block.Section, titles[0]+" (0)")
 		}
 		depth := 0
 		if nested {
@@ -107,7 +123,12 @@ func (b *builder) sections(m Menu) {
 		}
 		header, lines := rowLines(block.Rows, m.Icons)
 		for i, row := range block.Rows {
-			// The column names, above the rows.
+			if grouped {
+				if title := groupTitle(titles, block.Rows, i); title != "" {
+					head(block.Section, title)
+				}
+			}
+			// The column names, under the section's heading or its first group's.
 			if i == 0 {
 				params := "font=Menlo size=12 color=gray trim=false"
 				if block.Section != model.SectionMerged { // no symbols to explain
@@ -122,6 +143,42 @@ func (b *builder) sections(m Menu) {
 			b.line(depth, text("  "+hidden+" (in the interactive view, a)"), "size=11 color=gray trim=false")
 		}
 	}
+}
+
+// heading is a section's or a group's heading, in the menu's own font: only the rows are
+// monospace, for their columns. SwiftBar can't make it bold (no weight for text, and its
+// font overrides md=true's bold). It has an action, a click that does nothing, so SwiftBar
+// shows it in the menu's text colour: without one it greys it out like a disabled item. A
+// section with a submenu (Team requests, Recently merged) needs one anyway (noAction).
+const heading = noAction
+
+// groupTitles head the groups of Mine and Review, where the move is mine and the rest,
+// each its own section: whose PRs they are first, so mine and the reviews stand apart, with
+// no "Mine (3)" over the groups that would only add up their counts. My PRs waiting on
+// others wait on reviewers, CI or the release engineer.
+var groupTitles = map[model.Section][2]string{
+	model.SectionMine:   {"My PRs to act on", "My PRs waiting on others"},
+	model.SectionReview: {"Needs my review", "Other reviews"}, // only --all shows the others
+}
+
+// groupTitle heads a group of a section's rows, which come my move first
+// (render.SortRows), before its first row: "My PRs to act on (2)"; "" for the other rows.
+func groupTitle(titles [2]string, rows []render.Row, i int) string {
+	mine := func(r render.Row) bool { return r.PR.Next == model.NextMe }
+	if i > 0 && mine(rows[i-1]) == mine(rows[i]) {
+		return ""
+	}
+	title := titles[1]
+	if mine(rows[i]) {
+		title = titles[0]
+	}
+	n := 0
+	for _, r := range rows {
+		if mine(r) == mine(rows[i]) {
+			n++
+		}
+	}
+	return fmt.Sprintf("%s (%d)", title, n)
 }
 
 type builder struct{ strings.Builder }
@@ -211,8 +268,8 @@ func failures(prs []model.PR) []string {
 
 // notices are what needs saying above the sections, false for nothing: why the data is
 // missing or old, what turns the icon red, a low API budget. No count of my moves: the
-// menu-bar title has it, and a line of it read like the menu's title. The data's age is in
-// the footer, by "Refresh now".
+// menu-bar title and the group headings have it, and a line of it read like the menu's
+// title. The data's age is in the footer, by "Refresh now".
 func (b *builder) notices(m Menu) bool {
 	n := 0
 	line := func(item, params string) { b.line(0, text(item), params); n++ }
