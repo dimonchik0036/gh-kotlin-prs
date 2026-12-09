@@ -6,49 +6,55 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+## v0.13.0 — 2026-12-09
+
+`/review` and super approvers from the tool, and a menu-bar menu that says more with less. The JSON output keeps
+`"version": 1`; `codeOwners.superApprovers` is new. Many of the menu-bar changes come from #8.
+
+Upgrading: the menu offers "Update the menu-bar script" for the new plugin script. A config that binds `V`, `S` or `U`
+to another action now fails with "key bound to both": rebind one of the two in its `keys`.
+
 - `/review` (the auto code review), `/request-super-approvers` and `/cancel-super-approvers` can be posted from the
   interactive view (`x`, or `V`, `S`, `U`), the menu-bar plugin's submenu and `run`. The super approvers' commands
   aren't offered on a release branch, and only one of the two at a time, by whether super approvers decide the code
-  owners now. A config that binds `V`, `S` or `U` to another action now fails with "key bound to both": rebind
-  one of the two in its `keys`.
+  owners now.
 - While a PR's code owners come from `SUPER_CODEOWNERS` (after `/request-super-approvers`), its code-owners heading says
   so: "Code owners (super approvers): 1 rule needs approval" in `show`, the interactive view's details and the
   menu-bar plugin's submenu. The JSON has `"superApprovers": true` under `codeOwners`.
-- A PR's submenu in the menu-bar plugin says what the PR says first (whose move, reasons, runs, reviewers) and then
-  what to do with it: "Details in the interactive view" moves down next to "Open on GitHub".
-- The runs in a PR's submenu of the menu-bar plugin, and under Runs in `show` and the interactive view's details, say
-  they're timed by their start when they have a build, "dry-run ✗ failed, started 9h ago", so they don't read as a
-  second failure beside the reason's "dry-run failed 7h ago". A release branch's quality gate keeps the time its status
-  last changed.
 - The menu-bar plugin's menu starts with its sections, after a notice when there's something to say: the "Your move:
   2 ∙ updated 1m ago" header, which read like the menu's title, is gone. The number is the menu bar's, and how old the
   data is shows above "Refresh now", "Fetched 1m ago". The plugin script hides SwiftBar's own "Updated … ago" line,
-  which said when the script last ran and disagreed with it; the menu offers "Update the menu-bar script" for the new
-  script.
-- In the menu-bar plugin, a click on the gray "+2 reviews not waiting on you (in the interactive view, a)" opens the
-  interactive view with them shown; it did nothing.
-- A menu-bar plugin installed with `--config` (or `$GH_KOTLIN_PRS_CONFIG`) now opens the interactive view, and runs
-  "Re-request review", on that config from its menu and its notifications. The terminal those clicks open doesn't get
-  the plugin's environment, so they used the default config, which may watch another repository.
-- With ⌥, a PR's row in the menu-bar plugin reads "Open #N on GitHub", which it does; the alternate had the row's own
-  text, so nothing hinted at it.
-- A release branch's PR lists its quality gate first under Runs, in the menu-bar plugin's submenu, `show` and the
-  interactive view's details, and `b` in the interactive view opens its build when no command has run: the submenu said "Runs: none" beside
-  a failed or running Aggregate, and `b` said there was no build.
-- A PR whose title is nothing but its issue IDs keeps them as its title in `list`, the interactive view and the
-  menu-bar plugin, which showed no title.
+  which said when the script last ran and disagreed with it.
+- A PR's submenu in the menu-bar plugin says what the PR says first (whose move, reasons, runs, reviewers) and then
+  what to do with it: "Details in the interactive view" moves down next to "Open on GitHub".
 - The reviewers in a PR's submenu of the menu-bar plugin link to their profiles, so they no longer look disabled, and
   say their state in words ("changes requested"). The heading counts "1 of 2 approved", as the row does. The missing
   code-owner rules take a line per owner, "✗ bob_user: /analysis/, *Generated.java", under "Code owners: 2 rules
   need approval"; once the code-owners check passes, "Code owners: approved" lists none, and "Assign reviewers…"
   goes, even while the bot's table lags behind. `show` and the interactive view's details say the states and the
   verdict the same way (they said "changes_requested" and "Code owners: missing").
-- When the menu-bar plugin can't fetch anything and has nothing cached, its menu shows the error and the footer only,
-  not empty Mine and Review sections that read like nothing to do.
+- A release branch's PR lists its quality gate first under Runs, in the menu-bar plugin's submenu, `show` and the
+  interactive view's details, and `b` in the interactive view opens its build when no command has run: the submenu said "Runs: none" beside
+  a failed or running Aggregate, and `b` said there was no build.
+- The runs in a PR's submenu of the menu-bar plugin, and under Runs in `show` and the interactive view's details, say
+  they're timed by their start when they have a build, "dry-run ✗ failed, started 9h ago", so they don't read as a
+  second failure beside the reason's "dry-run failed 7h ago". A release branch's quality gate keeps the time its status
+  last changed.
+- In the menu-bar plugin, a click on the gray "+2 reviews not waiting on you (in the interactive view, a)" opens the
+  interactive view with them shown; it did nothing.
+- With ⌥, a PR's row in the menu-bar plugin reads "Open #N on GitHub", which it does; the alternate had the row's own
+  text, so nothing hinted at it.
 - The menu-bar plugin's footer says what each item updates: "Update the menu-bar script" and "Upgrade gh
   kotlin-prs to vX.Y.Z" (were "Update the plugin script" and "Upgrade to vX.Y.Z").
 - The Recently merged section is titled "Merged in the last 24h (2)" in `list`, the interactive view and the
   menu-bar plugin, without the second pair of brackets of "Recently merged (24h) (2)".
+- A menu-bar plugin installed with `--config` (or `$GH_KOTLIN_PRS_CONFIG`) now opens the interactive view, and runs
+  "Re-request review", on that config from its menu and its notifications. The terminal those clicks open doesn't get
+  the plugin's environment, so they used the default config, which may watch another repository.
+- When the menu-bar plugin can't fetch anything and has nothing cached, its menu shows the error and the footer only,
+  not empty Mine and Review sections that read like nothing to do.
+- A PR whose title is nothing but its issue IDs keeps them as its title in `list`, the interactive view and the
+  menu-bar plugin, which showed no title.
 - Built with Go 1.27.5, which fixes a crash in `net/http`'s HTTP/1 server (GO-2026-6859; the tool runs no server,
   but govulncheck flags the version) and brings security fixes to `encoding/json` and `net/http`, which the tool
   uses to talk to GitHub.
