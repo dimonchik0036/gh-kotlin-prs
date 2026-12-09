@@ -853,9 +853,15 @@ scripts/fetch-fixtures.sh
 - Opening the interactive view from the menu: the items are `bash=exec param1=<gh> param2=kotlin-prs param3=--pr
   param4=N [param5=--post param6=<command>] terminal=true`. SwiftBar opens a new tab in the terminal of its Settings →
   Advanced → Terminal (Terminal, iTerm or Ghostty) and types `export <its SWIFTBAR_*/OS_* variables>; <bash> <params>`
-  into the user's shell, unquoted, with no PATH of its own, so the line reads `…; exec /opt/homebrew/bin/gh kotlin-prs
-  --pr 90006`. `exec` replaces the tab's shell, so the tab closes when the interactive view quits. gh's path is the
-  plugin script's (`GH_KOTLIN_PRS_GH`), the gh the plugin itself runs. There's no config of our own for it.
+  into the user's shell, a parameter shell-quoted only when it needs it, with no PATH of its own, so the line reads
+  `…; exec /opt/homebrew/bin/gh kotlin-prs --pr 90006`. `exec` replaces the tab's shell, so the tab closes when the
+  interactive view quits. gh's path is the plugin script's (`GH_KOTLIN_PRS_GH`), the gh the plugin itself runs. There's
+  no config of our own for it. The tab has only SwiftBar's variables, not the plugin script's, so every click that types
+  a gh kotlin-prs command (the details, a command's question, "Re-request review", "Open the
+  interactive view", a notification's click) ends with `--config <path>` when `--config` or `$GH_KOTLIN_PRS_CONFIG`
+  names the plugin's config file, as an absolute path, which SwiftBar quotes for the shell; the default config needs
+  none, and a config that failed to load isn't passed on (the menu shows the defaults' data then). A notification's click can't carry a path with both a blank and an apostrophe: SwiftBar quotes a value with a
+  blank in `'` (below).
 - Notifications: a plugin run whose data is newer than the baseline's (the oldest of its parts against the baseline's
   fetch time) diffs its rows with the baseline's, kept in the cache dir (`swiftbar-baseline.json`, with that time),
   with `notify.Diff` and the `notify.events` of §14, and makes them the baseline, settled (§14; the Review PRs kept
@@ -863,7 +869,7 @@ scripts/fetch-fixtures.sh
   the plugin's own live run, or a cache entry the TUI, `list` or another run wrote, so nothing is lost when the TUI
   fetched first; data no newer than the baseline notifies nothing, so nothing is told twice. The first run only
   stores its rows; v0.5.2's baseline has no time, so any data is newer. Each event goes to `notify.command`, and unless `notify.swiftbar` is false to SwiftBar's
-  `swiftbar://notify?plugin=…&title=…&body=…&bash=exec&param1=<gh>&param2=kotlin-prs&param3=--pr&param4=N&terminal=true`
+  `swiftbar://notify?plugin=…&title=…&body=…&bash=exec&param1=<gh>&param2=kotlin-prs&param3=--pr&param4=N[&param5=--config&param6=<path>]&terminal=true`
   (`osascript display notification`, which no click opens anything from, when SwiftBar isn't the caller). Every event
   is about a PR, and a click opens the interactive view on its details, the way the menu's items do; one about no PR
   would carry `href=` and open its page. With `notify.swiftbar: false` the run still diffs, runs the command and

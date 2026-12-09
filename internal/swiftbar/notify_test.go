@@ -16,7 +16,7 @@ import (
 var event = notify.Event{Kind: notify.RunFailed, Number: 7, Title: `#7 dry-run "failed"`, Body: "Example & change", URL: "https://example.org/pull/7?x=1&y=2#issuecomment-3"}
 
 func TestNotificationArgv(t *testing.T) {
-	argv := NotificationArgv(plugin, "/opt/homebrew/bin/gh", event)
+	argv := NotificationArgv(plugin, "/opt/homebrew/bin/gh", "", event)
 	if len(argv) != 3 || argv[0] != "open" || argv[1] != "-g" {
 		t.Fatalf("argv %q", argv)
 	}
@@ -38,9 +38,14 @@ func TestNotificationArgv(t *testing.T) {
 			}
 		}
 	}
+	// The plugin's config file follows, as it is: SwiftBar quotes it for the shell.
+	click := clickParams(swiftbarQuery(t, NotificationArgv(plugin, "/opt/homebrew/bin/gh", "/Users/alice_user/my config.yml", event)[2]), nil)
+	if click["param5"] != "--config" || click["param6"] != "/Users/alice_user/my config.yml" || click["param4"] != "7" {
+		t.Errorf("with a config file: %v", click)
+	}
 	// What SwiftBar would read wrong: apostrophes, plus signs, blanks, a leading quote.
 	tricky := notify.Event{Number: 7, Title: "#7 KT-1 +1", Body: "'Don't' \"fix\"\tit\n a+b", URL: "https://example.org/a+b"}
-	q = swiftbarQuery(t, NotificationArgv(plugin, "", tricky)[2])
+	q = swiftbarQuery(t, NotificationArgv(plugin, "", "", tricky)[2])
 	if shown(q["title"]) != "#7 KT-1 \uff0b1" || shown(q["body"]) != "\u200b'Don't' \"fix\" it a\uff0bb" {
 		t.Errorf("tricky text: %v", q)
 	}
@@ -50,11 +55,11 @@ func TestNotificationArgv(t *testing.T) {
 		}
 	}
 	// An event about no PR opens its page.
-	q = swiftbarQuery(t, NotificationArgv(plugin, "", notify.Event{Title: "t", URL: event.URL})[2])
+	q = swiftbarQuery(t, NotificationArgv(plugin, "", "", notify.Event{Title: "t", URL: event.URL})[2])
 	if q["href"] != event.URL || q["bash"] != "" {
 		t.Errorf("no PR: %v", q)
 	}
-	osa := NotificationArgv("", "gh", event)
+	osa := NotificationArgv("", "gh", "", event)
 	if want := []string{"osascript", "-e", `display notification "Example & change" with title "#7 dry-run \"failed\""`}; len(osa) != 3 || osa[2] != want[2] {
 		t.Errorf("osascript %q", osa)
 	}

@@ -49,6 +49,15 @@ func runSwiftbar(ctx context.Context, e env, global globalOptions, opts listOpti
 	sections := opts.sections()
 	menu := swiftbar.Menu{Sections: sections, Icons: ropts.Icons, Now: now, MaxAge: opts.maxAge,
 		Plugin: e.getenv("SWIFTBAR_PLUGIN_PATH"), GH: e.getenv("GH_KOTLIN_PRS_GH"), ScriptFormat: 1}
+	// The clicks open a terminal without the plugin script's environment: they pass on the
+	// config file --config or $GH_KOTLIN_PRS_CONFIG names. Not a config that failed to load:
+	// the menu shows the defaults' data then, and so do its clicks.
+	if path, from := global.configFile(e); from != defaultLocation && cfgErr == nil {
+		if abs, err := filepath.Abs(path); err == nil {
+			path = abs
+		}
+		menu.Config = path
+	}
 	if f, err := strconv.Atoi(e.getenv("GH_KOTLIN_PRS_SCRIPT")); err == nil {
 		menu.ScriptFormat = f
 	}
@@ -68,7 +77,7 @@ func runSwiftbar(ctx context.Context, e env, global globalOptions, opts listOpti
 	if u, ok := checkUpdate(ctx, e, cfg, next, account, debug); ok {
 		menu.Update = &u
 		if ev, ok := announcement(e, u); ok {
-			deliver(ctx, e, cfg, []notify.Event{ev}, menu.Plugin, menu.GH)
+			deliver(ctx, e, cfg, []notify.Event{ev}, menu)
 		}
 	}
 	client := &cache.Client{Next: next, Dir: e.cacheDir, Account: account, MaxAge: opts.maxAge, Now: e.now}
@@ -85,7 +94,7 @@ func runSwiftbar(ctx context.Context, e env, global globalOptions, opts listOpti
 		if client.Cached == 0 {
 			menu.Rate = data.RateLimit
 		}
-		notifyChanges(ctx, e, cfg, data.Classify(cfg, now), now, client.Oldest, menu.Plugin, menu.GH)
+		notifyChanges(ctx, e, cfg, data.Classify(cfg, now), now, client.Oldest, menu)
 	default:
 		menu.Err = err
 		if cached, ok := listing.Cached(ctx, client, cfg, now, sections, 0); ok {
@@ -382,7 +391,7 @@ func writePlugin(dir, name, script string, replaced []string) (string, error) {
 // unless notify.swiftbar is off, and the notify.command hook either way. The baseline
 // moves on even with nothing to notify through, so turning SwiftBar's back on replays
 // nothing.
-func notifyChanges(ctx context.Context, e env, cfg config.Config, prs []model.PR, now, fetchedAt time.Time, plugin, gh string) {
+func notifyChanges(ctx context.Context, e env, cfg config.Config, prs []model.PR, now, fetchedAt time.Time, menu swiftbar.Menu) {
 	if e.cacheDir == "" {
 		return
 	}
@@ -397,16 +406,17 @@ func notifyChanges(ctx context.Context, e env, cfg config.Config, prs []model.PR
 	if !ok {
 		return
 	}
-	deliver(ctx, e, cfg, notify.Diff(prev.PRs, rows), plugin, gh)
+	deliver(ctx, e, cfg, notify.Diff(prev.PRs, rows), menu)
 }
 
 // deliver sends the events notify.events enables through SwiftBar (or AppleScript),
-// unless notify.swiftbar is off, and the notify.command hook either way.
-func deliver(ctx context.Context, e env, cfg config.Config, events []notify.Event, plugin, gh string) {
+// unless notify.swiftbar is off, and the notify.command hook either way. A click opens
+// what the menu's clicks open, with its plugin, gh and config file.
+func deliver(ctx context.Context, e env, cfg config.Config, events []notify.Event, menu swiftbar.Menu) {
 	n := notify.New(cfg.Notify, nil, nil)
 	for _, ev := range n.Enabled(events) {
 		if cfg.Notify.Swiftbar {
-			if err := e.start(swiftbar.NotificationArgv(plugin, gh, ev)); err != nil {
+			if err := e.start(swiftbar.NotificationArgv(menu.Plugin, menu.GH, menu.Config, ev)); err != nil {
 				writef(e.stderr, "notification: %v\n", err)
 			}
 		}

@@ -6,6 +6,9 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+- A menu-bar plugin installed with `--config` (or `$GH_KOTLIN_PRS_CONFIG`) now opens the interactive view, and runs
+  "Re-request review", on that config from its menu and its notifications. The terminal those clicks open doesn't get
+  the plugin's environment, so they used the default config, which may watch another repository.
 - With ⌥, a PR's row in the menu-bar plugin reads "Open #N on GitHub", which it does; the alternate had the row's own
   text, so nothing hinted at it.
 - A release branch's PR lists its quality gate first under Runs, in the menu-bar plugin's submenu, `show` and the
