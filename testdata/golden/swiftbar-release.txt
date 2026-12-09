@@ -1,7 +1,5 @@
 4 | sfimage=arrow.triangle.pull
 ---
-Your move: 4 ∙ updated 1m ago
----
 Mine (5) | font=Menlo-Bold size=12
 ❯  #904    Example change          DR -  SM -  1/1 ✓ | font=Menlo size=12 trim=false emojize=false symbolize=false bash=exec param1=gh param2=kotlin-prs param3=--pr param4=904 terminal=true
 --Example change | color=gray trim=false emojize=false symbolize=false
@@ -155,5 +153,6 @@ Merged in the last 24h (1) | font=Menlo-Bold size=12 href=.
 ----Copy branch | bash="/Users/alice_user/Library/Application Support/SwiftBar/Plugins/kotlin-prs.2m.sh" param1=copy param2=rrr/2.5.0/topic/example-907 terminal=false
 --Open #907 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/907
 ---
+Fetched 1m ago | color=gray
 Refresh now | bash="/Users/alice_user/Library/Application Support/SwiftBar/Plugins/kotlin-prs.2m.sh" param1=refresh terminal=false refresh=true
 Open the interactive view | bash=exec param1=gh param2=kotlin-prs terminal=true

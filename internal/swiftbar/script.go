@@ -12,7 +12,7 @@ import (
 // ScriptFormat is the version of the plugin script's text, which the script exports as
 // GH_KOTLIN_PRS_SCRIPT for the menu to see (none was format 1, v0.4.0 to v0.5.2). Bump it
 // on any change to the script's text: the menu then offers `swiftbar update`.
-const ScriptFormat = 2
+const ScriptFormat = 3
 
 // ScriptOptions are what the plugin script bakes in: SwiftBar runs it with a bare
 // environment, so it needs absolute paths.
@@ -31,7 +31,9 @@ type ScriptOptions struct {
 func Script(o ScriptOptions) string {
 	var b strings.Builder
 	// SwiftBar's plugin details show the xbar tags; the schedule is the file name's. No
-	// version: it would go stale with every upgrade of the extension.
+	// version: it would go stale with every upgrade of the extension. SwiftBar's own
+	// "Updated … ago" goes: it says when the script last ran, which read like a second age of
+	// the data beside the menu's own.
 	b.WriteString(`#!/bin/bash
 # <xbar.title>gh kotlin-prs</xbar.title>
 # <xbar.author>dimonchik0036</xbar.author>
@@ -41,6 +43,7 @@ func Script(o ScriptOptions) string {
 # <xbar.about>https://github.com/dimonchik0036/gh-kotlin-prs</xbar.about>
 # <swiftbar.hideRunInTerminal>true</swiftbar.hideRunInTerminal>
 # <swiftbar.hideAbout>true</swiftbar.hideAbout>
+# <swiftbar.hideLastUpdated>true</swiftbar.hideLastUpdated>
 #
 # Written by "gh kotlin-prs swiftbar install"; "gh kotlin-prs swiftbar script" prints it.
 `)

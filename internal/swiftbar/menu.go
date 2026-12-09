@@ -76,8 +76,9 @@ func Render(m Menu) string {
 	var b builder
 	b.title(m)
 	b.line(0, "---", "")
-	b.header(m)
-	b.line(0, "---", "")
+	if b.notices(m) {
+		b.line(0, "---", "")
+	}
 	// Nothing fetched and nothing cached: empty sections would read as an all-clear.
 	if m.Err == nil || !m.FetchedAt.IsZero() {
 		b.sections(m)
@@ -164,27 +165,22 @@ func (b *builder) title(m Menu) {
 	b.line(0, strings.Join(parts, " "), params)
 }
 
-func (b *builder) header(m Menu) {
-	mine := 0
-	for _, pr := range m.PRs {
-		if pr.Next == model.NextMe {
-			mine++
-		}
-	}
-	sep := " " + m.Icons.Separator + " "
+// notices are what needs saying above the sections, false for nothing: why the data is
+// missing or old, a low API budget. No count of my moves: the menu-bar title has it, and a
+// line of it read like the menu's title. The data's age is in the footer, by "Refresh now".
+func (b *builder) notices(m Menu) bool {
+	n := 0
+	line := func(item, params string) { b.line(0, text(item), params); n++ }
 	switch {
 	case m.Err != nil && m.FetchedAt.IsZero():
-		b.line(0, text("Couldn't fetch your PRs: "+firstLine(m.Err)), errorParams(m.Err))
-		return
+		line("Couldn't fetch your PRs: "+firstLine(m.Err), errorParams(m.Err))
 	case m.Err != nil:
-		b.line(0, text("Refresh failed: "+firstLine(m.Err)), errorParams(m.Err))
-		b.line(0, text(fmt.Sprintf("Your move: %d%sdata from %s", mine, sep, model.Ago(m.Now, m.FetchedAt))), "")
-	default:
-		b.line(0, text(fmt.Sprintf("Your move: %d%supdated %s", mine, sep, model.Ago(m.Now, m.FetchedAt))), "")
+		line("Refresh failed: "+firstLine(m.Err), errorParams(m.Err))
 	}
 	if r := m.Rate; r.Limit > 0 && r.Remaining*10 < r.Limit {
-		b.line(0, text(fmt.Sprintf("API budget %d/%d, resets %s", r.Remaining, r.Limit, r.ResetAt.In(m.Now.Location()).Format("15:04"))), "color=orange")
+		line(fmt.Sprintf("API budget %d/%d, resets %s", r.Remaining, r.Limit, r.ResetAt.In(m.Now.Location()).Format("15:04")), "color=orange")
 	}
+	return n > 0
 }
 
 // pr writes a PR's row, its submenu, and the ⌥ alternate that opens it in the browser,
@@ -533,6 +529,10 @@ func cutWords(s string, width int, ellipsis string) string {
 }
 
 func (b *builder) footer(m Menu) {
+	// The data's age, which may be the cache's; after a failed refresh the notice says so.
+	if !m.FetchedAt.IsZero() {
+		b.line(0, "Fetched "+model.Ago(m.Now, m.FetchedAt), "color=gray")
+	}
 	if m.Plugin == "" {
 		b.line(0, "Refresh now", "refresh=true")
 	} else {

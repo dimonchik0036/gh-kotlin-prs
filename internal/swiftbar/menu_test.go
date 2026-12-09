@@ -155,19 +155,32 @@ func TestFailedFirstFetch(t *testing.T) {
 	}
 }
 
-// A failed refresh shows the last data, how old it is, and why; a low budget shows too.
-func TestHeader(t *testing.T) {
+// A failed refresh shows the last data and why, above the sections, the footer how old the
+// data is; a low budget shows too. Nothing to say, the menu starts with the sections: no
+// count of my moves, which the menu-bar title has.
+func TestNotices(t *testing.T) {
 	m := fixtureMenu(t)
+	if out := Render(m); !strings.HasPrefix(out, "2 | sfimage=arrow.triangle.pull sfconfig="+failedIcon+"\n---\nMine (3) | ") ||
+		!strings.Contains(out, "\n---\nFetched 1m ago | color=gray\nRefresh now | ") || strings.Contains(out, "Your move:") {
+		t.Errorf("nothing to say:\n%s", out)
+	}
 	m.Err, m.FetchedAt = errors.New("HTTP 502\nmore"), m.Now.Add(-14*time.Minute)
 	m.Rate = github.RateLimit{Limit: 5000, Remaining: 312, ResetAt: time.Date(2026, 10, 1, 18, 0, 0, 0, time.UTC)}
 	out := Render(m)
 	for _, want := range []string{
-		"\nRefresh failed: HTTP 502 | color=red\nYour move: 2 ∙ data from 14m ago\n",
-		"\nAPI budget 312/5000, resets " + m.Rate.ResetAt.In(m.Now.Location()).Format("15:04") + " | color=orange\n",
+		"\n---\nRefresh failed: HTTP 502 | color=red\n" +
+			"API budget 312/5000, resets " + m.Rate.ResetAt.In(m.Now.Location()).Format("15:04") + " | color=orange\n---\nMine (3) | ",
+		"\n---\nFetched 14m ago | color=gray\nRefresh now | ",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("lacks %q:\n%s", want, out)
 		}
+	}
+	// A low budget alone, after a live fetch, sits between separators too.
+	m.Err, m.FetchedAt = nil, m.Now.Add(-time.Minute)
+	if out := Render(m); !strings.Contains(out, "\n---\nAPI budget 312/5000, resets "+m.Rate.ResetAt.In(m.Now.Location()).Format("15:04")+
+		" | color=orange\n---\nMine (3) | ") {
+		t.Errorf("a low budget alone:\n%s", out)
 	}
 	m.Rate.Remaining = 4000
 	if strings.Contains(Render(m), "API budget") {

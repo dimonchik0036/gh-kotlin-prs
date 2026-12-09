@@ -6,6 +6,11 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+- The menu-bar plugin's menu starts with its sections, after a notice when there's something to say: the "Your move:
+  2 ∙ updated 1m ago" header, which read like the menu's title, is gone. The number is the menu bar's, and how old the
+  data is shows above "Refresh now", "Fetched 1m ago". The plugin script hides SwiftBar's own "Updated … ago" line,
+  which said when the script last ran and disagreed with it; the menu offers "Update the menu-bar script" for the new
+  script.
 - In the menu-bar plugin, a click on the gray "+2 reviews not waiting on you (in the interactive view, a)" opens the
   interactive view with them shown; it did nothing.
 - A menu-bar plugin installed with `--config` (or `$GH_KOTLIN_PRS_CONFIG`) now opens the interactive view, and runs
