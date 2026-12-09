@@ -1,6 +1,7 @@
 // Package swiftbar is the menu-bar plugin: the menu SwiftBar shows (Render), the plugin
-// script it runs (Script), and the plugin's notifications. Every click runs the plugin
-// script, which opens the interactive view; nothing in the menu posts anything.
+// script it runs (Script), and the plugin's notifications. A click opens the interactive
+// view in a terminal tab, a page in the browser, or runs the plugin script to copy or
+// refresh; nothing in the menu posts anything.
 package swiftbar
 
 import (
@@ -64,6 +65,9 @@ type Menu struct {
 	Plugin string
 	// GH is gh's path for the clicks that open the interactive view ("gh" when empty).
 	GH string
+	// Config is the config file the plugin runs with ("" for the default), which those
+	// clicks pass on: the terminal they open doesn't have the plugin script's environment.
+	Config string
 	// ScriptFormat is the running plugin script's (GH_KOTLIN_PRS_SCRIPT, 1 without it);
 	// 0 when unknown. An older one than ScriptFormat gets an item to update it. A future
 	// incompatible format would also gate which items the binary emits for old scripts;
@@ -416,9 +420,20 @@ func (m Menu) open(number int, command string) string {
 	return m.exec(openWords(m.GH, number, command))
 }
 
-// exec runs words in the terminal of SwiftBar's settings, as open does.
+// exec runs words, a gh kotlin-prs command, in the terminal of SwiftBar's settings, as
+// open does, with the plugin's config file.
 func (m Menu) exec(words []string) string {
-	return bashParams(words) + " terminal=true"
+	return bashParams(append(words, configArgs(m.Config)...)) + " terminal=true"
+}
+
+// configArgs pass a config file on to a gh kotlin-prs command that a click types into a
+// terminal ("" for the default, which needs none), as it is: SwiftBar 2.1.1 shell-quotes
+// an argument that needs it.
+func configArgs(config string) []string {
+	if config == "" {
+		return nil
+	}
+	return []string{"--config", config}
 }
 
 // bashParams are an item's bash and params for words.

@@ -238,7 +238,7 @@ is the item that does it: "Re-request review from …" runs `run <number> reques
 instead; hovering a row says both.
 
 They open in the terminal chosen in SwiftBar's Settings → Advanced → Terminal (Terminal, iTerm or Ghostty), in a new
-tab that closes when you quit the interactive view.
+tab that closes when you quit the interactive view, with the plugin's config file when it has one of its own.
 
 SwiftBar runs the plugin every `--interval` (30s, the file name says it), and a run answers from the cache while it's
 younger than `--max-age` (3m, at least the interval): the runs are cheap, and since the cache is shared, a run picks up

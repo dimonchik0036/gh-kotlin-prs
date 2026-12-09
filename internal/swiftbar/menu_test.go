@@ -342,6 +342,43 @@ func TestHiddenLine(t *testing.T) {
 	}
 }
 
+// Every click that opens a terminal passes on the plugin's config file, as it is (SwiftBar
+// quotes it for the shell); the update runs on the script's own.
+func TestConfigInClicks(t *testing.T) {
+	m := fixtureMenu(t)
+	m.Config, m.ScriptFormat = "/Users/alice_user/my config.yml", 1
+	pr := model.PR{Number: 7, Title: "Example change", URL: "https://example.org/pull/7", Author: m.Viewer, Section: model.SectionMine,
+		Next: model.NextMe, LastPush: time.Unix(2000, 0),
+		CodeOwners: model.CodeOwnersStatus{State: model.CodeOwnersMissing, Rules: []model.CodeOwnerRule{
+			{Paths: []string{"/analysis/"}, Mark: model.MarkReRequest, Assignees: []model.Assignee{{Login: "bob_user"}},
+				Owners: []model.Owner{{Login: "bob_user"}}}}},
+		Reviewers: []model.Reviewer{{Login: "bob_user", State: model.ReviewerCommented, ReRequest: true}},
+		DryRun:    model.Run{Kind: model.DryRun, State: model.RunNone}, SafeMerge: model.Run{Kind: model.SafeMerge, State: model.RunNone}}
+	m.PRs = append(m.PRs, pr)
+	out := Render(m)
+	withConfig := ` param5=--config param6="/Users/alice_user/my config.yml"`
+	for _, want := range []string{
+		"\n--Details in the interactive view | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=7" + withConfig + " terminal=true\n",
+		"--/dry-run⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=7 param5=--post param6=dry-run param7=--config " +
+			`param8="/Users/alice_user/my config.yml" terminal=true `,
+		"--  Re-request review from bob_user⋯ | trim=false bash=gh param1=kotlin-prs param2=run param3=7 param4=request-review" + withConfig + " terminal=true ",
+		"\nShow 3 more in the interactive view | bash=exec param1=gh param2=kotlin-prs param3=--all param4=--config " +
+			`param5="/Users/alice_user/my config.yml" terminal=true tooltip=`,
+		"\nOpen the interactive view | bash=exec param1=gh param2=kotlin-prs param3=--config " + `param4="/Users/alice_user/my config.yml" terminal=true` + "\n",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("lacks %q:\n%s", want, out)
+		}
+	}
+	if !strings.Contains(out, "\nUpdate the menu-bar script | bash=gh param1=kotlin-prs param2=swiftbar param3=update param4=--dir ") || strings.Count(out, "--config") < 10 {
+		t.Errorf("the update item, or too few clicks with the config:\n%s", out)
+	}
+	m.Config = ""
+	if out := Render(m); strings.Contains(out, "--config") {
+		t.Errorf("the default config passed on:\n%s", out)
+	}
+}
+
 // Anything SwiftBar would parse in a title is neutralized.
 func TestEscaping(t *testing.T) {
 	m := Menu{Icons: render.Unicode, Sections: allSections, Viewer: "me", Plugin: plugin, PRs: []model.PR{{

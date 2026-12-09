@@ -80,9 +80,9 @@ func SaveBaseline(dir string, b Baseline) error {
 
 // NotificationArgv is how a plugin run shows an event: through SwiftBar when it runs the
 // plugin, else through AppleScript. SwiftBar's notification opens the interactive view on
-// the event's PR on a click, with gh ("gh" when empty), as the menu's items do; an event
-// about no PR opens its page.
-func NotificationArgv(plugin, gh string, e notify.Event) []string {
+// the event's PR on a click, with gh ("gh" when empty) and the config file ("" for the
+// default), as the menu's items do; an event about no PR opens its page.
+func NotificationArgv(plugin, gh, config string, e notify.Event) []string {
 	if plugin == "" {
 		script := fmt.Sprintf("display notification %s with title %s", appleString(e.Body), appleString(e.Title))
 		return []string{"osascript", "-e", script}
@@ -105,7 +105,7 @@ func NotificationArgv(plugin, gh string, e notify.Event) []string {
 	}
 	switch {
 	case e.Number != 0:
-		for i, w := range openWords(gh, e.Number, "") {
+		for i, w := range append(openWords(gh, e.Number, ""), configArgs(config)...) {
 			if i == 0 {
 				add("bash", w)
 			} else {

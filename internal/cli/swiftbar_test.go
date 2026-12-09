@@ -46,6 +46,69 @@ func TestSwiftbarMenu(t *testing.T) {
 	}
 }
 
+// The menu's clicks pass on the config file the plugin runs with, as an absolute path: the
+// terminal they open has neither the plugin script's environment nor its directory.
+func TestSwiftbarClicksPassConfig(t *testing.T) {
+	e, out, errOut := swiftbarEnv(t, &fakeClient{t: t}, "")
+	path := filepath.Join(t.TempDir(), "my config.yml")
+	if err := os.WriteFile(path, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cwd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rel, err := filepath.Rel(cwd, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := run(context.Background(), []string{"--config", rel, "list", "--format", "swiftbar"}, e); got != exitOK {
+		t.Fatalf("exit %d, stderr %q", got, errOut.String())
+	}
+	if want := "--Details in the interactive view | bash=exec param1=/opt/homebrew/bin/gh param2=kotlin-prs param3=--pr param4=90006 " +
+		`param5=--config param6="` + path + `" terminal=true`; !strings.Contains(out.String(), want) {
+		t.Errorf("the menu lacks %q:\n%s", want, out.String())
+	}
+}
+
+// A notification's click passes on the config file $GH_KOTLIN_PRS_CONFIG names, the one
+// the installed script exports, as the menu's clicks do.
+func TestSwiftbarNotificationsPassConfig(t *testing.T) {
+	e, _, errOut := swiftbarEnv(t, &fakeClient{t: t}, "")
+	path := filepath.Join(t.TempDir(), "my config.yml")
+	if err := os.WriteFile(path, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	e.configPath, e.configFrom = path, "$"+configEnv
+	clock := now
+	e.now = func() time.Time { return clock }
+	var started [][]string
+	e.start = func(argv []string) error { started = append(started, argv); return nil }
+	menu := func() {
+		t.Helper()
+		if got := run(context.Background(), []string{"list", "--format", "swiftbar"}, e); got != exitOK {
+			t.Fatalf("exit %d, stderr %q", got, errOut.String())
+		}
+	}
+	menu()
+	// Before, #90006's dry-run was still running; the next live run notifies its failure.
+	b, _ := swiftbar.LoadBaseline(e.cacheDir)
+	for i := range b.PRs {
+		if b.PRs[i].Number == 90006 {
+			b.PRs[i].DryRun.State, b.PRs[i].Next = model.RunRunning, model.NextCI
+		}
+	}
+	if err := swiftbar.SaveBaseline(e.cacheDir, b); err != nil {
+		t.Fatal(err)
+	}
+	clock = clock.Add(time.Minute)
+	menu()
+	want := "&param4=90006&param5=--config&param6=" + strings.ReplaceAll(url.QueryEscape(path), "+", "%20") + "&terminal=true"
+	if len(started) != 1 || !strings.Contains(started[0][2], want) {
+		t.Errorf("notified %q, want a click with %q", started, want)
+	}
+}
+
 // What went wrong shows in the menu, with the last cached data; the plugin exits 0.
 func TestSwiftbarErrors(t *testing.T) {
 	e, out, _ := swiftbarEnv(t, nil, "")
