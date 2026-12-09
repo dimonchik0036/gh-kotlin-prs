@@ -472,7 +472,7 @@ func TestSwiftbarUpdateRefuses(t *testing.T) {
 // An older plugin script than this binary writes gets an item to update it, run in the
 // background on its folder; a current or newer one (a downgraded binary) doesn't.
 func TestSwiftbarUpdateItem(t *testing.T) {
-	const item = "\nUpdate the plugin script | bash=/opt/homebrew/bin/gh param1=kotlin-prs param2=swiftbar param3=update " +
+	const item = "\nUpdate the menu-bar script | bash=/opt/homebrew/bin/gh param1=kotlin-prs param2=swiftbar param3=update " +
 		"param4=--dir param5=/Users/alice_user/Plugins terminal=false refresh=true\n"
 	for format, shown := range map[string]bool{"": true, "1": true, "2": false, "3": false} {
 		e, out, errOut := swiftbarEnv(t, &fakeClient{t: t}, "")
@@ -486,7 +486,7 @@ func TestSwiftbarUpdateItem(t *testing.T) {
 		if got := run(context.Background(), []string{"list", "--format", "swiftbar"}, e); got != exitOK {
 			t.Fatalf("exit %d, stderr %q", got, errOut.String())
 		}
-		if strings.Contains(out.String(), item) != shown || strings.Count(out.String(), "Update the plugin script") > 1 {
+		if strings.Contains(out.String(), item) != shown || strings.Count(out.String(), "Update the menu-bar script") > 1 {
 			t.Errorf("format %q: shown %v, want %v:\n%s", format, !shown, shown, out.String())
 		}
 	}

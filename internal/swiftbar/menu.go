@@ -447,7 +447,7 @@ func (b *builder) footer(m Menu) {
 		b.line(0, "Open the interactive view", m.open(0, ""))
 	}
 	if m.ScriptFormat > 0 && m.ScriptFormat < ScriptFormat {
-		b.line(0, "Update the plugin script", m.updateAction())
+		b.line(0, "Update the menu-bar script", m.updateAction())
 	}
 	if u := m.Update; u != nil {
 		b.release(m, *u)
@@ -469,7 +469,7 @@ func (b *builder) release(m Menu, u update.Info) {
 		if gh == "" {
 			gh = "gh"
 		}
-		b.line(0, text("Upgrade to "+u.Latest), bashParams([]string{gh, "extension", "upgrade", "kotlin-prs"})+
+		b.line(0, text("Upgrade gh kotlin-prs to "+u.Latest), bashParams([]string{gh, "extension", "upgrade", "kotlin-prs"})+
 			" terminal=true refresh=true tooltip="+param("you have "+u.Current+"; runs "+update.Upgrade+" in the terminal"))
 		b.line(0, text("What's new in "+u.Latest), notes)
 	case update.InstallPinned:
