@@ -472,9 +472,18 @@ func TestBuildLinkQualityGate(t *testing.T) {
 	}
 }
 
-// While super approvers decide the code owners, the details' heading says so. The fixtures
-// have no such PR: a copy of them gets the bot's line above #90006's table.
+// While super approvers decide the code owners, the details' heading says so.
 func TestDetailSuperApprovers(t *testing.T) {
+	h := newHarnessOn(t, superApproversFixtures(t), nil)
+	h.start()
+	h.keys("enter")
+	h.contains("#90006", "Code owners (super approvers): 1 rule needs approval")
+}
+
+// superApproversFixtures are the fixtures with super approvers deciding #90006's code
+// owners, which none of them has: a copy gets the bot's line above its table.
+func superApproversFixtures(t *testing.T) string {
+	t.Helper()
 	dir := t.TempDir()
 	files, err := filepath.Glob("../../testdata/raw/*.json")
 	if err != nil || len(files) == 0 {
@@ -497,10 +506,7 @@ func TestDetailSuperApprovers(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	h := newHarnessOn(t, dir, nil)
-	h.start()
-	h.keys("enter")
-	h.contains("#90006", "Code owners (super approvers): 1 rule needs approval")
+	return dir
 }
 
 // A merged row comes from the search; its detail fetches the PR in full.
@@ -653,7 +659,9 @@ func TestCustomKeys(t *testing.T) {
 		t.Errorf("%d fetches, status bar %q", h.fetches, h.statusBar())
 	}
 	h.keys("?")
-	h.contains("e / F5", "c                copy its URL", "down / n")
+	h.contains("c                copy its URL", "down / n")
+	h.keys("down", "down", "down", "down") // the help scrolls
+	h.contains("e / F5")
 }
 
 // Update scrolls the list to keep the selection, and its section's title on its first

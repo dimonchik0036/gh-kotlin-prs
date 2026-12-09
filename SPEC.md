@@ -489,10 +489,10 @@ gh kotlin-prs open <number>        # browser
   next/previous section, `a` toggle `--all`,
   `?` help with the symbol legend (scrollable), `q` quit; `ctrl+c` always quits. The commands of §8, in the list and
   in the details: `D` dry-run, `R` dry-run --retry, `M` safe-merge, `C` cancel-coordinator, `F` fixup, `O` codeowners,
-  `T` test-public, and `x` for a menu of the ones that can be posted now; `A` requests a review (§8). Config `keys` rebinds them by action
+  `T` test-public, `V` review, `S` request-super-approvers, `U` cancel-super-approvers, and `x` for a menu of the ones that can be posted now; `A` requests a review (§8). Config `keys` rebinds them by action
   (`config.Actions`: up, down, first, last, pageUp, pageDown, nextSection, previousSection, details, back, filter, all,
   open, build, copy, copyBranch, actions, dryRun, dryRunRetry, safeMerge, cancelCoordinator, fixup, codeowners,
-  testPublic, requestReview, refresh, help, quit): a key or a list replaces that action's keys. An unknown action, an action without keys, or a key bound twice is a config error.
+  testPublic, review, requestSuperApprovers, cancelSuperApprovers, requestReview, refresh, help, quit): a key or a list replaces that action's keys. An unknown action, an action without keys, or a key bound twice is a config error.
   Inside the filter, enter and esc are fixed.
 - **Refresh:** in the background every `refresh` (3m) and on `r`. The UI never blocks while a fetch runs; a spinner
   shows it. One fetch at a time: `r` during a refresh only notes "already refreshing", and the timer waits for it. `r`
@@ -519,8 +519,11 @@ gh kotlin-prs open <number>        # browser
   | `fixup` | `/fixup` | squashes `fixup!` commits into their targets and force-pushes the branch, no checks |
   | `codeowners` | `/codeowners` | re-runs the code-owners check and refreshes its table comment |
   | `test-public` | `/test-public` | runs the public Aggregate on the PR's head without rebasing; on a release branch, its Aggregate (§3) |
+  | `review` | `/review` | another bot (Kodee) runs the auto code review and answers in a comment, which may take 15 minutes or more; JetBrains organization members only; nothing tracks it here |
+  | `request-super-approvers` | `/request-super-approvers` | the code owners come from `SUPER_CODEOWNERS` where it has rules (JetBrains members only) |
+  | `cancel-super-approvers` | `/cancel-super-approvers` | the code owners come from `CODEOWNERS` again |
 
-  Not in scope: `/safe-squash-merge`, `/cherry-pick`, `/test-private`, `/review`, and `/safe-merge`'s `--fixup=false`: they need extra input or report differently.
+  Not in scope: `/safe-squash-merge`, `/cherry-pick`, `/test-private`, and `/safe-merge`'s `--fixup=false`: they need extra input or report differently.
 - Checked before posting (`actions.Check`), each refusal with its reason:
   - only on your own PRs, open (not merged, not closed);
   - a dry-run or safe-merge never on a release branch (§3): the bot rejects them there ("#N merges into the release
@@ -537,6 +540,9 @@ gh kotlin-prs open <number>        # browser
     its build may still run (a later run's "A Coordinator build is already in progress" says so), and the bot
     takes a cancel with nothing to cancel;
   - `/codeowners` only while its check is missing or failing;
+  - `/request-super-approvers` and `/cancel-super-approvers` never on a release branch (the bot rejects them there), the
+    request only while the code owners are the regular ones, the cancel only while they're the super approvers (§3's
+    line above the table); `/review` on any of your open PRs;
   - `/test-public` anywhere; on a release branch neither while a test-public is requested or accepted nor while its
     Aggregate runs ("Aggregate (2.5.0) (2.5.0) is already running on #N"). Elsewhere nothing tracks it, so only the
     TUI's "just posted" guard stops a second one.

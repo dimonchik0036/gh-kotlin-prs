@@ -594,7 +594,9 @@ func TestCodeOwnerGroups(t *testing.T) {
 	// While /request-super-approvers is in effect, the heading says so.
 	m.PRs[0].CodeOwners = model.CodeOwnersStatus{State: model.CodeOwnersMissing, SuperApprovers: true,
 		Rules: []model.CodeOwnerRule{{Paths: []string{"/analysis/"}, Mark: model.MarkNoReview, Assignees: []model.Assignee{{Login: "dave_user"}}}}}
-	if out := Render(m); !strings.Contains(out, "\n--Code owners (super approvers): 1 rule needs approval | color=gray\n--  ✗ dave_user: /analysis/ | ") {
+	if out := Render(m); !strings.Contains(out, "\n--Code owners (super approvers): 1 rule needs approval | color=gray\n--  ✗ dave_user: /analysis/ | ") ||
+		!strings.Contains(out, "\n--/cancel-super-approvers⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=7 param5=--post "+
+			"param6=cancel-super-approvers terminal=true ") || strings.Contains(out, "/request-super-approvers⋯") {
 		t.Errorf("super approvers:\n%s", out)
 	}
 	m.PRs[0].CodeOwners = model.CodeOwnersStatus{State: model.CodeOwnersMissing}

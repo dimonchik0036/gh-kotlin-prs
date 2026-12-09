@@ -64,6 +64,7 @@ func TestRefusals(t *testing.T) {
 	for key, want := range map[string]string{
 		"M": "not posted: #90006 isn't approved: code owners missing",
 		"C": "not posted: no dry-run or safe-merge is requested or running on #90006",
+		"U": "not posted: super approvers don't decide the code owners of #90006",
 	} {
 		h.keys(key)
 		if h.m.confirm != nil || !strings.Contains(h.statusBar(), want) {
@@ -81,6 +82,40 @@ func TestRefusals(t *testing.T) {
 	}
 	if len(h.posted) != 0 {
 		t.Errorf("posted %q", h.posted)
+	}
+}
+
+// V and S ask to post /review and /request-super-approvers, as the other commands' keys do.
+func TestReviewAndSuperApproverKeys(t *testing.T) {
+	for key, cmd := range map[string]actions.Command{"V": actions.Review, "S": actions.RequestSuperApprovers} {
+		h := newHarness(t, nil)
+		h.start()
+		h.keys(key)
+		if h.m.confirm == nil || h.m.confirm.cmd != cmd || !strings.Contains(h.statusBar(), "Post "+cmd.Text+" to #90006") {
+			t.Fatalf("%s: confirm %+v, status bar %q", key, h.m.confirm, h.statusBar())
+		}
+		h.keys("y")
+		if want := []string{"#90006 " + cmd.Text}; !slices.Equal(h.posted, want) {
+			t.Errorf("%s: posted %q, want %q", key, h.posted, want)
+		}
+	}
+}
+
+// U asks to post /cancel-super-approvers while super approvers decide the code owners; the
+// menu then offers it and not the request.
+func TestCancelSuperApproversKey(t *testing.T) {
+	h := newHarnessOn(t, superApproversFixtures(t), nil)
+	h.start()
+	h.keys("x")
+	h.contains("U   /cancel-super-approvers")
+	h.lacks("/request-super-approvers")
+	h.keys("esc", "U")
+	if h.m.confirm == nil || h.m.confirm.cmd != actions.CancelSuperApprovers {
+		t.Fatalf("U: confirm %+v, status bar %q", h.m.confirm, h.statusBar())
+	}
+	h.keys("y")
+	if want := []string{"#90006 /cancel-super-approvers"}; !slices.Equal(h.posted, want) {
+		t.Errorf("posted %q, want %q", h.posted, want)
 	}
 }
 

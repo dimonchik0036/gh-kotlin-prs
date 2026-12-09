@@ -324,7 +324,9 @@ func TestMenuRequestReview(t *testing.T) {
 	h := newHarness(t, nil)
 	h.start()
 	h.keys("x")
-	h.contains("O   /codeowners       re-run", "A   request review…   pick code owners to request a review from")
+	h.contains("O   /codeowners               re-run", "V   /review                   run the auto code review",
+		"S   /request-super-approvers  take the code owners from SUPER_CODEOWNERS",
+		"A   request review…           pick code owners to request a review from")
 	h.keys("A")
 	if h.m.menu != nil || h.m.picker == nil {
 		t.Fatalf("A in the menu: menu %v, picker %v", h.m.menu != nil, h.m.picker != nil)

@@ -35,38 +35,38 @@ func TestCheck(t *testing.T) {
 		available []string
 		reason    string // of a refused /dry-run, or of /safe-merge when dry-run is available
 	}{
-		{"ready", func(*model.PR) {}, []string{"dry-run", "dry-run-retry", "safe-merge", "fixup", "test-public"}, ""},
+		{"ready", func(*model.PR) {}, []string{"dry-run", "dry-run-retry", "safe-merge", "fixup", "test-public", "review", "request-super-approvers"}, ""},
 		{"not mine", func(pr *model.PR) { pr.Author = "bob_user" }, nil, "#7 isn't yours (by bob_user)"},
 		{"merged", func(pr *model.PR) { pr.MergedAt = time.Unix(1, 0) }, nil, "#7 is merged"},
 		{"closed", func(pr *model.PR) { pr.Closed = true }, nil, "#7 is closed"},
-		{"draft", func(pr *model.PR) { pr.Draft = true }, []string{"dry-run", "dry-run-retry", "fixup", "test-public"}, "#7 is a draft"},
+		{"draft", func(pr *model.PR) { pr.Draft = true }, []string{"dry-run", "dry-run-retry", "fixup", "test-public", "review", "request-super-approvers"}, "#7 is a draft"},
 		{"a draft with a dry-run running", func(pr *model.PR) { pr.Draft, pr.DryRun.State = true, model.RunRunning },
-			[]string{"cancel-coordinator", "fixup", "test-public"}, "a dry-run is already running on #7"},
+			[]string{"cancel-coordinator", "fixup", "test-public", "review", "request-super-approvers"}, "a dry-run is already running on #7"},
 		{"a draft with code owners missing", func(pr *model.PR) {
 			pr.Draft, pr.CodeOwners = true, model.CodeOwnersStatus{State: model.CodeOwnersMissing, Check: "FAILURE"}
-		}, []string{"dry-run", "dry-run-retry", "fixup", "codeowners", "test-public"}, "#7 is a draft"},
+		}, []string{"dry-run", "dry-run-retry", "fixup", "codeowners", "test-public", "review", "request-super-approvers"}, "#7 is a draft"},
 		{"a dry-run running", func(pr *model.PR) { pr.DryRun.State = model.RunRunning },
-			[]string{"cancel-coordinator", "fixup", "test-public"}, "a dry-run is already running on #7"},
+			[]string{"cancel-coordinator", "fixup", "test-public", "review", "request-super-approvers"}, "a dry-run is already running on #7"},
 		{"a safe-merge requested", func(pr *model.PR) { pr.SafeMerge.State = model.RunRequested },
-			[]string{"cancel-coordinator", "fixup", "test-public"}, "a safe-merge is already requested on #7"},
+			[]string{"cancel-coordinator", "fixup", "test-public", "review", "request-super-approvers"}, "a safe-merge is already requested on #7"},
 		{"accepted", func(pr *model.PR) { pr.DryRun.State = model.RunAccepted },
-			[]string{"cancel-coordinator", "fixup", "test-public"}, "a dry-run is already accepted on #7"},
+			[]string{"cancel-coordinator", "fixup", "test-public", "review", "request-super-approvers"}, "a dry-run is already accepted on #7"},
 		{"requested without a response", func(pr *model.PR) { pr.DryRun.State, pr.DryRun.NoResponse = model.RunRequested, true },
-			[]string{"dry-run", "dry-run-retry", "safe-merge", "cancel-coordinator", "fixup", "test-public"}, ""},
+			[]string{"dry-run", "dry-run-retry", "safe-merge", "cancel-coordinator", "fixup", "test-public", "review", "request-super-approvers"}, ""},
 		{"accepted without a response", func(pr *model.PR) { pr.DryRun.State, pr.DryRun.NoResponse = model.RunAccepted, true },
-			[]string{"dry-run", "dry-run-retry", "safe-merge", "cancel-coordinator", "fixup", "test-public"}, ""},
+			[]string{"dry-run", "dry-run-retry", "safe-merge", "cancel-coordinator", "fixup", "test-public", "review", "request-super-approvers"}, ""},
 		{"no approval", func(pr *model.PR) { pr.Approvals = 0 },
-			[]string{"dry-run", "dry-run-retry", "fixup", "test-public"}, "#7 isn't approved: no approval yet"},
+			[]string{"dry-run", "dry-run-retry", "fixup", "test-public", "review", "request-super-approvers"}, "#7 isn't approved: no approval yet"},
 		{"code owners missing", func(pr *model.PR) {
 			pr.CodeOwners = model.CodeOwnersStatus{State: model.CodeOwnersMissing, Check: "FAILURE"}
 		},
-			[]string{"dry-run", "dry-run-retry", "fixup", "codeowners", "test-public"}, "#7 isn't approved: code owners missing"},
+			[]string{"dry-run", "dry-run-retry", "fixup", "codeowners", "test-public", "review", "request-super-approvers"}, "#7 isn't approved: code owners missing"},
 		{"conflicts", func(pr *model.PR) { pr.Conflicts = true },
-			[]string{"fixup", "test-public"}, "#7 has conflicts with the base branch; rebase first"},
+			[]string{"fixup", "test-public", "review", "request-super-approvers"}, "#7 has conflicts with the base branch; rebase first"},
 		{"a release branch", func(pr *model.PR) { pr.Release, pr.Base = true, "2.5.0" },
-			[]string{"fixup", "test-public"}, "#7 merges into the release branch 2.5.0, where the bot runs no dry-run"},
+			[]string{"fixup", "test-public", "review"}, "#7 merges into the release branch 2.5.0, where the bot runs no dry-run"},
 		{"no code-owners check", func(pr *model.PR) { pr.CodeOwners = model.CodeOwnersStatus{State: model.CodeOwnersUnknown} },
-			[]string{"dry-run", "dry-run-retry", "fixup", "codeowners", "test-public"}, "#7 isn't approved: code owners missing"},
+			[]string{"dry-run", "dry-run-retry", "fixup", "codeowners", "test-public", "review", "request-super-approvers"}, "#7 isn't approved: code owners missing"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -108,7 +108,8 @@ func TestFind(t *testing.T) {
 	if _, ok := Find("safe-squash-merge"); ok {
 		t.Error("an out-of-scope command")
 	}
-	if got := Names(); got != "dry-run, dry-run-retry, safe-merge, cancel-coordinator, fixup, codeowners, test-public" {
+	if got := Names(); got != "dry-run, dry-run-retry, safe-merge, cancel-coordinator, fixup, codeowners, test-public, review, "+
+		"request-super-approvers, cancel-super-approvers" {
 		t.Errorf("Names() = %s", got)
 	}
 }
@@ -146,6 +147,35 @@ func TestRequested(t *testing.T) {
 }
 
 // /test-public only on a release branch, and not while it or the Aggregate runs.
+// The super approvers' commands: the request while the code owners are the regular ones,
+// the cancel while they're the super approvers, neither on a release branch; /review on
+// any PR of mine that's open.
+func TestCheckSuperApprovers(t *testing.T) {
+	pr := ready()
+	if err := Check(CancelSuperApprovers, pr, me); err == nil || !strings.HasSuffix(err.Error(), ": super approvers don't decide the code owners of #7") {
+		t.Errorf("cancel without the mode: %v", err)
+	}
+	pr.CodeOwners.SuperApprovers = true
+	if err := Check(RequestSuperApprovers, pr, me); err == nil || !strings.HasSuffix(err.Error(), ": super approvers already decide the code owners of #7") {
+		t.Errorf("request in the mode: %v", err)
+	}
+	if got := names(Available(pr, me)); !slices.Contains(got, "cancel-super-approvers") || slices.Contains(got, "request-super-approvers") {
+		t.Errorf("in the mode: %v", got)
+	}
+	pr.Release, pr.Base = true, "2.5.0"
+	for _, c := range []Command{RequestSuperApprovers, CancelSuperApprovers} {
+		if err := Check(c, pr, me); err == nil || !strings.HasSuffix(err.Error(), ": #7 merges into the release branch 2.5.0, where the bot has no super approvers") {
+			t.Errorf("%s on a release branch: %v", c.Name, err)
+		}
+	}
+	if err := Check(Review, pr, me); err != nil {
+		t.Errorf("/review on a release branch: %v", err)
+	}
+	if err := Check(Review, ready(), "bob_user"); err == nil {
+		t.Error("/review on someone else's PR")
+	}
+}
+
 func TestCheckTestPublic(t *testing.T) {
 	release := func(edit func(pr *model.PR)) model.PR {
 		pr := ready()

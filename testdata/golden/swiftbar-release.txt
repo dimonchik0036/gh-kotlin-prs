@@ -22,6 +22,8 @@ Mine (5) | font=Menlo-Bold size=12
 --/safe-merge⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=904 param5=--post param6=safe-merge terminal=true tooltip="run the checks, then rebase-merge into master (fixup! commits are squashed first)"
 --/fixup⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=904 param5=--post param6=fixup terminal=true tooltip="squash fixup! commits into their targets and force-push the branch, without the checks"
 --/test-public⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=904 param5=--post param6=test-public terminal=true tooltip="run the public Aggregate on the PR's head, without rebasing (the release Aggregate on a release branch)"
+--/review⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=904 param5=--post param6=review terminal=true tooltip="run the auto code review"
+--/request-super-approvers⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=904 param5=--post param6=request-super-approvers terminal=true tooltip="take the code owners from SUPER_CODEOWNERS"
 Open #904 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/904
 ❯  #903    [2.5.0] Example change  QG ⟳        0/1 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false bash=exec param1=gh param2=kotlin-prs param3=--pr param4=903 terminal=true
 --[2.5.0] Example change | color=gray trim=false emojize=false symbolize=false
@@ -45,6 +47,7 @@ Open #904 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=fals
 -----
 --/fixup⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=903 param5=--post param6=fixup terminal=true tooltip="squash fixup! commits into their targets and force-push the branch, without the checks"
 --/codeowners⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=903 param5=--post param6=codeowners terminal=true tooltip="re-run the code-owners check and refresh the bot's table"
+--/review⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=903 param5=--post param6=review terminal=true tooltip="run the auto code review"
 --Assign reviewers⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=903 param5=--post param6=request-review terminal=true tooltip="pick the code owners in the interactive view"
 Open #903 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/903
 ❯  #901    [2.5.0] Example change  QG ✗        1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false bash=exec param1=gh param2=kotlin-prs param3=--pr param4=901 terminal=true
@@ -71,6 +74,7 @@ Open #903 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=fals
 --/fixup⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=901 param5=--post param6=fixup terminal=true tooltip="squash fixup! commits into their targets and force-push the branch, without the checks"
 --/codeowners⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=901 param5=--post param6=codeowners terminal=true tooltip="re-run the code-owners check and refresh the bot's table"
 --/test-public⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=901 param5=--post param6=test-public terminal=true tooltip="run the public Aggregate on the PR's head, without rebasing (the release Aggregate on a release branch)"
+--/review⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=901 param5=--post param6=review terminal=true tooltip="run the auto code review"
 Open #901 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/901
 ∙  #909    [2.5.0] Example change  QG ✓        1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false bash=exec param1=gh param2=kotlin-prs param3=--pr param4=909 terminal=true
 --[2.5.0] Example change | color=gray trim=false emojize=false symbolize=false
@@ -94,6 +98,7 @@ Open #901 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=fals
 --/fixup⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=909 param5=--post param6=fixup terminal=true tooltip="squash fixup! commits into their targets and force-push the branch, without the checks"
 --/codeowners⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=909 param5=--post param6=codeowners terminal=true tooltip="re-run the code-owners check and refresh the bot's table"
 --/test-public⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=909 param5=--post param6=test-public terminal=true tooltip="run the public Aggregate on the PR's head, without rebasing (the release Aggregate on a release branch)"
+--/review⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=909 param5=--post param6=review terminal=true tooltip="run the auto code review"
 Open #909 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/909
 ∙  #902    [2.5.0] Example change  QG ✓        1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false bash=exec param1=gh param2=kotlin-prs param3=--pr param4=902 terminal=true
 --[2.5.0] Example change | color=gray trim=false emojize=false symbolize=false
@@ -118,6 +123,7 @@ Open #909 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=fals
 --/fixup⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=902 param5=--post param6=fixup terminal=true tooltip="squash fixup! commits into their targets and force-push the branch, without the checks"
 --/codeowners⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=902 param5=--post param6=codeowners terminal=true tooltip="re-run the code-owners check and refresh the bot's table"
 --/test-public⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=902 param5=--post param6=test-public terminal=true tooltip="run the public Aggregate on the PR's head, without rebasing (the release Aggregate on a release branch)"
+--/review⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=902 param5=--post param6=review terminal=true tooltip="run the auto code review"
 Open #902 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/902
 Review (1) | font=Menlo-Bold size=12
 ❯  #905    [2.5.0] Example change  carol_user  QG ✓    1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false bash=exec param1=gh param2=kotlin-prs param3=--pr param4=905 terminal=true

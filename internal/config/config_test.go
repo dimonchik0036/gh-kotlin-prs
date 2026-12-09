@@ -152,6 +152,8 @@ func TestKeys(t *testing.T) {
 		"keys: [copy]\n":             "keys must map actions to keys",
 		"keys: {copy: \"\"}\n":       `"" is not a key name`,
 		"keys: {copy: c, open: c}\n": `"c" is bound to both open and copy`,
+		// A config older than the review and super approvers' keys must rebind one.
+		"keys: {refresh: U}\n": `"U" is bound to both`,
 	} {
 		if _, err := Parse([]byte(data)); err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%q: %v, want %q", data, err, want)

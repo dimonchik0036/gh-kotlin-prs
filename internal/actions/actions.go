@@ -39,10 +39,17 @@ var (
 		Doc: "re-run the code-owners check and refresh the bot's table"}
 	TestPublic = Command{Name: "test-public", Action: "testPublic", Text: "/test-public",
 		Doc: "run the public Aggregate on the PR's head, without rebasing (the release Aggregate on a release branch)"}
+	Review = Command{Name: "review", Action: "review", Text: "/review",
+		Doc: "run the auto code review"}
+	RequestSuperApprovers = Command{Name: "request-super-approvers", Action: "requestSuperApprovers", Text: "/request-super-approvers",
+		Doc: "take the code owners from SUPER_CODEOWNERS"}
+	CancelSuperApprovers = Command{Name: "cancel-super-approvers", Action: "cancelSuperApprovers", Text: "/cancel-super-approvers",
+		Doc: "take the code owners from CODEOWNERS again"}
 )
 
 // Commands lists every command.
-var Commands = []Command{DryRun, DryRunRetry, SafeMerge, CancelCoordinator, Fixup, CodeOwners, TestPublic}
+var Commands = []Command{DryRun, DryRunRetry, SafeMerge, CancelCoordinator, Fixup, CodeOwners, TestPublic,
+	Review, RequestSuperApprovers, CancelSuperApprovers}
 
 // Find returns the command named name.
 func Find(name string) (Command, bool) {
@@ -90,8 +97,11 @@ func refuse(format string, args ...any) error {
 // isn't a draft and is approved, /cancel-coordinator only while a run is requested or
 // running, even one with no response (its build may still run, and a cancel with nothing
 // to cancel is harmless),
-// /codeowners only while its check is missing or failing, and /test-public, on a release
-// branch, only while neither it nor the Aggregate runs. A request the bot never
+// /codeowners only while its check is missing or failing, /test-public, on a release
+// branch, only while neither it nor the Aggregate runs, and the super approvers' commands
+// never on a release branch (the bot rejects them there), the request while the code
+// owners are the regular ones, the cancel while they're the super approvers. /review
+// anywhere, as the other bot takes it. A request the bot never
 // answered ("no response") doesn't count as running: it may be posted again.
 func Check(c Command, pr model.PR, viewer string) error {
 	if err := CheckOwnOpen(pr, viewer); err != nil {
@@ -122,6 +132,15 @@ func Check(c Command, pr model.PR, viewer string) error {
 	case CodeOwners:
 		if pr.CodeOwners.Check == model.CheckSuccess {
 			return refuse("the code-owners check of #%d is already green", pr.Number)
+		}
+	case RequestSuperApprovers, CancelSuperApprovers:
+		switch {
+		case pr.Release:
+			return refuse("#%d merges into the release branch %s, where the bot has no super approvers", pr.Number, pr.Base)
+		case c == RequestSuperApprovers && pr.CodeOwners.SuperApprovers:
+			return refuse("super approvers already decide the code owners of #%d", pr.Number)
+		case c == CancelSuperApprovers && !pr.CodeOwners.SuperApprovers:
+			return refuse("super approvers don't decide the code owners of #%d", pr.Number)
 		}
 	case TestPublic:
 		if !pr.Release {

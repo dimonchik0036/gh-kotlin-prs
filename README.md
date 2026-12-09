@@ -40,14 +40,15 @@ gh kotlin-prs show <number>   # reviewers, code owners, runs, threads and all re
 
 ```sh
 gh kotlin-prs run 90006 dry-run        # /dry-run; also dry-run-retry, safe-merge, cancel-coordinator, fixup, codeowners,
-                                       # test-public
+                                       # test-public, review, request-super-approvers, cancel-super-approvers
 gh kotlin-prs run 90006 safe-merge --yes
 ```
 
 It refuses what the bot would refuse or what makes no sense now: someone else's PR, a closed one, a second
 dry-run or safe-merge while one is requested or running, a safe-merge on a draft or before approval,
 `cancel-coordinator` with nothing running, `codeowners` while its check is green, a dry-run or safe-merge on a
-release branch, `test-public` while a release branch's Aggregate runs. Without a terminal it needs `--yes`. The interactive view posts the same commands (below).
+release branch, `test-public` while a release branch's Aggregate runs, the super approvers' commands on a release
+branch, a request while they already decide the code owners or a cancel while they don't. Without a terminal it needs `--yes`. The interactive view posts the same commands (below).
 
 `run <number> request-review` requests a review from code owners, only people of the bot's code-owners table, never a
 team, in one request:
@@ -72,7 +73,7 @@ tab           next section      /      filter                  b  open its build
 a             toggle --all      g/G    first / last            y  copy its URL      q  quit
                                                                Y  copy its branch
 x             commands for it: D dry-run, R dry-run --retry, M safe-merge, C cancel-coordinator, F fixup, O codeowners,
-              T test-public
+              T test-public, V review, S request-super-approvers, U cancel-super-approvers
 A             request a review from code owners
 ```
 

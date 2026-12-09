@@ -74,6 +74,57 @@ func TestRunPosts(t *testing.T) {
 	}
 }
 
+// run posts /review and /request-super-approvers as it posts the other commands.
+func TestRunPostsReviewAndSuperApprovers(t *testing.T) {
+	for _, command := range []string{"review", "request-super-approvers"} {
+		e, rest, out, errOut := runEnv(t, false, "")
+		if got := run(context.Background(), []string{"run", "90006", command, "--yes"}, e); got != exitOK {
+			t.Fatalf("%s: exit %d, stderr %q", command, got, errOut.String())
+		}
+		want := `POST repos/JetBrains/kotlin/issues/90006/comments {"body":"/` + command + `"}`
+		if len(rest.posts) != 1 || rest.posts[0] != want || !strings.Contains(out.String(), "\n/"+command+"\n") {
+			t.Errorf("%s: posts %q, output:\n%s", command, rest.posts, out.String())
+		}
+	}
+	// The fixture's code owners are the regular ones: nothing to cancel.
+	e, rest, _, errOut := runEnv(t, false, "")
+	if got := run(context.Background(), []string{"run", "90006", "cancel-super-approvers", "--yes"}, e); got != exitError ||
+		!strings.Contains(errOut.String(), "super approvers don't decide the code owners of #90006") || len(rest.posts) != 0 {
+		t.Errorf("cancel: exit %d, stderr %q, posts %q", got, errOut.String(), rest.posts)
+	}
+	// With the bot's line above the table, super approvers decide them: the cancel posts.
+	e, rest, _, errOut = runEnv(t, false, "")
+	e.newClient = func() (github.Client, string, error) {
+		return &fakeClient{t: t, edit: func(number int, pr map[string]any) {
+			if number == 90006 {
+				addSuperApprovers(pr)
+			}
+		}}, "test-account", nil
+	}
+	if got := run(context.Background(), []string{"run", "90006", "cancel-super-approvers", "--yes"}, e); got != exitOK ||
+		len(rest.posts) != 1 || rest.posts[0] != `POST repos/JetBrains/kotlin/issues/90006/comments {"body":"/cancel-super-approvers"}` {
+		t.Errorf("cancel in the mode: exit %d, stderr %q, posts %q", got, errOut.String(), rest.posts)
+	}
+}
+
+// addSuperApprovers puts the bot's super approvers' line above every code-owners table in
+// a raw PR (its comment and its check's summary).
+func addSuperApprovers(v any) any {
+	switch v := v.(type) {
+	case map[string]any:
+		for k, x := range v {
+			v[k] = addSuperApprovers(x)
+		}
+	case []any:
+		for i, x := range v {
+			v[i] = addSuperApprovers(x)
+		}
+	case string:
+		return strings.Replace(v, "### Code Owners\n\n", "### Code Owners\n\nSuper approvers requested: rules from SUPER_CODEOWNERS take precedence over CODEOWNERS.\n\n", 1)
+	}
+	return v
+}
+
 func TestRunRefuses(t *testing.T) {
 	for _, tt := range []struct {
 		name     string
@@ -167,6 +218,12 @@ func TestStartFlags(t *testing.T) {
 		opts.Start != 90006 || opts.StartCommand == nil || opts.StartCommand.Text != "/dry-run --retry" {
 		t.Errorf("exit %d, stderr %q, start %d %+v", got, errOut.String(), opts.Start, opts.StartCommand)
 	}
+	for _, command := range []string{"review", "request-super-approvers", "cancel-super-approvers"} {
+		if got := run(context.Background(), []string{"--pr", "90006", "--post", command}, e); got != exitOK ||
+			opts.Start != 90006 || opts.StartCommand == nil || opts.StartCommand.Text != "/"+command {
+			t.Errorf("%s: exit %d, stderr %q, start %d %+v", command, got, errOut.String(), opts.Start, opts.StartCommand)
+		}
+	}
 	if got := run(context.Background(), []string{"--pr", "90006", "--post", "request-review"}, e); got != exitOK ||
 		opts.Start != 90006 || opts.StartCommand != nil || !opts.StartReview {
 		t.Errorf("request-review: exit %d, stderr %q, start %d %+v %v", got, errOut.String(), opts.Start, opts.StartCommand, opts.StartReview)
@@ -179,7 +236,8 @@ func TestStartFlags(t *testing.T) {
 		{[]string{"--post", "fixup"}, true, "--post needs --pr"},
 		{[]string{"--post", "request-review"}, true, "--post needs --pr"},
 		{[]string{"--pr", "90006", "--post", "safe-squash-merge"}, true, `unknown command "safe-squash-merge" for --post, want one of dry-run, ` +
-			`dry-run-retry, safe-merge, cancel-coordinator, fixup, codeowners, test-public, request-review`},
+			`dry-run-retry, safe-merge, cancel-coordinator, fixup, codeowners, test-public, review, request-super-approvers, ` +
+			`cancel-super-approvers, request-review`},
 		{[]string{"--pr", "90006"}, false, "the interactive view needs a terminal"},
 		{[]string{"--pr", "-3"}, true, "not a PR number: -3"},
 	} {

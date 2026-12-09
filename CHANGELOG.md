@@ -6,6 +6,11 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+- `/review` (the auto code review), `/request-super-approvers` and `/cancel-super-approvers` can be posted from the
+  interactive view (`x`, or `V`, `S`, `U`), the menu-bar plugin's submenu and `run`. The super approvers' commands
+  aren't offered on a release branch, and only one of the two at a time, by whether super approvers decide the code
+  owners now. A config that binds `V`, `S` or `U` to another action now fails with "key bound to both": rebind
+  one of the two in its `keys`.
 - While a PR's code owners come from `SUPER_CODEOWNERS` (after `/request-super-approvers`), its code-owners heading says
   so: "Code owners (super approvers): 1 rule needs approval" in `show`, the interactive view's details and the
   menu-bar plugin's submenu. The JSON has `"superApprovers": true` under `codeOwners`.
