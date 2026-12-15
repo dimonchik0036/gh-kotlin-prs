@@ -6,6 +6,10 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+## v0.14.0 — 2026-12-15
+
+PR pages in another web UI for GitHub PRs. The JSON output keeps `"version": 1`; `webUrl` is new.
+
 - `prURL` in the config sets where links open a PR's page, for another web UI for GitHub PRs:
   `https://<host>/#/{repo}/pull/{number}`. The `#N` links, `o` and the menu-bar items open it there, and `notify.command`
   gets it as `{url}`; copied links stay GitHub's. The JSON gives that page as `webUrl`.
