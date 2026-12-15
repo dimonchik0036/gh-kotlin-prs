@@ -83,7 +83,7 @@ func (k *Keys) UnmarshalYAML(node *yaml.Node) error {
 			keys = []string{value.Value}
 		case yaml.SequenceNode:
 			if err := value.Decode(&keys); err != nil {
-				return fmt.Errorf("line %d: keys: %s: %w", value.Line, name, err)
+				return fmt.Errorf("line %d: keys: %s: %w", value.Line, name, yamlError(err))
 			}
 		default:
 			return fmt.Errorf("line %d: keys: %s must be a key or a list of keys", value.Line, name)
@@ -100,18 +100,18 @@ func (k *Keys) validate() error {
 	for _, a := range Actions {
 		keys := (*k)[a.Name]
 		if len(keys) == 0 {
-			return fmt.Errorf("config: keys: %s has no key", a.Name)
+			return fmt.Errorf("keys: %s has no key", a.Name)
 		}
 		for _, key := range keys {
 			switch other, taken := owner[key]; {
 			case strings.TrimSpace(key) == "" || strings.ContainsAny(key, " \t"):
-				return fmt.Errorf("config: keys: %s: %q is not a key name", a.Name, key)
+				return fmt.Errorf("keys: %s: %q is not a key name", a.Name, key)
 			case key == "ctrl+c":
-				return fmt.Errorf("config: keys: %s: ctrl+c always quits", a.Name)
+				return fmt.Errorf("keys: %s: ctrl+c always quits", a.Name)
 			case taken && other == a.Name:
-				return fmt.Errorf("config: keys: %s lists %q twice", a.Name, key)
+				return fmt.Errorf("keys: %s lists %q twice", a.Name, key)
 			case taken:
-				return fmt.Errorf("config: keys: %q is bound to both %s and %s", key, other, a.Name)
+				return fmt.Errorf("keys: %q is bound to both %s and %s", key, other, a.Name)
 			}
 			owner[key] = a.Name
 		}

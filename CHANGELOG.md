@@ -6,6 +6,10 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+- A config file that doesn't load names itself after the reason, on one line: `config: line 2: mapping key "prURL"
+  already defined at line 1 (in <path>)`. yaml's errors took a line each under
+  "unmarshal errors:", and nothing said which file they were in.
+
 ## v0.14.0 — 2026-12-15
 
 PR pages in another web UI for GitHub PRs. The JSON output keeps `"version": 1`; `webUrl` is new.

@@ -106,3 +106,48 @@ func TestMissingConfigFile(t *testing.T) {
 		t.Errorf("default location: exit %d, stderr %q", got, errOut.String())
 	}
 }
+
+// A config file that doesn't load fails the commands that read it, with its path; the plugin
+// shows that in its menu.
+func TestBrokenConfigFile(t *testing.T) {
+	const broken = "prURL: 'https://a.org/{number}'\nprURL: 'https://b.org/{number}'\n"
+	for _, args := range [][]string{
+		{"list"}, {"show", "90006"}, {"run", "90006", "dry-run-retry", "--yes"}, {"run", "90006", "request-review", "--yes"},
+		{}, {"config"},
+	} {
+		e, out, errOut := testEnv(t, nil, broken)
+		e.interactive = func() bool { return true }
+		e.runTUI = func(context.Context, tui.Options) error {
+			t.Error("the interactive view started")
+			return nil
+		}
+		want := `error: config: line 2: mapping key "prURL" already defined at line 1 (in ` + e.configPath + ")\n"
+		if got := run(context.Background(), args, e); got != exitError || errOut.String() != want || out.Len() != 0 {
+			t.Errorf("%q: exit %d, stdout %q, stderr %q, want %q", args, got, out.String(), errOut.String(), want)
+		}
+	}
+
+	// The menu's line is cut, so the reason comes before the path; the tooltip has it all.
+	e, out, errOut := swiftbarEnv(t, &fakeClient{t: t}, broken)
+	if got := run(context.Background(), []string{"list", "--format", "swiftbar"}, e); got != exitOK {
+		t.Fatalf("the plugin: exit %d, stderr %q", got, errOut.String())
+	}
+	for _, want := range []string{
+		"\nCouldn't fetch your PRs: config: line 2: mapping key \"prURL\" already defined at line 1 (in " + e.configPath[:10],
+		" tooltip=\"config: line 2: mapping key %22prURL%22 already defined at line 1 (in " + e.configPath + ")\"\n",
+	} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("the plugin's menu lacks %q:\n%s", want, out.String())
+		}
+	}
+
+	// A line break in the reason doesn't cut the path off: the plugin shows an error up to
+	// its first one.
+	e, out, errOut = swiftbarEnv(t, &fakeClient{t: t}, "releaseBranches: \"x\\n(\"\n")
+	if got := run(context.Background(), []string{"list", "--format", "swiftbar"}, e); got != exitOK {
+		t.Fatalf("the plugin: exit %d, stderr %q", got, errOut.String())
+	}
+	if want := " tooltip=\"config: releaseBranches: error parsing regexp: missing closing ): `x\\n(` (in " + e.configPath + ")\"\n"; !strings.Contains(out.String(), want) {
+		t.Errorf("the plugin's menu lacks %q:\n%s", want, out.String())
+	}
+}

@@ -100,6 +100,31 @@ func Default() Config {
 	}
 }
 
+// yamlError is yaml's own decoding error without its heading: yaml lists them under one,
+// a line each. An error that wraps one keeps its text: its decoder flattens the one it
+// wraps (Keys).
+func yamlError(err error) error {
+	typeErr, ok := err.(*yaml.TypeError)
+	if !ok {
+		return err
+	}
+	return errors.New(strings.Join(typeErr.Errors, "; "))
+}
+
+// lineBreaks escapes line breaks.
+var lineBreaks = strings.NewReplacer("\r", `\r`, "\n", `\n`)
+
+// configError is why the config doesn't load, from the file at path ("" for none), on one
+// line: yaml and regexp quote values as they are, line breaks included, and the menu-bar
+// plugin shows an error up to its first line break.
+func configError(err error, path string) error {
+	msg := "config: " + err.Error()
+	if path != "" {
+		msg += " (in " + path + ")"
+	}
+	return errors.New(lineBreaks.Replace(msg))
+}
+
 // DefaultPath is $XDG_CONFIG_HOME/gh-kotlin-prs/config.yml, falling back to ~/.config.
 func DefaultPath() string {
 	dir := os.Getenv("XDG_CONFIG_HOME")
@@ -126,52 +151,65 @@ func Load(path string) (Config, error) {
 	if err != nil {
 		return cfg, err
 	}
-	return Parse(data)
+	cfg, err = parse(data)
+	if err != nil {
+		return cfg, configError(err, path)
+	}
+	return cfg, nil
 }
 
 // Parse decodes YAML over the defaults.
 func Parse(data []byte) (Config, error) {
+	cfg, err := parse(data)
+	if err != nil {
+		return cfg, configError(err, "")
+	}
+	return cfg, nil
+}
+
+// parse is Parse with errors that don't say they're the config's.
+func parse(data []byte) (Config, error) {
 	cfg := Default()
 	if err := yaml.Unmarshal(data, &cfg); err != nil {
-		return cfg, fmt.Errorf("config: %w", err)
+		return cfg, yamlError(err)
 	}
 	if _, _, ok := strings.Cut(cfg.Repo, "/"); !ok {
-		return cfg, fmt.Errorf("config: repo must be owner/name, got %q", cfg.Repo)
+		return cfg, fmt.Errorf("repo must be owner/name, got %q", cfg.Repo)
 	}
 	if _, err := regexp.Compile(cfg.ReleaseBranches); err != nil {
-		return cfg, fmt.Errorf("config: releaseBranches: %w", err)
+		return cfg, fmt.Errorf("releaseBranches: %w", err)
 	}
 	for _, p := range cfg.ReleaseRunPrefixes {
 		if !strings.Contains(p, "{base}") {
-			return cfg, fmt.Errorf("config: releaseRunPrefixes must contain {base}, got %q", p)
+			return cfg, fmt.Errorf("releaseRunPrefixes must contain {base}, got %q", p)
 		}
 	}
 	if cfg.Refresh <= 0 {
-		return cfg, fmt.Errorf("config: refresh must be positive, got %s", time.Duration(cfg.Refresh))
+		return cfg, fmt.Errorf("refresh must be positive, got %s", time.Duration(cfg.Refresh))
 	}
 	if cfg.StartupMaxAge < 0 {
-		return cfg, fmt.Errorf("config: startupMaxAge must not be negative, got %s", time.Duration(cfg.StartupMaxAge))
+		return cfg, fmt.Errorf("startupMaxAge must not be negative, got %s", time.Duration(cfg.StartupMaxAge))
 	}
 	if cfg.Icons != "unicode" && cfg.Icons != "ascii" {
-		return cfg, fmt.Errorf("config: icons must be unicode or ascii, got %q", cfg.Icons)
+		return cfg, fmt.Errorf("icons must be unicode or ascii, got %q", cfg.Icons)
 	}
 	for i, p := range cfg.IssueProjects {
 		if !projectName.MatchString(p) {
-			return cfg, fmt.Errorf("config: issueProjects: %q is not a project key like KT", p)
+			return cfg, fmt.Errorf("issueProjects: %q is not a project key like KT", p)
 		}
 		cfg.IssueProjects[i] = strings.ToUpper(p)
 	}
 	if !ValidHyperlinks(cfg.Hyperlinks) {
-		return cfg, fmt.Errorf("config: hyperlinks must be auto, always or never, got %q", cfg.Hyperlinks)
+		return cfg, fmt.Errorf("hyperlinks must be auto, always or never, got %q", cfg.Hyperlinks)
 	}
 	if !strings.Contains(cfg.IssueURL, "{id}") {
-		return cfg, fmt.Errorf("config: issueURL must contain {id}, got %q", cfg.IssueURL)
+		return cfg, fmt.Errorf("issueURL must contain {id}, got %q", cfg.IssueURL)
 	}
 	if !strings.Contains(cfg.PRURL, "{number}") {
-		return cfg, fmt.Errorf("config: prURL must contain {number}, got %q", cfg.PRURL)
+		return cfg, fmt.Errorf("prURL must contain {number}, got %q", cfg.PRURL)
 	}
 	if u, err := url.Parse(cfg.PRLink(1)); err != nil || u.Scheme != "http" && u.Scheme != "https" || u.Hostname() == "" {
-		return cfg, fmt.Errorf("config: prURL must be an http or https URL, got %q", cfg.PRURL)
+		return cfg, fmt.Errorf("prURL must be an http or https URL, got %q", cfg.PRURL)
 	}
 	if err := cfg.Keys.validate(); err != nil {
 		return cfg, err

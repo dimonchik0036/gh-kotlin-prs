@@ -93,7 +93,7 @@ func LoadSources(path string) (Config, map[string]Source, error) {
 	}
 	var doc yaml.Node
 	if err := yaml.Unmarshal(data, &doc); err != nil {
-		return cfg, nil, fmt.Errorf("config: %w", err)
+		return cfg, nil, configError(yamlError(err), path)
 	}
 	if len(doc.Content) > 0 && doc.Content[0].Kind == yaml.MappingNode {
 		m := doc.Content[0].Content

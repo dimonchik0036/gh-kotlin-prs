@@ -50,6 +50,47 @@ func TestParseErrors(t *testing.T) {
 	}
 }
 
+// A config that doesn't load says why and then which file it is, on one line, yaml's errors
+// included.
+func TestLoadErrors(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.yml")
+	for data, want := range map[string]string{
+		"prURL: 'https://a.org/{number}'\nprURL: 'https://b.org/{number}'\n": `line 2: mapping key "prURL" already defined at line 1`,
+		"teams: {a: b}\nicons: [x]\n":                                        "line 1: cannot unmarshal !!map into []string; line 2: cannot unmarshal !!seq into string",
+		"refresh: soon\n":                                                    `line 1: time: invalid duration "soon"`,
+		"bots: {\n":                                                          "yaml: line 1: did not find expected node content",
+		"icons: emoji\n":                                                     `icons must be unicode or ascii, got "emoji"`,
+		"keys: {copy: c, open: c}\n":                                         `keys: "c" is bound to both open and copy`,
+		"notify: {events: [nope]}\n":                                         `notify: unknown event "nope"`,
+		// A decoder's own context stays, and a value's line break doesn't end the line.
+		"keys: {copy: [{a: b}], refresh: [r]}\n": "line 1: keys: copy: line 1: cannot unmarshal !!map into string",
+		"notify: {bell: \"on\\nno\"}\n":          "line 1: cannot unmarshal !!str `on\\nno` into bool",
+		"notify: {bell: !!bool \"on\\nno\"}\n":   "yaml: cannot decode !!str `on\\nno` as a !!bool",
+		"releaseBranches: \"x\\n(\"\n":           "releaseBranches: error parsing regexp: missing closing ): `x\\n(`",
+	} {
+		if err := os.WriteFile(path, []byte(data), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		_, err := Load(path)
+		if want := "config: " + want + " (in " + path + ")"; err == nil || err.Error() != want {
+			t.Errorf("%q: %v, want %q", data, err, want)
+		}
+		_, err = Parse([]byte(data))
+		if want := "config: " + want; err == nil || err.Error() != want {
+			t.Errorf("Parse(%q): %v, want %q", data, err, want)
+		}
+	}
+	// Nor does one in the file's name.
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "a\nb.yml"), []byte("icons: emoji\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, err := Load(filepath.Join(dir, "a\nb.yml"))
+	if want := `config: icons must be unicode or ascii, got "emoji" (in ` + dir + `/a\nb.yml)`; err == nil || err.Error() != want {
+		t.Errorf("a line break in the name: %v, want %q", err, want)
+	}
+}
+
 // The defaults are the bot's: its release-branch regex, and the prefixes TeamCity's release
 // project triggers its quality gates on.
 func TestReleaseBranches(t *testing.T) {

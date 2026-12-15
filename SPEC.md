@@ -611,7 +611,11 @@ assignment of a rule nobody was asked for (§5, 2a and 2c):
 optional, and the defaults are for Kotlin. The default location may have no file (all defaults then), but a file named
 by `--config` or `$GH_KOTLIN_PRS_CONFIG` must exist: else `list`, `show`, `run`, the TUI and `swiftbar install`/`script`
 fail with `config: <path> (from --config) doesn't exist`, and the plugin shows that in its menu. `config` and
-`config path` still answer (`config` marks the file not found), and `config init` creates it. `notify` serves the TUI
+`config path` still answer (`config` marks the file not found), and `config init` creates it. A file that doesn't load
+(bad YAML, a key set twice, a value out of range) fails `list`, `show`, `run`, the TUI and `config` with why first and
+the file last, on one line: `config: line 2: mapping key "prURL" already defined at line 1 (in <path>)`. `swiftbar
+install`/`script` don't read it: the plugin shows the error in its menu when it runs, which cuts the line, and the
+tooltip has it all. `notify` serves the TUI
 and the menu-bar plugin: `events`, `command` and `timeout` apply to both, `terminal` and `bell` to the TUI, `swiftbar`
 to the plugin (§14). `config` prints each value with its source (default, file, flag) as YAML that reads back as the
 same config: the maps (`keys`, `notify`) as blocks, a line and a source per sub-key, the source comments aligned per

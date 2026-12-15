@@ -52,20 +52,20 @@ func DefaultNotify() Notify {
 func (n *Notify) validate() error {
 	for i, e := range n.Events {
 		if !slices.ContainsFunc(NotifyEvents, func(k struct{ Name, Doc string }) bool { return k.Name == e }) {
-			return fmt.Errorf("config: notify: unknown event %q", e)
+			return fmt.Errorf("notify: unknown event %q", e)
 		}
 		if slices.Contains(n.Events[:i], e) {
-			return fmt.Errorf("config: notify: event %q listed twice", e)
+			return fmt.Errorf("notify: event %q listed twice", e)
 		}
 	}
 	if !slices.Contains(notifyTerminals, n.Terminal) {
-		return fmt.Errorf("config: notify: terminal must be one of %s, got %q", strings.Join(notifyTerminals, ", "), n.Terminal)
+		return fmt.Errorf("notify: terminal must be one of %s, got %q", strings.Join(notifyTerminals, ", "), n.Terminal)
 	}
 	if len(n.Command) > 0 && strings.TrimSpace(n.Command[0]) == "" {
-		return fmt.Errorf("config: notify: command must start with a program")
+		return fmt.Errorf("notify: command must start with a program")
 	}
 	if n.Timeout <= 0 {
-		return fmt.Errorf("config: notify: timeout must be positive, got %s", time.Duration(n.Timeout))
+		return fmt.Errorf("notify: timeout must be positive, got %s", time.Duration(n.Timeout))
 	}
 	return nil
 }
