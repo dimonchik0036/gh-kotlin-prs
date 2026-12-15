@@ -6,9 +6,11 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+## v0.14.1 — 2026-12-15
+
 - A config file that doesn't load names itself after the reason, on one line: `config: line 2: mapping key "prURL"
-  already defined at line 1 (in <path>)`. yaml's errors took a line each under
-  "unmarshal errors:", and nothing said which file they were in.
+  already defined at line 1 (in <path>)`. yaml's errors took a line each under "unmarshal errors:", and nothing said
+  which file they were in.
 
 ## v0.14.0 — 2026-12-15
 
