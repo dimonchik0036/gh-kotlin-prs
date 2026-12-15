@@ -625,7 +625,7 @@ gateBot: KotlinBuild
 ownersBot: kotlin-safemerge
 cherryPickBot: KotlinBuild   # opens the cherry-picks; empty: not looked for
 releaseBranches: '(?i)^\d+\.\d+\.\d+(?:-(?:RC|Beta)\d*)?$'   # release branches (§3)
-releaseRunPrefixes: [rrr/{base}/, rrrn/{base}/]   # their quality gates run on pushes to these
+releaseRunPrefixes: ['rrr/{base}/', 'rrrn/{base}/']   # their quality gates run on pushes to these
 releaseTeam: kotlin-release   # its members merge them
 teams: []                 # slugs for --teams
 refresh: 3m

@@ -10,6 +10,8 @@ breaking JSON changes and noted here.
   `https://<host>/#/{repo}/pull/{number}`. The `#N` links, `o` and the menu-bar items open it there, and `notify.command`
   gets it as `{url}`; copied links stay GitHub's. The JSON gives that page as `webUrl`.
 - The menu-bar plugin's "Open on GitHub" reads "Open in browser", and its ⌥ alternate "Open #N in browser".
+- The README's config example parses as YAML: its `releaseRunPrefixes` values are quoted, since an unquoted `{` inside
+  `[…]` is YAML syntax.
 
 ## v0.13.0 — 2026-12-09
 
