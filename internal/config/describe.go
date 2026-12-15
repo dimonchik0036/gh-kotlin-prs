@@ -53,6 +53,7 @@ var fields = []field{
 	{key: "icons", doc: "Symbols: unicode or ascii.", get: func(c Config) string { return scalar(c.Icons) }},
 	{key: "issueProjects", doc: "Issue IDs recognized in commit trailers, branch names and titles.", get: func(c Config) string { return list(c.IssueProjects) }},
 	{key: "issueURL", doc: "Issue link; {id} is the issue ID.", get: func(c Config) string { return scalar(c.IssueURL) }},
+	{key: "prURL", doc: "Where a PR's page opens, e.g. another web UI for GitHub PRs; {repo} is repo, {number} the PR number. Copied links stay GitHub's.", get: func(c Config) string { return scalar(c.PRURL) }},
 	{key: "hyperlinks", doc: "Terminal links: auto (on a terminal), always or never.", get: func(c Config) string { return scalar(c.Hyperlinks) }},
 	{key: "keys", doc: "TUI keys by action; a key or a list replaces that action's keys.", sub: func(c Config) []Value {
 		values := make([]Value, len(Actions))

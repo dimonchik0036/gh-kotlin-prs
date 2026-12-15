@@ -43,7 +43,7 @@ func TestParsePartial(t *testing.T) {
 }
 
 func TestParseErrors(t *testing.T) {
-	for _, data := range []string{"refresh: soon\n", "refresh: 0s\n", "startupMaxAge: -1m\n", "repo: kotlin\n", "bots: {\n", "icons: emoji\n", "issueProjects: [KT-1]\n", "issueURL: https://example.org/\n", "hyperlinks: sometimes\n", "releaseBranches: '('\n", "releaseRunPrefixes: [rrr/]\n"} {
+	for _, data := range []string{"refresh: soon\n", "refresh: 0s\n", "startupMaxAge: -1m\n", "repo: kotlin\n", "bots: {\n", "icons: emoji\n", "issueProjects: [KT-1]\n", "issueURL: https://example.org/\n", "prURL: https://example.org/{repo}\n", "prURL: example.org/pull/{number}\n", "prURL: 'https:///pull/{number}'\n", "prURL: 'https://:443/pull/{number}'\n", "prURL: 'ftp://example.org/{number}'\n", "prURL: 'https://exa mple.org/{number}'\n", "hyperlinks: sometimes\n", "releaseBranches: '('\n", "releaseRunPrefixes: [rrr/]\n"} {
 		if _, err := Parse([]byte(data)); err == nil {
 			t.Errorf("Parse(%q) succeeded", data)
 		}
@@ -115,12 +115,19 @@ func TestIssues(t *testing.T) {
 	if got := cfg.IssueLink("KT-123"); got != "https://youtrack.jetbrains.com/issue/KT-123" {
 		t.Errorf("IssueLink = %q", got)
 	}
+	if got := cfg.PRLink(42); got != "https://github.com/JetBrains/kotlin/pull/42" {
+		t.Errorf("PRLink = %q", got)
+	}
 	custom, err := Parse([]byte("issueProjects: [abc]\nissueURL: https://example.org/browse/{id}\n"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !slices.Equal(custom.IssueProjects, []string{"ABC"}) || custom.IssuePattern().FindString("abc-7 kt-1") != "abc-7" {
 		t.Errorf("custom projects = %q", custom.IssueProjects)
+	}
+	web, err := Parse([]byte("repo: o/r\nprURL: https://review.example.org/#/{repo}/pull/{number}\n"))
+	if err != nil || web.PRLink(7) != "https://review.example.org/#/o/r/pull/7" {
+		t.Errorf("custom prURL: %v, %q", err, web.PRLink(7))
 	}
 	none, err := Parse([]byte("issueProjects: []\n"))
 	if err != nil || none.IssuePattern().MatchString("KT-1 x") || none.TrailerPattern().MatchString("^KT-1 Fixed\n") || none.IssuePattern().MatchString("") {

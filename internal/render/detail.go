@@ -101,7 +101,7 @@ func DetailView(pr model.PR, now time.Time, opts Options, width int) string {
 	if pr.Draft {
 		title += " [draft]"
 	}
-	writef(&b, "%s%s\n", styledLink(links, pr.URL, segment{text: fmt.Sprintf("#%d", pr.Number), style: styleHeader}), styleHeader.Render(title))
+	writef(&b, "%s%s\n", styledLink(links, pr.Web(), segment{text: fmt.Sprintf("#%d", pr.Number), style: styleHeader}), styleHeader.Render(title))
 	// With links on, the number is the link; without, the URL is the only way to it.
 	if !links || pr.URL == "" {
 		writef(&b, "%s\n", pr.URL)
@@ -116,7 +116,7 @@ func DetailView(pr model.PR, now time.Time, opts Options, width int) string {
 	}
 	writef(&b, "%s\n", styleFaint.Render(strings.Join(meta, " "+icons.Separator+" ")))
 	if o := pr.CherryPickOf; o != nil {
-		original := link(links, o.URL, fmt.Sprintf("#%d", o.Number))
+		original := link(links, o.Web(), fmt.Sprintf("#%d", o.Number))
 		if !links {
 			original += " " + o.URL
 		}

@@ -414,8 +414,8 @@ func TestCherryPickItem(t *testing.T) {
 
 // Every item with a submenu has an action, so SwiftBar 2.1.1 keeps it enabled when it
 // patches the item: a PR's row opens its details like the submenu's "Details", a section's
-// does nothing. A row's alternate says it opens the PR on
-// GitHub, and does.
+// does nothing. A row's alternate says it opens the PR in
+// the browser, and does.
 func TestParentsHaveAnAction(t *testing.T) {
 	m := fixtureMenu(t)
 	pr := model.PR{Number: 7, Title: "Resolve class/file annotations", URL: "https://example.org/pull/7", Author: m.Viewer, Section: model.SectionTeams,
@@ -456,7 +456,7 @@ func TestParentsHaveAnAction(t *testing.T) {
 					default:
 						rows++
 						// Its submenu's "Details in the interactive view", the first of the actions:
-						// in the row's own submenu, after its separator, before "Open on GitHub".
+						// in the row's own submenu, after its separator, before "Open in browser".
 						detailsParams := ""
 						for k := i + 1; k+1 < len(lines); k++ {
 							sublevel, _, item, itemParams := parse(lines[k])
@@ -468,7 +468,7 @@ func TestParentsHaveAnAction(t *testing.T) {
 							}
 							prevLevel, prevSeparator, _, _ := parse(lines[k-1])
 							nextLevel, _, next, _ := parse(lines[k+1])
-							if prevSeparator && prevLevel == sublevel && nextLevel == sublevel && next == "Open on GitHub" {
+							if prevSeparator && prevLevel == sublevel && nextLevel == sublevel && next == "Open in browser" {
 								detailsParams = itemParams
 							}
 							break
@@ -482,7 +482,7 @@ func TestParentsHaveAnAction(t *testing.T) {
 			}
 			if has(params, "alternate=true") {
 				number := regexp.MustCompile(`#\d+`).FindString(lastAt[level])
-				if number == "" || item != "Open "+number+" on GitHub" || !strings.Contains(params, "href=https://") {
+				if number == "" || item != "Open "+number+" in browser" || !strings.Contains(params, "href=https://") {
 					t.Errorf("alternate %q, main %q", line, lastAt[level])
 				}
 			} else {
@@ -761,5 +761,25 @@ func TestCopyBranchItem(t *testing.T) {
 	m.PRs[0].Branch = ""
 	if out := Render(m); strings.Contains(out, "Copy branch") {
 		t.Errorf("a branch item without a branch:\n%s", out)
+	}
+}
+
+// With prURL set, the PR's items and a cherry-pick's original open there; "Copy link"
+// still copies the GitHub URL.
+func TestWebURLItems(t *testing.T) {
+	m := fixtureMenu(t)
+	m.PRs = []model.PR{{Number: 8, Title: "Example change", URL: "https://github.com/JetBrains/kotlin/pull/8",
+		WebURL: "https://review.example.org/pull/8", Author: m.Viewer, Section: model.SectionMine, Next: model.NextMe,
+		CherryPickOf: &model.Original{Number: 7, URL: "https://github.com/JetBrains/kotlin/pull/7", WebURL: "https://review.example.org/pull/7"}}}
+	out := Render(m)
+	for _, want := range []string{
+		"\n--Cherry-pick of #7 | href=https://review.example.org/pull/7\n",
+		"\n--Open in browser | href=https://review.example.org/pull/8\n",
+		"\n--Copy link | bash=\"" + plugin + "\" param1=copy param2=https://github.com/JetBrains/kotlin/pull/8 terminal=false\n",
+		"\nOpen #8 in browser | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://review.example.org/pull/8\n",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("the menu lacks %q:\n%s", want, out)
+		}
 	}
 }

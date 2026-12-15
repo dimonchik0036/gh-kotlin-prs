@@ -2,6 +2,7 @@
   "number": 90002,
   "title": "Example change",
   "url": "https://github.com/JetBrains/kotlin/pull/90002",
+  "webUrl": "https://github.com/JetBrains/kotlin/pull/90002",
   "author": "erin_user",
   "branch": "topic/example-90002",
   "section": "review",

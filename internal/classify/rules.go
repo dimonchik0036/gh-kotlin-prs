@@ -151,7 +151,7 @@ func mineConflicts(f *facts) []model.Reason {
 	if run := latest(f.pr.Runs); len(mineRunFailed(f)) > 0 && ForConflicts(cmp.Or(run.Error, run.Reason)) {
 		return nil
 	}
-	return linked("conflicts with "+cmp.Or(f.pr.Base, "the base branch")+", rebase", f.pr.URL)
+	return linked("conflicts with "+cmp.Or(f.pr.Base, "the base branch")+", rebase", f.pr.Web())
 }
 
 // 2. A reviewer's latest opinionated review is CHANGES_REQUESTED, newer than the last push
@@ -188,7 +188,7 @@ func mineReRequest(f *facts) []model.Reason {
 	if len(logins) == 0 {
 		return nil
 	}
-	return linked("re-request review from "+strings.Join(logins, ", "), f.pr.URL)
+	return linked("re-request review from "+strings.Join(logins, ", "), f.pr.Web())
 }
 
 // 2b. A missing code-owner rule where every listed owner who hasn't reviewed is ⏳.
@@ -226,7 +226,7 @@ func mineAssignReviewers(f *facts) []model.Reason {
 	if len(paths) == 0 {
 		return nil
 	}
-	return linked("assign reviewers for "+strings.Join(paths, ", "), f.pr.URL)
+	return linked("assign reviewers for "+strings.Join(paths, ", "), f.pr.Web())
 }
 
 // ownedByOthers: the rule has an owner who isn't the author.
@@ -474,7 +474,7 @@ func releaseNoGates(f *facts) []model.Reason {
 	if len(prefixes) == 0 {
 		return nil
 	}
-	return linked("no quality gates: the branch doesn't start with "+strings.Join(prefixes, " or "), f.pr.URL)
+	return linked("no quality gates: the branch doesn't start with "+strings.Join(prefixes, " or "), f.pr.Web())
 }
 
 // R5. A /test-public waits for the Aggregate, the Aggregate runs, or it hasn't reported
@@ -672,9 +672,9 @@ func reviewReleaseReady(f *facts) []model.Reason {
 		return nil
 	}
 	if f.myOpinion() == github.ReviewApproved {
-		return linked("approved, ready to merge", f.pr.URL)
+		return linked("approved, ready to merge", f.pr.Web())
 	}
-	return linked("ready to approve and merge", f.pr.URL)
+	return linked("ready to approve and merge", f.pr.Web())
 }
 
 // R-2. Not ready, the Aggregate (or a /test-public) still running.

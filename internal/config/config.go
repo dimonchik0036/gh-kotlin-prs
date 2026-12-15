@@ -6,10 +6,12 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -48,6 +50,8 @@ type Config struct {
 	IssueProjects []string `yaml:"issueProjects"`
 	// IssueURL links an issue; {id} is replaced with the issue ID.
 	IssueURL string `yaml:"issueURL"`
+	// PRURL is where a PR's page opens; {repo} is Repo, {number} the PR number.
+	PRURL string `yaml:"prURL"`
 	// Hyperlinks is "auto" (when stdout is a terminal), "always" or "never".
 	Hyperlinks string `yaml:"hyperlinks"`
 	// Keys are the TUI's key bindings by action (Actions).
@@ -88,6 +92,7 @@ func Default() Config {
 		Icons:              "unicode",
 		IssueProjects:      []string{"KT", "KTIJ", "KTI"},
 		IssueURL:           "https://youtrack.jetbrains.com/issue/{id}",
+		PRURL:              "https://github.com/{repo}/pull/{number}",
 		Hyperlinks:         "auto",
 		Keys:               DefaultKeys(),
 		Notify:             DefaultNotify(),
@@ -162,6 +167,12 @@ func Parse(data []byte) (Config, error) {
 	if !strings.Contains(cfg.IssueURL, "{id}") {
 		return cfg, fmt.Errorf("config: issueURL must contain {id}, got %q", cfg.IssueURL)
 	}
+	if !strings.Contains(cfg.PRURL, "{number}") {
+		return cfg, fmt.Errorf("config: prURL must contain {number}, got %q", cfg.PRURL)
+	}
+	if u, err := url.Parse(cfg.PRLink(1)); err != nil || u.Scheme != "http" && u.Scheme != "https" || u.Hostname() == "" {
+		return cfg, fmt.Errorf("config: prURL must be an http or https URL, got %q", cfg.PRURL)
+	}
 	if err := cfg.Keys.validate(); err != nil {
 		return cfg, err
 	}
@@ -211,6 +222,11 @@ func (c Config) projects() string {
 // IssueLink is the URL of an issue.
 func (c Config) IssueLink(id string) string {
 	return strings.ReplaceAll(c.IssueURL, "{id}", id)
+}
+
+// PRLink is where PR number's page opens (PRURL).
+func (c Config) PRLink(number int) string {
+	return strings.NewReplacer("{repo}", c.Repo, "{number}", strconv.Itoa(number)).Replace(c.PRURL)
 }
 
 // IsReleaseBranch reports whether branch is a release branch (ReleaseBranches); none with

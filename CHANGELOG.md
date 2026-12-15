@@ -6,6 +6,11 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+- `prURL` in the config sets where links open a PR's page, for another web UI for GitHub PRs:
+  `https://<host>/#/{repo}/pull/{number}`. The `#N` links, `o` and the menu-bar items open it there, and `notify.command`
+  gets it as `{url}`; copied links stay GitHub's. The JSON gives that page as `webUrl`.
+- The menu-bar plugin's "Open on GitHub" reads "Open in browser", and its ⌥ alternate "Open #N in browser".
+
 ## v0.13.0 — 2026-12-09
 
 `/review` and super approvers from the tool, and a menu-bar menu that says more with less. The JSON output keeps

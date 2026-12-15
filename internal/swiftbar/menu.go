@@ -205,7 +205,7 @@ func (b *builder) pr(m Menu, depth int, row string, pr model.PR) {
 		if o.Author != "" && !strings.EqualFold(o.Author, pr.Author) {
 			item += " by " + o.Author
 		}
-		b.line(sub, text(item), "href="+param(o.URL))
+		b.line(sub, text(item), "href="+param(o.Web()))
 	}
 	if pr.Section == model.SectionReview {
 		// Mine are always mine.
@@ -226,7 +226,7 @@ func (b *builder) pr(m Menu, depth int, row string, pr model.PR) {
 	if m.Plugin != "" {
 		b.line(sub, "Details in the interactive view", m.open(pr.Number, ""))
 	}
-	b.line(sub, "Open on GitHub", "href="+param(pr.URL))
+	b.line(sub, "Open in browser", "href="+param(pr.Web()))
 	if m.Plugin != "" {
 		b.line(sub, "Copy link", "bash="+param(m.Plugin)+" param1=copy param2="+param(pr.URL)+" terminal=false")
 		if pr.Branch != "" {
@@ -256,7 +256,7 @@ func (b *builder) pr(m Menu, depth int, row string, pr model.PR) {
 				" tooltip="+param("pick the code owners in the interactive view"))
 		}
 	}
-	b.line(depth, fmt.Sprintf("Open #%d on GitHub", pr.Number), style+" alternate=true href="+param(pr.URL))
+	b.line(depth, fmt.Sprintf("Open #%d in browser", pr.Number), style+" alternate=true href="+param(pr.Web()))
 }
 
 // open opens the interactive view on PR number, with command's question ("" for none),

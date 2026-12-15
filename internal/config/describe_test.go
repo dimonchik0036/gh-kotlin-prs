@@ -91,6 +91,7 @@ func TestDescribe(t *testing.T) {
 		"\n  swiftbar: false   # file\n",
 		"\nrepo: JetBrains/kotlin                                    # default\n",
 		"\nissueURL: https://youtrack.jetbrains.com/issue/{id}       # default\n",
+		"\nprURL: https://github.com/{repo}/pull/{number}            # default\n",
 	} {
 		if !strings.Contains("\n"+out, want) {
 			t.Errorf("the description lacks %q:\n%s", want, out)

@@ -159,6 +159,36 @@ func TestDiffMine(t *testing.T) {
 	}
 }
 
+// With prURL set, an event that opens the PR opens it there.
+func TestDiffWebURL(t *testing.T) {
+	const web = "https://review.example.org/pull/7"
+	pr := model.PR{Number: 7, Title: "Example change", URL: "https://example.org/pull/7", WebURL: web, Next: model.NextMe}
+	review, merged, mine := pr, pr, pr
+	review.Section, merged.Section, mine.Section = model.SectionReview, model.SectionMerged, model.SectionMine
+	waiting := mine
+	waiting.Next = model.NextReviewers
+	changes := mine
+	changes.Reviewers = []model.Reviewer{{Login: "alice_user", State: model.ReviewerChangesRequested}}
+	running, failed := waiting, mine
+	running.DryRun = model.Run{Kind: model.DryRun, State: model.RunRunning, Started: time.Unix(100, 0)}
+	failed.DryRun = model.Run{Kind: model.DryRun, State: model.RunFailed, Started: time.Unix(100, 0)} // no build, no comment
+	for _, tt := range []struct {
+		name       string
+		prev, next model.PR
+		kind       string
+	}{
+		{"review requested", model.PR{Number: 7}, review, ReviewRequested},
+		{"merged", mine, merged, Merged},
+		{"my move, its reason unlinked", waiting, mine, MyMove},
+		{"changes requested", waiting, changes, ChangesRequested},
+		{"a run failed, without a link of its own", running, failed, RunFailed},
+	} {
+		if e := Diff([]model.PR{tt.prev}, []model.PR{tt.next}); len(e) != 1 || e[0].Kind != tt.kind || e[0].URL != web {
+			t.Errorf("%s: %+v", tt.name, e)
+		}
+	}
+}
+
 func TestDiffReviewsIn(t *testing.T) {
 	waiting := model.PR{Number: 7, Title: "Example change", URL: "https://example.org/pull/7", Section: model.SectionMine, Next: model.NextMe,
 		Ready:   &model.Ready{Waiting: []string{"dave_user"}},

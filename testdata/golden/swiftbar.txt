@@ -17,7 +17,7 @@ Mine (3) | font=Menlo-Bold size=12
 --  ✗ erin_user: /analysis/ | trim=false
 -----
 --Details in the interactive view | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90006 terminal=true
---Open on GitHub | href=https://github.com/JetBrains/kotlin/pull/90006
+--Open in browser | href=https://github.com/JetBrains/kotlin/pull/90006
 --Copy link | bash="/Users/alice_user/Library/Application Support/SwiftBar/Plugins/kotlin-prs.2m.sh" param1=copy param2=https://github.com/JetBrains/kotlin/pull/90006 terminal=false
 --Copy branch | bash="/Users/alice_user/Library/Application Support/SwiftBar/Plugins/kotlin-prs.2m.sh" param1=copy param2=topic/KT-990004-example terminal=false
 -----
@@ -28,7 +28,7 @@ Mine (3) | font=Menlo-Bold size=12
 --/test-public⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90006 param5=--post param6=test-public terminal=true tooltip="run the public Aggregate on the PR's head, without rebasing (the release Aggregate on a release branch)"
 --/review⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90006 param5=--post param6=review terminal=true tooltip="run the auto code review"
 --/request-super-approvers⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90006 param5=--post param6=request-super-approvers terminal=true tooltip="take the code owners from SUPER_CODEOWNERS"
-Open #90006 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90006
+Open #90006 in browser | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90006
 ❯  #90007  KT-990001 +1  Example change  DR ⊘  SM -  0/1 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90007 terminal=true
 --KT-990001: Example change | color=gray trim=false emojize=false symbolize=false
 --Your move | color=gray
@@ -44,7 +44,7 @@ Open #90006 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=fa
 --  ✗ bob_user: /analysis/, *Generated.java | trim=false
 -----
 --Details in the interactive view | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90007 terminal=true
---Open on GitHub | href=https://github.com/JetBrains/kotlin/pull/90007
+--Open in browser | href=https://github.com/JetBrains/kotlin/pull/90007
 --Copy link | bash="/Users/alice_user/Library/Application Support/SwiftBar/Plugins/kotlin-prs.2m.sh" param1=copy param2=https://github.com/JetBrains/kotlin/pull/90007 terminal=false
 --Copy branch | bash="/Users/alice_user/Library/Application Support/SwiftBar/Plugins/kotlin-prs.2m.sh" param1=copy param2=topic/KT-990001-example terminal=false
 -----
@@ -55,7 +55,7 @@ Open #90006 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=fa
 --/test-public⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90007 param5=--post param6=test-public terminal=true tooltip="run the public Aggregate on the PR's head, without rebasing (the release Aggregate on a release branch)"
 --/review⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90007 param5=--post param6=review terminal=true tooltip="run the auto code review"
 --/request-super-approvers⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90007 param5=--post param6=request-super-approvers terminal=true tooltip="take the code owners from SUPER_CODEOWNERS"
-Open #90007 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90007
+Open #90007 in browser | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90007
 ∙  #90005  KT-990003 +1  Example change  DR ✓  SM -  1/2 ✗ | font=Menlo size=12 trim=false emojize=false symbolize=false bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90005 terminal=true
 --KT-990003: Example change | color=gray trim=false emojize=false symbolize=false
 --Waiting on reviewers | color=gray
@@ -72,7 +72,7 @@ Open #90007 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=fa
 --  ✗ bob_user: /analysis/ | trim=false
 -----
 --Details in the interactive view | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90005 terminal=true
---Open on GitHub | href=https://github.com/JetBrains/kotlin/pull/90005
+--Open in browser | href=https://github.com/JetBrains/kotlin/pull/90005
 --Copy link | bash="/Users/alice_user/Library/Application Support/SwiftBar/Plugins/kotlin-prs.2m.sh" param1=copy param2=https://github.com/JetBrains/kotlin/pull/90005 terminal=false
 --Copy branch | bash="/Users/alice_user/Library/Application Support/SwiftBar/Plugins/kotlin-prs.2m.sh" param1=copy param2=topic/KT-990003-example terminal=false
 -----
@@ -83,7 +83,7 @@ Open #90007 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=fa
 --/test-public⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90005 param5=--post param6=test-public terminal=true tooltip="run the public Aggregate on the PR's head, without rebasing (the release Aggregate on a release branch)"
 --/review⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90005 param5=--post param6=review terminal=true tooltip="run the auto code review"
 --/request-super-approvers⋯ | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90005 param5=--post param6=request-super-approvers terminal=true tooltip="take the code owners from SUPER_CODEOWNERS"
-Open #90005 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90005
+Open #90005 in browser | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90005
 Review (0) | font=Menlo-Bold size=12
   +2 reviews not waiting on you, 1 draft (in the interactive view, a) | size=11 color=gray trim=false bash=exec param1=gh param2=kotlin-prs param3=--all terminal=true
 Merged in the last 24h (1) | font=Menlo-Bold size=12 href=.
@@ -91,10 +91,10 @@ Merged in the last 24h (1) | font=Menlo-Bold size=12 href=.
 ----KT-990005: Example change | color=gray trim=false emojize=false symbolize=false
 -------
 ----Details in the interactive view | bash=exec param1=gh param2=kotlin-prs param3=--pr param4=90004 terminal=true
-----Open on GitHub | href=https://github.com/JetBrains/kotlin/pull/90004
+----Open in browser | href=https://github.com/JetBrains/kotlin/pull/90004
 ----Copy link | bash="/Users/alice_user/Library/Application Support/SwiftBar/Plugins/kotlin-prs.2m.sh" param1=copy param2=https://github.com/JetBrains/kotlin/pull/90004 terminal=false
 ----Copy branch | bash="/Users/alice_user/Library/Application Support/SwiftBar/Plugins/kotlin-prs.2m.sh" param1=copy param2=topic/KT-990005-example terminal=false
---Open #90004 on GitHub | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90004
+--Open #90004 in browser | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://github.com/JetBrains/kotlin/pull/90004
 ---
 Fetched 1m ago | color=gray
 Refresh now | bash="/Users/alice_user/Library/Application Support/SwiftBar/Plugins/kotlin-prs.2m.sh" param1=refresh terminal=false refresh=true

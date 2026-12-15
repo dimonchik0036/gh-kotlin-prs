@@ -234,7 +234,7 @@ reviewers and missing code owners, then "Details in the interactive view", links
 commands you could post now. A click on the PR's row, "Details in the interactive view" and the commands open the
 interactive view on that PR in a terminal, a command with its `[y/N]` question; nothing is posted from the menu.
 "Re-request review from …" runs `run <number> request-review` there, which asks too, and "Assign reviewers…" opens the
-review tree on a PR with a rule nobody was asked for, until the code-owners check passes. Hold ⌥ for "Open #N on GitHub"
+review tree on a PR with a rule nobody was asked for, until the code-owners check passes. Hold ⌥ for "Open #N in browser"
 instead. A click on the gray note about the reviews not waiting on you opens the interactive view with them shown.
 
 They open in the terminal chosen in SwiftBar's Settings → Advanced → Terminal (Terminal, iTerm or Ghostty), in a new
@@ -289,6 +289,7 @@ acceptedTimeout: 1h       # a dry-run or safe-merge with 🚀 but no gate commen
 icons: unicode            # or ascii
 issueProjects: [KT, KTIJ, KTI]   # issue IDs recognized in commit trailers, branch names and titles
 issueURL: https://youtrack.jetbrains.com/issue/{id}
+prURL: https://github.com/{repo}/pull/{number}   # where links open a PR; copied links stay GitHub's
 hyperlinks: auto          # always, never
 keys: {}                  # TUI keys by action, e.g. {copy: c, refresh: [r, F5]}; `?` lists the defaults
 notify:                   # notifications; unset keys keep these defaults

@@ -184,6 +184,15 @@ func TestHyperlinks(t *testing.T) {
 	if ansi.Strip(on.String()) != off.String() {
 		t.Errorf("links change the layout:\n%s\n%s", ansi.Strip(on.String()), off.String())
 	}
+	// With prURL set, the number links where the PR opens.
+	pr.WebURL = "https://review.example.org/#/JetBrains/kotlin/pull/90005"
+	var web bytes.Buffer
+	if err := Table(NewWriter(&web, nil, true), []model.PR{pr}, Options{Icons: Unicode, Hyperlinks: true, Sections: allSections}); err != nil {
+		t.Fatal(err)
+	}
+	if want := ansi.SetHyperlink(pr.WebURL) + "#90005" + ansi.ResetHyperlink(); !strings.Contains(web.String(), want) {
+		t.Errorf("table lacks %q:\n%q", want, web.String())
+	}
 }
 
 // Every column starts at the same display offset on every row of a section.
@@ -461,6 +470,14 @@ func TestDetailURLs(t *testing.T) {
 			t.Errorf("links off lack %q:\n%s", want, off.String())
 		}
 	}
+	// With prURL set, the number links where the PR opens; the printed URL stays GitHub's.
+	pr.WebURL = "https://review.example.org/#/JetBrains/kotlin/pull/90001"
+	if web := DetailView(pr, now, Options{Icons: Unicode, Hyperlinks: true}, 0); !strings.Contains(web, ansi.SetHyperlink(pr.WebURL)) {
+		t.Errorf("links on lack the web URL:\n%q", web)
+	}
+	if web := DetailView(pr, now, Options{Icons: Unicode}, 0); !strings.Contains(web, "\n"+pr.URL+"\n") || strings.Contains(web, pr.WebURL) {
+		t.Errorf("links off:\n%s", web)
+	}
 }
 
 // A cherry-pick names its original PR under the header, linked, or with its URL.
@@ -474,6 +491,12 @@ func TestDetailCherryPick(t *testing.T) {
 	if off := DetailView(pr, now, Options{Icons: Unicode}, 0); !strings.Contains(off, "\ncherry-pick of #90002 https://github.com/JetBrains/kotlin/pull/90002\n") {
 		t.Errorf("links off:\n%s", off)
 	}
+	// With prURL set, the link opens the original there.
+	pr.CherryPickOf.WebURL = "https://review.example.org/#/JetBrains/kotlin/pull/90002"
+	if web := DetailView(pr, now, Options{Icons: Unicode, Hyperlinks: true}, 0); !strings.Contains(web, "cherry-pick of "+ansi.SetHyperlink(pr.CherryPickOf.WebURL)) {
+		t.Errorf("links on, prURL set:\n%q", web)
+	}
+	pr.CherryPickOf.WebURL = ""
 	// Assigned to someone else than the original author: both are named.
 	pr.Author, pr.Assignees, pr.CherryPickOf.Author = "bob_user", []string{"bob_user"}, "alice_user"
 	if off := DetailView(pr, now, Options{Icons: Unicode}, 0); !strings.Contains(off, "by bob_user ∙ assigned to bob_user ∙ ") ||

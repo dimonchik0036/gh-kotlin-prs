@@ -820,7 +820,7 @@ func (m *Model) onPRKey(action string) tea.Cmd {
 	}
 	switch action {
 	case "open":
-		return m.open(pr.URL)
+		return m.open(pr.Web())
 	case "build":
 		if url := buildLink(pr); url != "" {
 			return m.open(url)

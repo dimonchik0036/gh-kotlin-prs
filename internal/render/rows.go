@@ -131,7 +131,7 @@ func NewRow(pr model.PR, icons Icons) Row {
 	reason.Max, reason.ellipsis = reasonWidth, icons.Ellipsis
 
 	next := textCell(ColumnNext, "", nextSegment(pr.Next, icons))
-	number := textCell(ColumnNumber, pr.URL, segment{text: fmt.Sprintf("#%d", pr.Number)})
+	number := textCell(ColumnNumber, pr.Web(), segment{text: fmt.Sprintf("#%d", pr.Number)})
 	if pr.Section == model.SectionMerged {
 		return Row{PR: pr, Cells: []Cell{next, number, issueCell(pr), titleCell, reason}}
 	}

@@ -134,6 +134,10 @@ func (c *Classifier) basics(raw *github.PullRequest, section model.Section) mode
 	if pr.URL == "" {
 		pr.URL = github.PRURL(c.Config.Repo, raw.Number)
 	}
+	pr.WebURL = c.Config.PRLink(raw.Number)
+	if o := pr.CherryPickOf; o != nil {
+		o.WebURL = c.Config.PRLink(o.Number)
+	}
 	pr.Issues = c.issues(raw)
 	return pr
 }

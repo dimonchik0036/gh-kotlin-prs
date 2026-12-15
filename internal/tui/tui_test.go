@@ -63,16 +63,17 @@ func newHarnessOn(t *testing.T, dirs string, configure func(h *harness, opts *Op
 		t.Fatal(err)
 	}
 	h := &harness{t: t, fixtures: fixtures, clock: fixtures.Now()}
-	cfg := config.Default()
-	opts := Options{
-		Config: cfg,
+	var opts Options
+	opts = Options{
+		Config: config.Default(),
 		Render: render.Options{Icons: render.Unicode, Org: "JetBrains", Sections: allSections},
 		Fetch: func(ctx context.Context) (*listing.Data, error) {
 			h.fetches++
 			if h.fetchErr != nil {
 				return nil, h.fetchErr
 			}
-			d, err := listing.Fetch(ctx, fixtures, cfg, h.clock, allSections)
+			// The config configure left, as New gets it.
+			d, err := listing.Fetch(ctx, fixtures, opts.Config, h.clock, allSections)
 			if d != nil {
 				d.RateLimit = h.rate
 			}
@@ -444,6 +445,28 @@ func TestDetail(t *testing.T) {
 	}
 	h.keys("esc")
 	h.contains("Mine (3)")
+}
+
+// With prURL set, o opens the PR there and y still copies its GitHub URL.
+func TestOpenWebURL(t *testing.T) {
+	h := newHarness(t, func(_ *harness, opts *Options) {
+		opts.Config.PRURL = "https://review.example.org/#/{repo}/pull/{number}"
+		opts.Render.Hyperlinks = true
+	})
+	h.start()
+	pr, _ := h.m.current()
+	if line := styledSelectedLine(t, h); !strings.Contains(line, ansi.SetHyperlink(pr.WebURL)+"#90006") {
+		t.Errorf("the row's number doesn't link the web URL: %q", line)
+	}
+	h.keys("enter")
+	if !strings.Contains(h.m.content(), ansi.SetHyperlink(pr.WebURL)) {
+		t.Errorf("the details don't link the web URL:\n%q", h.m.content())
+	}
+	h.keys("esc", "o", "y")
+	if web := "https://review.example.org/#/JetBrains/kotlin/pull/90006"; pr.WebURL != web ||
+		!slices.Equal(h.opened, []string{web}) || !slices.Equal(h.copied, []string{pr.URL}) || pr.URL == web {
+		t.Errorf("opened %q, copied %q; url %q, web %q", h.opened, h.copied, pr.URL, pr.WebURL)
+	}
 }
 
 // The details say reviewer states in words, as show does.

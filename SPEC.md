@@ -267,8 +267,9 @@ type Reviewer struct {
 }
 type PR struct {
     Number, Title, URL, Author, Branch string // Author: whose PR it is (§1)
+    WebURL           string     // where the PR's page opens (prURL)
     Assignees        []string
-    CherryPickOf     *Original  // {Number, URL, Author}: the PR a cherry-pick of the bot was made from
+    CherryPickOf     *Original  // {Number, URL, WebURL, Author}: the PR a cherry-pick of the bot was made from
     Draft            bool
     Section          Section    // Mine | Review
     Issues           []Issue    // {ID, URL, Source: trailer|branch|title, Resolution: fixed|obsolete|""}, primary first
@@ -289,6 +290,13 @@ type PR struct {
 
 The JSON output is this model plus `"version": 1`. Any UI reads it as its contract; the version is bumped only on a
 breaking change (RELEASING.md).
+
+`prURL` (`{repo}`, `{number}`; GitHub's page by default) can send PR pages to another web UI for GitHub PRs. `WebURL`
+is it filled in, for the PR and a cherry-pick's original. Every link that opens a PR's page goes there: the `#N`
+hyperlinks, `o`, the menu's "Open in browser" and its ⌥ alternate, a cherry-pick's original, the reasons that link the PR, and the URL of the events whose link is
+the PR (`notify.command`'s `{url}` and its JSON; a SwiftBar notification opens the interactive view). `URL`
+stays GitHub's, and so does what's copied or printed (`y`, "Copy link", the URL lines of `show` without links), as do
+the links to a comment, review or thread on the PR.
 
 ## 5. "Whose move" rules
 
@@ -457,10 +465,10 @@ gh kotlin-prs open <number>        # browser
   or a coordinator's abort keeps its own comment's time, the quality gate its status's.
 - Reasons link the page that shows them: a failed or running run → its build; a rejection or bot failure reply → that
   reply; "requested, no response" and "accepted" → the command; "changes requested by X" → that review; "re-request review
-  from X" → the PR; unresolved threads → the newest one's last comment; a new comment → that comment; "ready to
+  from X" → the PR (`prURL`, §4); unresolved threads → the newest one's last comment; a new comment → that comment; "ready to
   /safe-merge, … comments from X" → the latest of them. "waiting: …" and a plain "ready to /safe-merge" have no link.
   The DR / SM cells link their run's build, or its comment before a build exists (a ⊘ links the rejection).
-- Hyperlinks (OSC 8): the PR number links the PR, issue IDs link `issueURL`; in `show` also builds, reviewer logins and
+- Hyperlinks (OSC 8): the PR number links the PR (`prURL`), issue IDs link `issueURL`; in `show` also builds, reviewer logins and
   teams, and threads (their first comment). `--hyperlinks auto|always|never` (config `hyperlinks`): auto links only when
   stdout is a terminal, JSON never. Widths and truncation treat the escapes as zero-width; without a terminal, `always`
   keeps the links and drops the colors. Linked text is underlined and blue unless it has a color of its own; status
@@ -483,8 +491,8 @@ gh kotlin-prs open <number>        # browser
   - run history with TeamCity links;
   - unresolved threads (author, path, first line);
   - all reasons.
-- **Keys:** `↑↓/jk` select (`g`/`G` first/last), `enter` details, `o` open the PR, `b` open its newest build (or the
-  bot comment before a build exists; on a release branch with no run of a command, its quality gate's build), `y` copy its URL (system clipboard, else OSC 52), `Y` its branch name (as `show`
+- **Keys:** `↑↓/jk` select (`g`/`G` first/last), `enter` details, `o` open the PR (`prURL`), `b` open its newest build (or the
+  bot comment before a build exists; on a release branch with no run of a command, its quality gate's build), `y` copy its URL (GitHub's, whatever `prURL`; system clipboard, else OSC 52), `Y` its branch name (as `show`
   prints it), `r` refresh, `/` filter (over the cells' text; `enter` keeps it, `esc` clears it), `tab`/`shift+tab`
   next/previous section, `a` toggle `--all`,
   `?` help with the symbol legend (scrollable), `q` quit; `ctrl+c` always quits. The commands of §8, in the list and
@@ -627,6 +635,7 @@ acceptedTimeout: 1h       # a dry-run or safe-merge with 🚀 and no gate commen
 icons: unicode            # or ascii
 issueProjects: [KT, KTIJ, KTI]
 issueURL: https://youtrack.jetbrains.com/issue/{id}
+prURL: https://github.com/{repo}/pull/{number}   # where links open a PR's page (§4)
 hyperlinks: auto          # always, never
 keys: {}                  # TUI keys by action, e.g. {copy: c, refresh: [r, F5]}; `?` lists the defaults
 notify:                   # notifications; unset keys keep these defaults
@@ -815,7 +824,7 @@ scripts/fetch-fixtures.sh
     read) and the missing rules, a line per set of people they're assigned
     to ("no reviewer assigned" for none), "✗ bob_user: /analysis/, *Generated.java", the paths cut between paths at
     80 to `⋯ (+N)`, all of them in the tooltip; what the PR says comes first, then what to do with it: "Details in the
-    interactive view", "Open on GitHub", "Copy link", "Copy branch" (through the script's
+    interactive view", "Open in browser" (`prURL`), "Copy link" (GitHub's), "Copy branch" (through the script's
     `copy` verb), and the commands `actions.Available` allows now. A command opens the interactive view on the PR with
     that command's question (`--pr N --post <command>`); nothing is ever posted from the menu. On my open PRs,
     "Re-request review from a, b…" when there are default picks (§8; cut between logins at 80 to `a, b (+N)…`, all
@@ -823,7 +832,7 @@ scripts/fetch-fixtures.sh
     outcome), which asks y/N there, and "Assign reviewers…" while a rule is unassigned and the code-owners check hasn't
     passed opens the review picker
     (`--pr N --post request-review`). A click on the row itself opens the details too (hovering opens the submenu), and
-    ⌥ shows the row's alternate, "Open #N on GitHub", which opens the PR in the browser;
+    ⌥ shows the row's alternate, "Open #N in browser", which opens the PR in the browser (`prURL`);
   - the footer: "Fetched 1m ago" (gray: the data's age, which may be the cache's; none with no data), "Refresh now" (a
     live fetch, then SwiftBar runs the plugin again) and "Open the interactive view".
     When the running script's format (`GH_KOTLIN_PRS_SCRIPT`, 1 without it) is older than `swiftbar.ScriptFormat`,

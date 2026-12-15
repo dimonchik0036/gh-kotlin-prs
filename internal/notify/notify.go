@@ -63,11 +63,11 @@ func Diff(prev, next []model.PR) []Event {
 		switch pr.Section {
 		case model.SectionMerged:
 			if !seen || old.Section != model.SectionMerged {
-				events = append(events, event(Merged, pr, fmt.Sprintf("#%d merged", pr.Number), pr.Title, pr.URL))
+				events = append(events, event(Merged, pr, fmt.Sprintf("#%d merged", pr.Number), pr.Title, pr.Web()))
 			}
 		case model.SectionReview:
 			if pr.Next == model.NextMe && (!seen || old.Next != model.NextMe) {
-				events = append(events, event(ReviewRequested, pr, fmt.Sprintf("#%d: review requested", pr.Number), pr.Title+" by "+pr.Author, pr.URL))
+				events = append(events, event(ReviewRequested, pr, fmt.Sprintf("#%d: review requested", pr.Number), pr.Title+" by "+pr.Author, pr.Web()))
 			}
 		case model.SectionMine:
 			if !seen || old.Section != model.SectionMine {
@@ -83,7 +83,7 @@ func Diff(prev, next []model.PR) []Event {
 				}) {
 					continue
 				}
-				events = append(events, event(ChangesRequested, pr, fmt.Sprintf("#%d: changes requested by %s", pr.Number, r.Login), pr.Title, pr.URL))
+				events = append(events, event(ChangesRequested, pr, fmt.Sprintf("#%d: changes requested by %s", pr.Number, r.Login), pr.Title, pr.Web()))
 				explained = true
 			}
 			// A ready PR that still waited on someone's review is my move again once nobody's is
@@ -95,7 +95,7 @@ func Diff(prev, next []model.PR) []Event {
 					title = fmt.Sprintf("#%d: reviews in", pr.Number)
 				}
 				reason := pr.PrimaryReason()
-				events = append(events, event(MyMove, pr, title, reason.Text, cmpOr(reason.URL, pr.URL)))
+				events = append(events, event(MyMove, pr, title, reason.Text, cmpOr(reason.URL, pr.Web())))
 			}
 		}
 	}
@@ -169,7 +169,7 @@ func runEvents(old, run model.Run, pr model.PR) []Event {
 	case run.State == model.RunRejected && run.Reason != "":
 		body = run.Reason
 	}
-	return []Event{event(kind, pr, title, body, cmpOr(run.Link(), pr.URL))}
+	return []Event{event(kind, pr, title, body, cmpOr(run.Link(), pr.Web()))}
 }
 
 // sameRun: the same command or gate comment, so the same run.

@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"testing"
@@ -43,6 +44,32 @@ func TestSwiftbarMenu(t *testing.T) {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("the menu lacks %q:\n%s", want, out.String())
 		}
+	}
+}
+
+// With prURL in the config, the menu's links to a PR's page open it there: "Open in browser",
+// the row's ⌥ alternate, the reasons linking the PR. "Copy link" still copies GitHub's.
+func TestSwiftbarMenuWebURL(t *testing.T) {
+	e, out, errOut := swiftbarEnv(t, &fakeClient{t: t}, "prURL: 'https://review.example.org/#/{repo}/pull/{number}'\n")
+	if got := run(context.Background(), []string{"list", "--format", "swiftbar"}, e); got != exitOK {
+		t.Fatalf("exit %d, stderr %q", got, errOut.String())
+	}
+	menu := out.String()
+	for _, want := range []string{
+		"\n--Open in browser | href=https://review.example.org/#/JetBrains/kotlin/pull/90006\n",
+		"\nOpen #90006 in browser | font=Menlo size=12 trim=false emojize=false symbolize=false alternate=true href=https://review.example.org/#/JetBrains/kotlin/pull/90006\n",
+		"\n--Copy link | bash=" + pluginPath + " param1=copy param2=https://github.com/JetBrains/kotlin/pull/90006 terminal=false\n",
+	} {
+		if !strings.Contains(menu, want) {
+			t.Errorf("the menu lacks %q:\n%s", want, menu)
+		}
+	}
+	// No item opens GitHub's PR page any more; its comments and reviews keep their links.
+	if page := regexp.MustCompile(`href=https://github\.com/JetBrains/kotlin/pull/\d+(?:[ \n]|$)`).FindAllString(menu, -1); len(page) > 0 {
+		t.Errorf("items still open GitHub's PR page: %q\n%s", page, menu)
+	}
+	if !strings.Contains(menu, "href=https://github.com/JetBrains/kotlin/pull/90007#issuecomment-") {
+		t.Errorf("a comment's link changed:\n%s", menu)
 	}
 }
 
@@ -427,6 +454,43 @@ func TestSwiftbarNotifyCommand(t *testing.T) {
 				t.Errorf("replayed %q", started)
 			}
 		})
+	}
+}
+
+// With prURL set, the baseline keeps where each PR opens, and an event that opens the PR
+// gives the hook that page.
+func TestSwiftbarNotifyWebURL(t *testing.T) {
+	events := filepath.Join(t.TempDir(), "events.jsonl")
+	e, _, errOut := swiftbarEnv(t, &fakeClient{t: t}, fmt.Sprintf("prURL: 'https://review.example.org/#/{repo}/pull/{number}'\n"+
+		"notify: {swiftbar: false, command: [sh, -c, 'cat >> \"%s\"']}\n", events))
+	e.start = func([]string) error { return nil }
+	menu := func() {
+		t.Helper()
+		if got := run(context.Background(), []string{"list", "--format", "swiftbar"}, e); got != exitOK {
+			t.Fatalf("exit %d, stderr %q", got, errOut.String())
+		}
+	}
+	menu()
+	b, _ := swiftbar.LoadBaseline(e.cacheDir)
+	found := false
+	for i := range b.PRs {
+		if b.PRs[i].Number == 90004 {
+			found = b.PRs[i].WebURL == "https://review.example.org/#/JetBrains/kotlin/pull/90004"
+			b.PRs[i].Section = model.SectionMine // before, it was open
+		}
+	}
+	if !found {
+		t.Fatalf("the baseline lacks #90004 with its web URL: %+v", b.PRs)
+	}
+	b.FetchedAt = b.FetchedAt.Add(-time.Minute)
+	if err := swiftbar.SaveBaseline(e.cacheDir, b); err != nil {
+		t.Fatal(err)
+	}
+	menu()
+	data, err := os.ReadFile(events)
+	if err != nil || !strings.Contains(string(data), `"kind":"merged","number":90004,`) ||
+		!strings.Contains(string(data), `"url":"https://review.example.org/#/JetBrains/kotlin/pull/90004"`) {
+		t.Errorf("the hook wrote %q, %v; stderr %q", data, err, errOut.String())
 	}
 }
 

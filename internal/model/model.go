@@ -3,6 +3,7 @@
 package model
 
 import (
+	"cmp"
 	"strings"
 	"time"
 )
@@ -110,6 +111,9 @@ type Issue struct {
 	Source     IssueSource     `json:"source"`
 	Resolution IssueResolution `json:"resolution,omitempty"`
 }
+
+// Web is where the PR's page opens.
+func (p PR) Web() string { return cmp.Or(p.WebURL, p.URL) }
 
 // PrimaryIssue is the first issue's ID, or "".
 func (p PR) PrimaryIssue() string {
@@ -267,13 +271,21 @@ const (
 type Original struct {
 	Number int    `json:"number"`
 	URL    string `json:"url"`
+	// WebURL is where its page opens (config prURL).
+	WebURL string `json:"webUrl,omitempty"`
 	Author string `json:"author,omitempty"`
 }
+
+// Web is where the original's page opens.
+func (o Original) Web() string { return cmp.Or(o.WebURL, o.URL) }
 
 type PR struct {
 	Number int    `json:"number"`
 	Title  string `json:"title"`
 	URL    string `json:"url"`
+	// WebURL is where the PR's page opens (config prURL): links that open it go there, a
+	// copied link stays URL. Data from before it has none (Web).
+	WebURL string `json:"webUrl,omitempty"`
 	// Author is whose PR it is: for a bot's PR, the assignee who answers for it (the viewer
 	// when they're one), or else a cherry-pick's original author.
 	Author string `json:"author"`
