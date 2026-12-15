@@ -32,7 +32,12 @@ gh kotlin-prs list --all      # also reviews not waiting on you and drafts
 gh kotlin-prs list --no-teams --no-merged
 gh kotlin-prs list --format json   # the model with "version": 1
 gh kotlin-prs show <number>   # reviewers, code owners, runs, threads and all reasons
+gh kotlin-prs checkout <number>   # its branch, in the clone you're in
 ```
+
+`checkout` runs `gh pr checkout` in the clone or worktree of the repository that the current folder is in, and refuses
+anywhere else. It forces nothing: when your local changes are in the way, or the local branch diverged or is checked out in
+another worktree, git says so and leaves everything as it is. It writes nothing to GitHub.
 
 ### Commands
 
@@ -71,7 +76,7 @@ cache when the last fetch is at most 30 minutes old (config `startupMaxAge`), el
 j/k, up/down  select            enter  details (esc: back)     o  open the PR       r  refresh now
 tab           next section      /      filter                  b  open its build    ?  help and symbols
 a             toggle --all      g/G    first / last            y  copy its URL      q  quit
-                                                               Y  copy its branch
+B             check its branch out in the clone you're in         Y  copy its branch
 x             commands for it: D dry-run, R dry-run --retry, M safe-merge, C cancel-coordinator, F fixup, O codeowners,
               T test-public, V review, S request-super-approvers, U cancel-super-approvers
 A             request a review from code owners
@@ -87,6 +92,10 @@ hints `A re-request` or `A assign reviewers` on a PR that needs it, and `x` list
 ![Requesting a review: the status bar hints the key; the tree of a PR's code-owner rules with the unassigned ones open
 and a re-request picked; a person picked in the two rules they own, a rule collapsed and expanded, someone of the third
 rule; the y/N question, then the PR waiting on them](docs/images/request-review.gif)
+
+`B` asks `Check out … of #90006 in <the clone's folder>? [y/N]`. On `y` the view steps aside for git, whose progress and
+questions (a passphrase, say) you see, and comes back when it's done, after a failure once you press enter. Start the view
+in a clone of the repository to use it.
 
 `gh kotlin-prs --pr 90006` opens it on that PR's details, and `--pr 90006 --post dry-run` also asks to post that
 command there, once the PR's state is fresh (`--post request-review` opens the review tree). A command asks `Post /dry-run to #90006 (…)? [y/N]` first; only `y` posts. The row then shows the run as requested

@@ -19,6 +19,7 @@ import (
 
 	"github.com/dimonchik0036/gh-kotlin-prs/internal/actions"
 	"github.com/dimonchik0036/gh-kotlin-prs/internal/cache"
+	"github.com/dimonchik0036/gh-kotlin-prs/internal/checkout"
 	"github.com/dimonchik0036/gh-kotlin-prs/internal/classify"
 	"github.com/dimonchik0036/gh-kotlin-prs/internal/config"
 	"github.com/dimonchik0036/gh-kotlin-prs/internal/demo"
@@ -66,8 +67,12 @@ type env struct {
 	getenv func(string) string
 	// swiftbarDir is SwiftBar's plugin folder, "" when it has none.
 	swiftbarDir func() string
-	// lookGH finds gh, for the plugin script.
+	// lookGH finds gh, for the plugin script and checkouts.
 	lookGH func() (string, error)
+	// findClone is the clone of the repo that the process runs in.
+	findClone func(ctx context.Context, repo string) (dir string, err error)
+	// checkout checks a PR's branch out in a clone, on the given terminal.
+	checkout func(ctx context.Context, pr checkout.PR, in io.Reader, out, errOut io.Writer) error
 	// start runs a program without waiting for it: a plugin notification.
 	start func(argv []string) error
 	// executable is the running binary's path, whose folder tells how gh installed it.
@@ -110,6 +115,8 @@ func Execute(ctx context.Context, args []string, stdout, stderr io.Writer, versi
 		getenv:      os.Getenv,
 		swiftbarDir: swiftbarPluginDir,
 		lookGH:      func() (string, error) { return exec.LookPath("gh") },
+		findClone:   checkout.FindClone,
+		checkout:    checkout.Run,
 		start:       startDetached,
 		executable:  os.Executable,
 	}
@@ -301,7 +308,7 @@ func newRoot(e env) *cobra.Command {
 	show.Flags().StringVar(&showFormat, "format", "table", "output format: table or json")
 	addMaxAgeFlag(show, &showMaxAge)
 
-	root.AddCommand(list, show, newRunCommand(e, &global), newSwiftbarCommand(e, &global), newConfigCommand(e, &global))
+	root.AddCommand(list, show, newRunCommand(e, &global), newCheckoutCommand(e, &global), newSwiftbarCommand(e, &global), newConfigCommand(e, &global))
 	return root
 }
 

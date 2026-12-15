@@ -69,9 +69,17 @@ func runTUI(ctx context.Context, e env, global globalOptions, opts listOptions, 
 		github.ForgetPR(client, cfg.Owner(), cfg.Name(), number)
 		return nil
 	}
-	// Demo mode sends nothing: the TUI only shows what a send would.
+	findClone := func(ctx context.Context) (string, error) { return e.findClone(ctx, cfg.Repo) }
+	checkOut := func(ctx context.Context, dir string, number int, in io.Reader, out, errOut io.Writer) error {
+		pr, err := e.prIn(dir, cfg, number)
+		if err != nil {
+			return err
+		}
+		return e.checkout(ctx, pr, in, out, errOut)
+	}
+	// Demo mode sends nothing: the TUI only shows what a send would. Nor does it check out.
 	if e.demo {
-		post, requestReview = nil, nil
+		post, requestReview, findClone, checkOut = nil, nil, nil, nil
 	}
 	return e.runTUI(ctx, tui.Options{
 		Config:      cfg,
@@ -89,6 +97,8 @@ func runTUI(ctx context.Context, e env, global globalOptions, opts listOptions, 
 		Open:          browser.New("", io.Discard, io.Discard).Browse,
 		Post:          post,
 		RequestReview: requestReview,
+		FindClone:     findClone,
+		Checkout:      checkOut,
 		Demo:          e.demo,
 		Copy:          clipboard.WriteAll,
 		Notifier:      notify.New(cfg.Notify, os.Environ(), nil),

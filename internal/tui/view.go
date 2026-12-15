@@ -277,6 +277,9 @@ func (m *Model) statusBar() string {
 		return styleFocused.Render(p.reviewPrompt())
 	}
 	if c := m.confirm; c != nil {
+		if c.clone != "" {
+			return styleFocused.Render(checkoutPrompt(c, m.width, m.opts.Render.Icons.Ellipsis))
+		}
 		prompt := func(title string) string {
 			return fmt.Sprintf("Post %s to #%d (%s)? [y/N]", c.cmd.Text, c.pr.Number, title)
 		}

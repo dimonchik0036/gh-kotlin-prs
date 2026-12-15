@@ -428,6 +428,7 @@ gh kotlin-prs run <number> request-review [login...] [--yes]  # request a review
 gh kotlin-prs swiftbar install [--dir D] [--interval 30s] [--max-age 3m] [--force]  # the menu-bar plugin (§15)
 gh kotlin-prs swiftbar script [--interval 30s] [--max-age 3m]  # its script, for a manual install
 gh kotlin-prs swiftbar update [--dir D] [--interval I] [--max-age A]  # the installed plugin, with this script
+gh kotlin-prs checkout <number>    # the PR's branch, in the clone it runs in (§8)
 gh kotlin-prs open <number>        # browser
 ```
 
@@ -485,13 +486,13 @@ gh kotlin-prs open <number>        # browser
   - all reasons.
 - **Keys:** `↑↓/jk` select (`g`/`G` first/last), `enter` details, `o` open the PR, `b` open its newest build (or the
   bot comment before a build exists; on a release branch with no run of a command, its quality gate's build), `y` copy its URL (system clipboard, else OSC 52), `Y` its branch name (as `show`
-  prints it), `r` refresh, `/` filter (over the cells' text; `enter` keeps it, `esc` clears it), `tab`/`shift+tab`
+  prints it), `B` check the branch out (§8), `r` refresh, `/` filter (over the cells' text; `enter` keeps it, `esc` clears it), `tab`/`shift+tab`
   next/previous section, `a` toggle `--all`,
   `?` help with the symbol legend (scrollable), `q` quit; `ctrl+c` always quits. The commands of §8, in the list and
   in the details: `D` dry-run, `R` dry-run --retry, `M` safe-merge, `C` cancel-coordinator, `F` fixup, `O` codeowners,
   `T` test-public, `V` review, `S` request-super-approvers, `U` cancel-super-approvers, and `x` for a menu of the ones that can be posted now; `A` requests a review (§8). Config `keys` rebinds them by action
   (`config.Actions`: up, down, first, last, pageUp, pageDown, nextSection, previousSection, details, back, filter, all,
-  open, build, copy, copyBranch, actions, dryRun, dryRunRetry, safeMerge, cancelCoordinator, fixup, codeowners,
+  open, build, copy, copyBranch, checkout, actions, dryRun, dryRunRetry, safeMerge, cancelCoordinator, fixup, codeowners,
   testPublic, review, requestSuperApprovers, cancelSuperApprovers, requestReview, refresh, help, quit): a key or a list replaces that action's keys. An unknown action, an action without keys, or a key bound twice is a config error.
   Inside the filter, enter and esc are fixed.
 - **Refresh:** in the background every `refresh` (3m) and on `r`. The UI never blocks while a fetch runs; a spinner
@@ -506,7 +507,7 @@ gh kotlin-prs open <number>        # browser
 
 - An action posts one of the bot's commands as a regular PR comment with exactly the command's text
   (`POST /repos/{repo}/issues/{n}/comments` with gh's token, never a review comment), so everyone sees it, or requests
-  a review (below). Those are the only writes the tool makes: `list`, `show`, `config` and the TUI's refreshes never
+  a review (below). Those are the only writes the tool makes to GitHub (a checkout, below, changes the local clone): `list`, `show`, `config` and the TUI's refreshes never
   write.
 - The commands (`internal/actions`):
 
@@ -597,6 +598,24 @@ assignment of a rule nobody was asked for (§5, 2a and 2c):
   GitHub had the request, so 2a and 2c no longer fire), no notification of my own doing; a failure shows in the
   status bar. The PR's cached details are dropped after, as in the CLI.
 
+**Checkout** (`internal/checkout`): a PR's branch, in the clone the tool runs in.
+- `gh pr checkout N --repo <repo>` in that clone: gh knows forks, tracking and existing local branches. Never `--force`:
+  what git refuses (local changes in the way, a local branch that diverged or is checked out in another worktree) stays as
+  it is, with git's message.
+- The clone (or worktree) is the one the current folder is in (`git rev-parse --show-toplevel`), and one of its remotes
+  must fetch from `repo`: the last two parts of its URL, case-insensitively, whatever the remote's name and the host (an
+  ssh config alias, say). Otherwise it refuses, since gh would fetch the repository into an unrelated one: "not in a clone
+  of JetBrains/kotlin: …", "<folder> has no remote for JetBrains/kotlin".
+- Any PR, anyone's, in any state. It writes nothing to GitHub.
+- CLI: `checkout <number>` doesn't ask, and fetches nothing itself. git's output, then `checked out #N in <folder>`; a
+  failure exits 1.
+- TUI: `B` (`checkout`), in the list and the details, finds the clone in the background, then asks `Check out <branch> of
+  #N in <folder>? [y/N]` in the status bar, unless another PR is selected or something else is open by then. `y` gives the
+  terminal to gh (`tea.Exec`), so git's progress shows and its questions work; after a failure the TUI comes back on enter,
+  so the message can be read. Not in the `x` menu, which lists what can be posted, nor in the menu-bar plugin, which runs
+  in no clone.
+- Demo mode refuses: its PRs don't exist.
+
 ## 9. Config
 
 `~/.config/gh-kotlin-prs/config.yml` (`$XDG_CONFIG_HOME`), or `--config PATH`, or `$GH_KOTLIN_PRS_CONFIG`. Every key is
@@ -651,6 +670,7 @@ internal/model/
 internal/render/    table, json
 internal/tui/
 internal/actions/   the bot commands and when they may be posted
+internal/checkout/  a PR's branch in the local clone (§8)
 internal/notify/    events from two snapshots, terminal notifications, the command hook
 internal/swiftbar/  the menu-bar plugin: its menu, script and notifications
 internal/update/    a newer release of the tool, and how gh installed this one (§16)

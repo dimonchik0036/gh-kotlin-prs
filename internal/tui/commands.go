@@ -38,10 +38,11 @@ func (mn *menu) size() int {
 	return len(mn.items)
 }
 
-// confirmation waits for y to post cmd on pr.
+// confirmation waits for y to post cmd on pr, or with a clone to check pr out there.
 type confirmation struct {
-	cmd actions.Command
-	pr  model.PR
+	cmd   actions.Command
+	pr    model.PR
+	clone string
 }
 
 type postedMsg struct {
@@ -148,10 +149,17 @@ func (m *Model) onMenuKey(key string) tea.Cmd {
 	return nil
 }
 
-// onConfirmKey posts on y; any other key, enter and esc included, cancels.
+// onConfirmKey posts (or checks out) on y; any other key, enter and esc included, cancels.
 func (m *Model) onConfirmKey(key string) tea.Cmd {
 	c := m.confirm
 	m.confirm = nil
+	if c.clone != "" {
+		if key != "y" {
+			m.setNote("not checked out")
+			return nil
+		}
+		return m.checkOut(c)
+	}
 	if key != "y" {
 		m.setNote("not posted")
 		return nil

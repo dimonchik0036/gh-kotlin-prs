@@ -6,6 +6,13 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+Upgrading: a config that binds `B` to another action now fails with "key bound to both": rebind one of the two in its
+`keys`.
+
+- `gh kotlin-prs checkout <number>`, and `B` in the interactive view after a `[y/N]` question, check a PR's branch out
+  with `gh pr checkout` in the clone or worktree you're in (#9). Outside a clone of the repository they refuse, and
+  nothing is forced: what git refuses, it says.
+
 ## v0.13.0 — 2026-12-09
 
 `/review` and super approvers from the tool, and a menu-bar menu that says more with less. The JSON output keeps

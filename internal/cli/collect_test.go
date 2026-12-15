@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -14,6 +15,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/dimonchik0036/gh-kotlin-prs/internal/checkout"
 	"github.com/dimonchik0036/gh-kotlin-prs/internal/config"
 	"github.com/dimonchik0036/gh-kotlin-prs/internal/github"
 	"github.com/dimonchik0036/gh-kotlin-prs/internal/model"
@@ -293,6 +295,14 @@ func testEnv(t *testing.T, client github.Client, configYAML string) (env, *strin
 		getenv:      func(string) string { return "" },
 		swiftbarDir: func() string { return "" },
 		lookGH:      func() (string, error) { return "/opt/homebrew/bin/gh", nil },
+		findClone: func(context.Context, string) (string, error) {
+			t.Error("looked for a clone")
+			return "", errors.New("no clone in this test")
+		},
+		checkout: func(context.Context, checkout.PR, io.Reader, io.Writer, io.Writer) error {
+			t.Error("checked out")
+			return errors.New("no checkout in this test")
+		},
 		start: func(argv []string) error {
 			t.Errorf("started %q", argv)
 			return nil

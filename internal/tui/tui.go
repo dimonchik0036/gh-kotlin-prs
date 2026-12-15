@@ -53,8 +53,14 @@ type Options struct {
 	// RequestReview requests a review of the PR from the logins, in one request; nil
 	// never does.
 	RequestReview func(ctx context.Context, number int, logins []string) error
+	// FindClone is the local clone to check a PR out in, the one the process runs in.
+	FindClone func(ctx context.Context) (dir string, err error)
+	// Checkout checks the PR's branch out in the clone dir, on the terminal it's given: the
+	// TUI steps aside for it. With either nil nothing is checked out.
+	Checkout func(ctx context.Context, dir string, number int, in io.Reader, out, errOut io.Writer) error
 	// Demo pretends posts and review requests: nothing is sent (Post and RequestReview
 	// aren't called), and the PR shows them as a real send would until the next refresh.
+	// It refuses checkouts.
 	Demo bool
 	// Copy puts text on the system clipboard. When it fails, or is nil, the text goes
 	// through the terminal (OSC 52) instead.
@@ -106,6 +112,8 @@ type Model struct {
 	bindings map[string]string
 	// schedule is tea.Tick; tests stop the clock ticks and the spinner with it.
 	schedule func(time.Duration, func(time.Time) tea.Msg) tea.Cmd
+	// exec is tea.Exec, which gives the terminal to a command; tests run it on their own.
+	exec func(tea.ExecCommand, tea.ExecCallback) tea.Cmd
 	// diff is notify.Diff; tests substitute events.
 	diff func(prev, next []model.PR) []notify.Event
 
@@ -194,6 +202,7 @@ func New(ctx context.Context, opts Options) *Model {
 		startReview:  opts.StartReview,
 		ctx:          ctx,
 		schedule:     tea.Tick,
+		exec:         tea.Exec,
 		diff:         notify.Diff,
 		now:          opts.Now(),
 		all:          opts.All,
@@ -371,6 +380,12 @@ func (m *Model) update(msg tea.Msg) tea.Cmd {
 		return nil
 	case reviewRequestedMsg:
 		m.onReviewRequested(msg)
+		return nil
+	case cloneMsg:
+		m.onClone(msg)
+		return nil
+	case checkedOutMsg:
+		m.onCheckedOut(msg)
 		return nil
 	case copyMsg:
 		m.setNote("copied " + msg.text)
@@ -812,7 +827,7 @@ func (m *Model) openHelp() {
 }
 
 // onPRKey handles the actions on the current PR: open it, open its build, copy its URL or
-// its branch name.
+// its branch name, check the branch out.
 func (m *Model) onPRKey(action string) tea.Cmd {
 	pr, ok := m.current()
 	if !ok {
@@ -834,6 +849,8 @@ func (m *Model) onPRKey(action string) tea.Cmd {
 			return nil
 		}
 		return m.copy(pr.Branch)
+	case "checkout":
+		return m.findClone(pr)
 	}
 	return nil
 }

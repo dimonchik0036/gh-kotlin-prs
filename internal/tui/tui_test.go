@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"slices"
@@ -46,6 +47,13 @@ type harness struct {
 	posted  []string
 	postErr error
 	quit    bool
+	// checkedOut are the checkouts, "#number in dir", which fail with checkoutErr; the
+	// clone is at /src/kotlin, or missing with cloneErr. terminal is what they left on
+	// the terminal, stdin what they read from it.
+	checkedOut            []string
+	checkoutErr, cloneErr error
+	terminal              strings.Builder
+	stdin                 *strings.Reader
 	// raw is what the TUI wrote to the terminal past the screen: notifications.
 	raw []string
 }
@@ -62,7 +70,7 @@ func newHarnessOn(t *testing.T, dirs string, configure func(h *harness, opts *Op
 	if err != nil {
 		t.Fatal(err)
 	}
-	h := &harness{t: t, fixtures: fixtures, clock: fixtures.Now()}
+	h := &harness{t: t, fixtures: fixtures, clock: fixtures.Now(), stdin: strings.NewReader("")}
 	cfg := config.Default()
 	opts := Options{
 		Config: cfg,
@@ -98,12 +106,31 @@ func newHarnessOn(t *testing.T, dirs string, configure func(h *harness, opts *Op
 			h.posted = append(h.posted, fmt.Sprintf("#%d review %s", number, strings.Join(logins, ", ")))
 			return nil
 		},
+		FindClone: func(context.Context) (string, error) {
+			if h.cloneErr != nil {
+				return "", h.cloneErr
+			}
+			return "/src/kotlin", nil
+		},
+		Checkout: func(_ context.Context, dir string, number int, _ io.Reader, _, errOut io.Writer) error {
+			h.checkedOut = append(h.checkedOut, fmt.Sprintf("#%d in %s", number, dir))
+			_, _ = fmt.Fprintln(errOut, "git's output")
+			return h.checkoutErr
+		},
 	}
 	if configure != nil {
 		configure(h, &opts)
 	}
 	h.m = New(context.Background(), opts)
 	h.m.schedule = func(time.Duration, func(time.Time) tea.Msg) tea.Cmd { return nil }
+	h.m.exec = func(c tea.ExecCommand, done tea.ExecCallback) tea.Cmd {
+		return func() tea.Msg {
+			c.SetStdin(h.stdin)
+			c.SetStdout(&h.terminal)
+			c.SetStderr(&h.terminal)
+			return done(c.Run())
+		}
+	}
 	h.send(tea.WindowSizeMsg{Width: 120, Height: 30})
 	return h
 }
@@ -138,7 +165,7 @@ func (h *harness) run(cmd tea.Cmd) {
 		h.quit = true
 	case tea.RawMsg:
 		h.raw = append(h.raw, msg.Msg.(string))
-	case fetchedMsg, detailMsg, noteMsg, copyMsg, postedMsg, reviewRequestedMsg, releaseMsg:
+	case fetchedMsg, detailMsg, noteMsg, copyMsg, postedMsg, reviewRequestedMsg, releaseMsg, cloneMsg, checkedOutMsg:
 		h.send(msg)
 	}
 }
@@ -557,6 +584,7 @@ func TestHelpAndQuit(t *testing.T) {
 	h.start()
 	h.keys("?")
 	h.contains("Keys", "tab              the first row of the next section", "D                post /dry-run on it, after asking")
+	h.contains("B                check its branch out in the clone you're in, after asking")
 	h.keys("G") // the help scrolls
 	h.contains("Symbols", "next move:")
 	h.keys("esc")

@@ -129,11 +129,11 @@ func TestIssues(t *testing.T) {
 }
 
 func TestKeys(t *testing.T) {
-	cfg, err := Parse([]byte("keys: {copy: c, refresh: [r, F5], build: B}\n"))
+	cfg, err := Parse([]byte("keys: {copy: c, refresh: [r, F5], build: N}\n"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	for action, want := range map[string][]string{"copy": {"c"}, "refresh": {"r", "F5"}, "build": {"B"}, "quit": {"q"}, "help": {"?"}} {
+	for action, want := range map[string][]string{"copy": {"c"}, "refresh": {"r", "F5"}, "build": {"N"}, "checkout": {"B"}, "quit": {"q"}, "help": {"?"}} {
 		if got := cfg.Keys[action]; !slices.Equal(got, want) {
 			t.Errorf("%s: %q, want %q", action, got, want)
 		}
@@ -154,6 +154,8 @@ func TestKeys(t *testing.T) {
 		"keys: {copy: c, open: c}\n": `"c" is bound to both open and copy`,
 		// A config older than the review and super approvers' keys must rebind one.
 		"keys: {refresh: U}\n": `"U" is bound to both`,
+		// Nor than the checkout's.
+		"keys: {build: B}\n": `"B" is bound to both build and checkout`,
 	} {
 		if _, err := Parse([]byte(data)); err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%q: %v, want %q", data, err, want)
