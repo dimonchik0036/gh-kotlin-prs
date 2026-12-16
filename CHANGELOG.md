@@ -6,6 +6,9 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
+- A safe-merge going on takes the move from the unresolved threads that were there when it started: the PR is CI's
+  while it runs, and the threads show after it. A thread comment after the command is still my move.
+
 ## v0.14.1 — 2026-12-15
 
 - A config file that doesn't load names itself after the reason, on one line: `config: line 2: mapping key "prURL"

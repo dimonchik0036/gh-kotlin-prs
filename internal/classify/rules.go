@@ -58,6 +58,7 @@ var mineRules = []rule{
 	{name: "owners unavailable", next: model.NextMe, match: mineOwnersUnavailable},
 	{name: "assign reviewers", next: model.NextMe, match: mineAssignReviewers, afterRuns: true},
 	{name: "unresolved thread", next: model.NextMe, match: mineUnresolvedThreads},
+	{name: "threads let go", hint: true, match: mineThreadsLetGo},
 	{name: "new comment", next: model.NextMe, match: mineNewComment},
 	{name: "run in progress", next: model.NextCI, match: mineRunInProgress},
 	{name: "ready", next: model.NextMe, match: mineReady},
@@ -247,16 +248,31 @@ func (f *facts) requested(rule model.CodeOwnerRule) bool {
 }
 
 // 3. An unresolved, non-outdated thread whose last comment isn't mine, and whose author
-// wasn't re-requested since (still pending).
-func mineUnresolvedThreads(f *facts) []model.Reason {
+// wasn't re-requested since (still pending). Not one I let go (3a).
+func mineUnresolvedThreads(f *facts) []model.Reason { return unresolvedThreads(f, false) }
+
+// 3a. The threads of rule 3 whose last comment came before my last command while a
+// safe-merge is requested, running or merging: starting the merge let them go. They don't
+// set Next and their reason comes after the others; a failed run brings them back.
+func mineThreadsLetGo(f *facts) []model.Reason { return unresolvedThreads(f, true) }
+
+func unresolvedThreads(f *facts, letGo bool) []model.Reason {
+	_, merging := f.merging()
+	safeMerging := merging || inProgress(f.pr.SafeMerge)
 	var logins []string
 	var newest github.ThreadComment // the last comment of the newest such thread
 	for i, t := range f.raw.ReviewThreads.Nodes {
-		if login, ok := f.awaitsMyReply(i); ok {
-			logins = append(logins, login)
-			if last := t.Comments.Nodes[len(t.Comments.Nodes)-1]; last.CreatedAt.After(newest.CreatedAt) {
-				newest = last
-			}
+		login, ok := f.awaitsMyReply(i)
+		if !ok {
+			continue
+		}
+		last := t.Comments.Nodes[len(t.Comments.Nodes)-1]
+		if (safeMerging && last.CreatedAt.Before(f.myLastCommand)) != letGo {
+			continue
+		}
+		logins = append(logins, login)
+		if last.CreatedAt.After(newest.CreatedAt) {
+			newest = last
 		}
 	}
 	if len(logins) == 0 {

@@ -345,6 +345,10 @@ set `Next` and their reasons come after all the others, so the PR is CI's (unles
     (`#NO_OWNERS`) isn't one: any reviewer's decision covers it.
 3. **Me:** an unresolved, non-outdated thread whose last comment isn't mine, and whose author wasn't re-requested
    since that comment.
+3a. Not mine while a safe-merge is requested, running or merging (rule 5): a thread of rule 3 whose last comment came
+    before my last slash command. Starting the merge let it go, so it doesn't set `Next` and its reason ("1
+    unresolved thread from alice_user") comes after all the others. A dry-run doesn't let threads go, nor does a
+    safe-merge that failed or was rejected: rule 3 has them again. A thread comment after the command is rule 3's.
 4. **Me:** a non-bot comment from someone else after `myLastActivity`. One event gives one reason: comments in threads
    that rule 3 reports, and reviews that consist of thread comments, don't count again. A comment, commenting review
    or thread comment whose author submitted an APPROVED review at the same time or later doesn't count: the approval

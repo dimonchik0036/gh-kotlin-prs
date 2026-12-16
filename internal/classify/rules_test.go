@@ -512,6 +512,62 @@ func TestMineRule3UnresolvedThreads(t *testing.T) {
 	})
 }
 
+// Starting a safe-merge lets the threads that were there go: the merge, not them, decides
+// the move while it goes on.
+func TestMineRule3aThreadsLetGo(t *testing.T) {
+	thread := func() *prBuilder { return readyPR().thread(false, false, by("bob_user", at(60))) }
+	runRuleCases(t, model.SectionMine, []ruleCase{
+		{
+			name: "a safe-merge running",
+			pr:   thread().says(me, "/safe-merge", at(100), rocket).gate(model.SafeMerge, 100, "", at(110)),
+			next: model.NextCI, reason: "safe-merge running 10m ago",
+			extra: []string{"1 unresolved thread from bob_user"},
+		},
+		{
+			name: "a safe-merge accepted",
+			pr:   thread().says(me, "/safe-merge", at(100), rocket),
+			next: model.NextCI, reason: "safe-merge accepted 20m ago",
+			extra: []string{"1 unresolved thread from bob_user"},
+		},
+		{
+			name: "a safe-merge passed, merging",
+			pr:   thread().says(me, "/safe-merge", at(90), rocket).gate(model.SafeMerge, 100, "passed", at(91), edited(at(118))),
+			next: model.NextCI, reason: "safe-merge passed 2m ago, merging",
+			extra: []string{"1 unresolved thread from bob_user"},
+		},
+		{
+			name: "a thread comment after the command is mine",
+			pr: thread().says(me, "/safe-merge", at(100), rocket).gate(model.SafeMerge, 100, "", at(110)).
+				thread(false, false, by("carol_user", at(105))),
+			next: model.NextMe, reason: "1 unresolved thread from carol_user",
+			extra: []string{"safe-merge running 10m ago", "1 unresolved thread from bob_user"},
+		},
+		{
+			name: "a dry-run doesn't let them go",
+			pr:   thread().says(me, "/dry-run", at(100), rocket).gate(model.DryRun, 100, "", at(110)),
+			next: model.NextMe, reason: "1 unresolved thread from bob_user",
+			extra: []string{"dry-run running 10m ago"},
+		},
+		{
+			name: "a failed safe-merge brings them back",
+			pr:   thread().says(me, "/safe-merge", at(100), rocket).gate(model.SafeMerge, 100, "failed", at(110)),
+			next: model.NextMe, reason: "safe-merge failed 10m ago",
+			extra: []string{"1 unresolved thread from bob_user"},
+		},
+		{
+			name: "a safe-merge rejected for the reviewers brings them back",
+			pr: thread().says(me, "/safe-merge", at(100)).
+				rejected("Missing code owners approval - verify the check 'Code Owners Approval' is green.", at(101)),
+			next: model.NextMe, reason: "1 unresolved thread from bob_user",
+		},
+	})
+	// The let-go threads come after the run.
+	pr := thread().says(me, "/safe-merge", at(100), rocket).gate(model.SafeMerge, 100, "", at(110)).mine()
+	if want := []string{"safe-merge running 10m ago", "1 unresolved thread from bob_user"}; !slices.Equal(pr.Texts(), want) {
+		t.Errorf("reasons = %q, want %q", pr.Texts(), want)
+	}
+}
+
 func TestMineRule4NewComment(t *testing.T) {
 	runRuleCases(t, model.SectionMine, []ruleCase{
 		{
