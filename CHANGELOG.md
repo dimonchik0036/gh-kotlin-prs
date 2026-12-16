@@ -6,8 +6,11 @@ breaking JSON changes and noted here.
 
 ## Unreleased
 
-- A safe-merge going on takes the move from the unresolved threads that were there when it started: the PR is CI's
-  while it runs, and the threads show after it. A thread comment after the command is still my move.
+## v0.14.2 — 2026-12-16
+
+- A safe-merge going on takes the move from the unresolved threads that were there when you started it: the PR is
+  CI's while it runs, and the threads show after it. A thread comment after the command is still your move, and so
+  are the threads again if the run fails or is rejected.
 
 ## v0.14.1 — 2026-12-15
 
